@@ -4,5 +4,10 @@
 <dict>
 	<key>ServerURL</key>
 	<string>$(SERVER_URL)</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>Startfarbe</string>
+	</dict>
 </dict>
 </plist>
