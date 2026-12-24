@@ -16,7 +16,7 @@ concurrency:
 jobs:
   regeln:
     name: Spielregeln
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,8 @@ jobs:
 
   app:
     name: App und Bedienung
-    runs-on: macos-latest
+    # Intel, weil die ARM-Macs von GitHub zeitweise ausgebucht sind
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
