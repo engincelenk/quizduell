@@ -26,7 +26,10 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            Theme.deep
+                .overlay { Image(decorative: "hintergrund").resizable().scaledToFill() }
+                .clipped()
+                .ignoresSafeArea()
             BubblesView().ignoresSafeArea()
             switch model.screen {
             case .home: HomeView()

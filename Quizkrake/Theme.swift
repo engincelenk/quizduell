@@ -8,7 +8,6 @@ enum Theme {
     static let card = Color.white.opacity(0.10)
     static let good = Color(red: 0.40, green: 0.90, blue: 0.62)
     static let bad = Color(red: 1.00, green: 0.62, blue: 0.62)
-    static let background = LinearGradient(colors: [sea, deep], startPoint: .top, endPoint: .bottom)
 }
 
 extension QuizCategory {
@@ -25,18 +24,7 @@ extension QuizCategory {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .geschichte: "building.columns.fill"
-        case .erdkunde: "globe.europe.africa.fill"
-        case .natur: "leaf.fill"
-        case .wissenschaft: "atom"
-        case .sport: "figure.run"
-        case .filmMusik: "film.fill"
-        case .kunstLiteratur: "paintpalette.fill"
-        case .alltag: "fork.knife"
-        }
-    }
+    var imageName: String { "kategorie-\(rawValue)" }
 
     var color: Color {
         switch self {
@@ -48,6 +36,22 @@ extension QuizCategory {
         case .filmMusik: Color(red: 1.00, green: 0.54, blue: 0.76)
         case .kunstLiteratur: Color(red: 0.36, green: 0.88, blue: 0.84)
         case .alltag: Color(red: 0.90, green: 0.90, blue: 0.46)
+        }
+    }
+}
+
+/// Bild und Name einer Kategorie in einer Zeile.
+struct CategoryLabel: View {
+    let category: QuizCategory
+
+    var body: some View {
+        Label {
+            Text(category.title)
+        } icon: {
+            Image(decorative: category.imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 32, height: 32)
         }
     }
 }

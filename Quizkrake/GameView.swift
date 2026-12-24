@@ -51,7 +51,7 @@ struct CategoryView: View {
     var body: some View {
         Page {
             GameHeader(game: game)
-            KrakeView(active: Set(game.rounds.map(\.category)).union(game.options))
+            KrakeView(mood: game.computerChoice == nil ? .thinking : .neutral)
                 .frame(height: 170)
             Text(game.computerChoice == nil ? "Du wählst die Kategorie" : "Der Krake hat gewählt")
                 .font(.title2.bold())
@@ -84,17 +84,21 @@ private struct CategoryCard: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: category.symbol)
-                    .font(.title2)
-                    .frame(minWidth: 36)
-                    .accessibilityHidden(true)
+                // Dunkle Kachel, weil Bild und Karte dieselbe Grundfarbe haben
+                Image(decorative: category.imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(5)
+                    .frame(width: 56, height: 56)
+                    .background(Theme.deep, in: .rect(cornerRadius: 14))
+                    .opacity(dimmed ? 0.5 : 1)
                 Text(category.title)
                     .font(.title3.bold())
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(dimmed ? .white.opacity(0.7) : Theme.deep)
-            .padding(18)
+            .padding(12)
             .frame(minHeight: 64)
             .background(dimmed ? Theme.card : category.color, in: .rect(cornerRadius: 20))
             .contentShape(.rect)
@@ -116,7 +120,7 @@ struct QuestionView: View {
         Page {
             GameHeader(game: game)
             if let category = game.rounds.last?.category {
-                Label(category.title, systemImage: category.symbol)
+                CategoryLabel(category: category)
                     .font(.headline)
                     .foregroundStyle(category.color)
             }

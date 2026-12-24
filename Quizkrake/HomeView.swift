@@ -148,7 +148,7 @@ private struct CategoryStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label(category.title, systemImage: category.symbol)
+                CategoryLabel(category: category)
                 Spacer()
                 if let share = tally.share {
                     Text(share, format: .percent.precision(.fractionLength(0))).bold()

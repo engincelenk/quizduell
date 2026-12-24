@@ -9,7 +9,7 @@ struct RoundResultView: View {
         Page {
             GameHeader(game: game)
             if let round = game.rounds.last {
-                KrakeView(mood: mood(round), active: Set(game.rounds.map(\.category)))
+                KrakeView(mood: mood(round))
                     .frame(height: 190)
                 Text(headline(round))
                     .font(.title2.bold())
@@ -40,7 +40,7 @@ struct RoundCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label(round.category.title, systemImage: round.category.symbol)
+            CategoryLabel(category: round.category)
                 .font(.headline)
                 .foregroundStyle(round.category.color)
             ForEach(round.turns, id: \.question.id) { turn in
