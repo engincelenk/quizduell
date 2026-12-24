@@ -61,11 +61,18 @@ private func play(
     @Test func ungeseheneFragenKommenZuerst() throws {
         let bank = try QuestionBank.bundled()
         var rng = SeededGenerator(1)
-        let first = bank.questions(for: .natur, seen: [], using: &rng).map(\.id)
-        let second = bank.questions(for: .natur, seen: first, using: &rng).map(\.id)
-        #expect(Set(first).isDisjoint(with: second))
-        let third = bank.questions(for: .natur, seen: first + second, using: &rng).map(\.id)
-        #expect(third == first)
+        let perDifficulty = Difficulty.allCases.map { difficulty in
+            bank.questions.filter { $0.category == .natur && $0.difficulty == difficulty }.count
+        }
+        var seen: [String] = []
+        for _ in 0..<(perDifficulty.min() ?? 0) {
+            let next = bank.questions(for: .natur, seen: seen, using: &rng).map(\.id)
+            #expect(Set(next).isDisjoint(with: seen))
+            seen += next
+        }
+        // Sind alle verbraucht, kommen die am längsten zurückliegenden wieder.
+        #expect(Set(perDifficulty).count == 1)
+        #expect(bank.questions(for: .natur, seen: seen, using: &rng).map(\.id) == Array(seen.prefix(3)))
     }
 }
 
