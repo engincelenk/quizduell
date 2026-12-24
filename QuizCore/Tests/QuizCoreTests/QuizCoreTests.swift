@@ -79,6 +79,13 @@ private func play(
         #expect(game.playerScore == 15)
     }
 
+    @Test func lieblingsgebieteStehenZuerstZurWahl() {
+        var rng = SeededGenerator(3)
+        let favorites: Set<QuizCategory> = [.sport, .natur, .alltag]
+        let game = SoloGame(level: .leicht, favorites: favorites, using: &rng)
+        #expect(Set(game.options) == favorites)
+    }
+
     @Test func zeitablaufGibtKeinenPunkt() throws {
         let game = try play(.leicht, seed: 3) { _ in nil }
         #expect(game.playerScore == 0)
@@ -190,6 +197,22 @@ private func play(
         #expect(stats.games == 1)
         #expect(QuizCategory.allCases.reduce(0) { $0 + stats.tally(for: $1).total } == 15)
         #expect(stats.tally(for: game.rounds[0].category).share == 1)
+        #expect(stats.armCount == 5)
+        #expect(stats.hasArm(game.rounds[0].category))
+    }
+
+    @Test func alteStatistikBleibtLesbar() throws {
+        let old = Data(#"{"wins":2,"draws":0,"losses":1,"categories":{}}"#.utf8)
+        let stats = try JSONDecoder().decode(PlayerStats.self, from: old)
+        #expect(stats.wins == 2)
+        #expect(stats.armCount == 0)
+    }
+
+    @Test func rundeMitFehlerBringtKeinenArm() throws {
+        let game = try play(.leicht, seed: 12) { $0.question.wrongAnswers[0] }
+        var stats = PlayerStats()
+        stats.record(game)
+        #expect(stats.armCount == 0)
     }
 
     @Test func offenesSpielZaehltNicht() {

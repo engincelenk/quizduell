@@ -16,6 +16,7 @@ struct SettingsView: View {
                 Toggle("Ton", isOn: $model.isSoundOn)
                 Toggle("Vibration", isOn: $model.isHapticOn)
             }
+            card { FavoritePicker() }
             if let info = account.info, account.isReady {
                 card {
                     Toggle("Chat mit Gegnern", isOn: Binding { info.chatEnabled } set: { isOn in

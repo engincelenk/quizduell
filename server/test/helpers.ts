@@ -6,16 +6,23 @@ import app from "../src/index.ts";
 export const db = (env as unknown as { DB: D1Database }).DB;
 export const apple = await generateKeyPair("RS256", { extractable: true });
 export let mails: { to: string[]; subject: string; text: string }[] = [];
-export let address = 0;
+export let pushes: { aps: { alert: { body: string } } }[] = [];
+let address = 0;
 
 beforeEach(() => {
   mails = [];
+  pushes = [];
   changeAddress();
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
     if (url === "https://api.resend.com/emails") {
       mails.push(JSON.parse(String(init?.body)));
       return Response.json({ id: "mail" });
+    }
+    if (url.startsWith("https://api.push.apple.com/3/device/")) {
+      if (url.includes("dede")) return Response.json({ reason: "BadDeviceToken" }, { status: 400 });
+      pushes.push(JSON.parse(String(init?.body)));
+      return new Response(null, { status: 200 });
     }
     if (url === "https://appleid.apple.com/auth/keys") {
       return Response.json({ keys: [{ ...(await exportJWK(apple.publicKey)), kid: "test", alg: "RS256", use: "sig" }] });

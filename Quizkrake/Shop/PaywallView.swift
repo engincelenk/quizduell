@@ -21,10 +21,13 @@ struct PaywallView: View {
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
+                Text("Ohne Werbung. Für immer.")
+                    .font(.title3.bold())
+                    .foregroundStyle(Theme.good)
                 VStack(alignment: .leading, spacing: 14) {
                     Label("So viele Duelle gegen Menschen, wie du willst", systemImage: "infinity")
                     Label("Einmal zahlen, kein Abo", systemImage: "checkmark.seal.fill")
-                    Label("Keine Werbung", systemImage: "nosign")
+                    Label("Deine Zahlung hält die App werbefrei", systemImage: "heart.fill")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)

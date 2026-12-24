@@ -32,6 +32,11 @@ final class GameModel {
         didSet { defaults.set(!isHapticOn, forKey: Key.noHaptics) }
     }
 
+    /// Lieblingsgebiete stehen bei der Kategoriewahl zuerst zur Auswahl. Leer heißt: alles gemischt.
+    var favorites = Set((UserDefaults.standard.stringArray(forKey: Key.favorites) ?? []).compactMap(QuizCategory.init(rawValue:))) {
+        didSet { defaults.set(favorites.map(\.rawValue), forKey: Key.favorites) }
+    }
+
     /// Ohne Zustimmung zu den Regeln gibt es weder Duelle noch Chat.
     var acceptsRules = UserDefaults.standard.bool(forKey: Key.rules) {
         didSet { defaults.set(acceptsRules, forKey: Key.rules) }
@@ -45,7 +50,7 @@ final class GameModel {
 
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
-        static let noHaptics = "ohneVibration", rules = "regelnAkzeptiert"
+        static let noHaptics = "ohneVibration", rules = "regelnAkzeptiert", favorites = "lieblingsgebiete"
     }
 
     init() {
@@ -59,7 +64,10 @@ final class GameModel {
         } catch {
             fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }
-        if arguments.contains("-frischerStart") { acceptsRules = false }
+        if arguments.contains("-frischerStart") {
+            acceptsRules = false
+            favorites = []
+        }
         sounds.isEnabled = isSoundOn
         stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()
         seen = defaults.stringArray(forKey: Key.seen) ?? []
@@ -98,7 +106,7 @@ final class GameModel {
     // MARK: Spiel
 
     func startGame() {
-        game = SoloGame(level: level, using: &rng)
+        game = SoloGame(level: level, favorites: favorites, using: &rng)
         countdown = nil
         screen = .game
         save()
@@ -127,12 +135,20 @@ final class GameModel {
             beginQuestion()
         } else if game.phase == .roundResult {
             sounds.play(.runde)
+            if let round = game.rounds.last, round.playerScore == round.turns.count { earnArm(round.category) }
         } else if game.phase == .finished {
             sounds.play(game.outcome == .win ? .sieg : game.outcome == .loss ? .niederlage : .runde)
             stats.record(game)
             store(stats, Key.stats)
         }
         save()
+    }
+
+    /// Arme zählen auch in Duellen.
+    func earnArm(_ category: QuizCategory) {
+        guard !stats.hasArm(category) else { return }
+        stats.earnArm(category)
+        store(stats, Key.stats)
     }
 
     // MARK: Uhr

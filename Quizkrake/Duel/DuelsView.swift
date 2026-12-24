@@ -28,6 +28,11 @@ struct DuelsRootView: View {
                 DuelListView()
             }
         }
+        .onChange(of: duels.open) { _, duel in
+            for round in duel?.rounds ?? [] where round.turns.count == 3 && round.turns.allSatisfy(\.myCorrect) {
+                model.earnArm(round.category)
+            }
+        }
         .sheet(isPresented: $duels.needsPurchase) { PaywallView() }
         .onChange(of: account.isReady) { _, isReady in if !isReady { duels.close() } }
     }

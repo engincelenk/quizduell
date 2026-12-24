@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct QuizkrakeApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = GameModel()
     @State private var account: AccountModel
     @State private var duels: DuelModel
@@ -25,6 +26,20 @@ struct QuizkrakeApp: App {
                 .preferredColorScheme(.dark)
                 .fontDesign(.rounded)
                 .tint(Theme.coral)
+                .onChange(of: model.favorites) { Task { await account.sync(favorites: model.favorites) } }
+                .onChange(of: account.isReady) { Task { await account.sync(favorites: model.favorites) } }
+                .onChange(of: PushCenter.shared.deviceToken) { _, token in
+                    if let token { Task { await account.register(device: token) } }
+                }
+                .onChange(of: PushCenter.shared.openedDuel, initial: true) { _, id in
+                    guard let id else { return }
+                    PushCenter.shared.openedDuel = nil
+                    model.showDuels()
+                    Task {
+                        await account.refresh()
+                        await duels.openFromNotification(id)
+                    }
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.resumeClock() } else { model.pauseClock() }

@@ -1,7 +1,7 @@
 import { importPKCS8, SignJWT } from "jose";
 import type { Env } from "./env.ts";
 
-const isConfigured = (env: Env) => Boolean(env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+export const isAppleConfigured = (env: Env) => Boolean(env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
 
 async function post(env: Env, path: string, fields: Record<string, string>): Promise<Response> {
   const secret = await new SignJWT()
@@ -21,7 +21,7 @@ async function post(env: Env, path: string, fields: Record<string, string>): Pro
 
 /** Tauscht den Anmeldecode der App gegen ein Token, das nur zum späteren Widerrufen dient. */
 export async function keepAppleToken(env: Env, userId: string, code: string): Promise<void> {
-  if (!isConfigured(env)) return;
+  if (!isAppleConfigured(env)) return;
   const response = await post(env, "token", { grant_type: "authorization_code", code });
   if (!response.ok) throw new Error(`Apple-Token: ${response.status}`);
   const { refresh_token } = await response.json<{ refresh_token?: string }>();
@@ -34,7 +34,7 @@ export async function keepAppleToken(env: Env, userId: string, code: string): Pr
 
 /** Trennt beim Kontolöschen die Verbindung zu Apple. Ein Fehler dort darf das Löschen nicht verhindern. */
 export async function revokeAppleToken(env: Env, userId: string): Promise<void> {
-  if (!isConfigured(env)) return;
+  if (!isAppleConfigured(env)) return;
   const token = await env.DB
     .prepare("SELECT refresh_token FROM apple_token WHERE user_id = ?")
     .bind(userId)

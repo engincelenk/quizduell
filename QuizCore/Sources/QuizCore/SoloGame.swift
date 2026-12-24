@@ -36,6 +36,8 @@ public struct SoloGame: Codable, Equatable, Sendable {
     }
 
     public let level: OpponentLevel
+    /// Kommen bei der Auswahl zuerst. Optional, damit ältere Spielstände lesbar bleiben.
+    private let favorites: Set<QuizCategory>?
     public private(set) var phase: Phase = .chooseCategory
     public private(set) var rounds: [Round] = []
     public private(set) var options: [QuizCategory] = []
@@ -43,7 +45,10 @@ public struct SoloGame: Codable, Equatable, Sendable {
     public private(set) var computerChoice: QuizCategory?
     public private(set) var turnIndex = 0
 
-    public init<R: RandomNumberGenerator>(level: OpponentLevel, using rng: inout R) {
+    public init<R: RandomNumberGenerator>(
+        level: OpponentLevel, favorites: Set<QuizCategory> = [], using rng: inout R
+    ) {
+        self.favorites = favorites
         self.level = level
         drawOptions(using: &rng)
     }
@@ -122,9 +127,9 @@ public struct SoloGame: Codable, Equatable, Sendable {
 
     private mutating func drawOptions<R: RandomNumberGenerator>(using rng: inout R) {
         let played = Set(rounds.map(\.category))
-        options = Array(
-            QuizCategory.allCases.filter { !played.contains($0) }.shuffled(using: &rng).prefix(Self.optionCount)
-        )
+        let free = QuizCategory.allCases.filter { !played.contains($0) }.shuffled(using: &rng)
+        let first = favorites ?? []
+        options = Array((free.filter { first.contains($0) } + free.filter { !first.contains($0) }).prefix(Self.optionCount))
         computerChoice = rounds.count % 2 == 1 ? options.randomElement(using: &rng) : nil
     }
 }

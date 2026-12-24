@@ -5,6 +5,7 @@ import SwiftUI
 struct DuelView: View {
     @Environment(DuelModel.self) private var duels
     @Environment(GameModel.self) private var model
+    @Environment(AccountModel.self) private var account
     @State private var confirmsResignation = false
     let duel: Duel
 
@@ -98,6 +99,11 @@ struct DuelView: View {
         case .warten where duel.kind == .zufall:
             Text("Wir suchen jemanden. Sobald der Gegner gespielt hat, geht es hier weiter.")
                 .multilineTextAlignment(.center)
+            if case .ready(let profile) = account.status, profile.opponentGender != .egal {
+                Text("Tipp: Mit „Egal“ bei der Gegnerwahl im Profil findest du schneller jemanden.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+            }
         case .ende:
             if let reason { Text(reason).multilineTextAlignment(.center) }
         case .warten: EmptyView()
@@ -196,12 +202,27 @@ struct DuelQuestionView: View {
             solution: play.solution,
             countdown: play.isWaiting ? nil : play.countdown,
             isWaiting: play.isWaiting,
+            inkedBy: play.question.inked ? duel.opponentName : nil,
             onReport: { isReporting = true },
             onTick: { model.tick() },
             onAnswer: { answer in Task { await duels.answer(answer) } },
             onNext: { Task { await duels.next() } }
         ) {
             DuelHeader(duel: duel, question: play.question)
+            switch play.ink {
+            case .none: EmptyView()
+            case .available:
+                Button { Task { await duels.spillInk() } } label: {
+                    Label("Tinte auf diese Frage spritzen", systemImage: "drop.fill")
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(Theme.card, in: .capsule)
+                }
+                .disabled(duels.isBusy)
+                .accessibilityHint("Verdeckt deinem Gegner 5 Sekunden lang die Antworten. Geht einmal je Duell.")
+            case .spilled:
+                Label("Die Tinte sitzt!", systemImage: "drop.fill").font(.headline)
+            }
         }
         .onChange(of: play.solution) { _, solution in
             guard let solution else { return }

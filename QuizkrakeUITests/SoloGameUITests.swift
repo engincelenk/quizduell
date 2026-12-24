@@ -173,6 +173,10 @@ final class SoloGameUITests: XCTestCase {
         for question in 1...3 {
             let answer = app.buttons["antwort-0"]
             XCTAssertTrue(answer.waitForExistence(timeout: 20), "Keine Frage \(question)")
+            if !answer.isHittable || !answer.isEnabled { shoot("26-tinte") }
+            // Der Testgegner spritzt einmal Tinte. Danach sind die Antworten wieder frei.
+            let isFree = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: answer)
+            wait(for: [isFree], timeout: 15)
             answer.tap()
             XCTAssertTrue(app.buttons["Weiter"].waitForExistence(timeout: 20))
             if shooting, question == 1 { shoot("19-duell-loesung") }

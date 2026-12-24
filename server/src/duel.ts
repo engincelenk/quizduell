@@ -33,6 +33,8 @@ export interface DuelRow {
   deadline: number;
   created_at: number;
   ended_at: number | null;
+  ink_a: string | null;
+  ink_b: string | null;
 }
 
 interface RoundRow { no: number; category: Category; home: number; questions: string }
@@ -246,15 +248,21 @@ class Board {
     return open ? { step: "frage", round: open.no } : { step: "kategorie", round: this.rounds.length + 1 };
   }
 
-  /** Drei noch nicht gespielte Kategorien, für dieselbe Runde immer dieselben. */
-  options(duelId: string): Category[] {
+  /** Drei noch nicht gespielte Kategorien, für dieselbe Runde immer dieselben. Lieblingsgebiete kommen zuerst. */
+  options(duelId: string, favorites: Category[]): Category[] {
     const used = new Set(this.rounds.map((round) => round.category));
     const seed = [...`${duelId}${this.rounds.length}`].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 7);
     const free = categories.filter((category) => !used.has(category));
-    const picked: Category[] = [];
-    for (let i = 0, n = seed; i < 3; i++, n = Math.floor(n / 7) + 11) picked.push(...free.splice(n % free.length, 1));
-    return picked;
+    const mixed: Category[] = [];
+    for (let n = seed; free.length > 0; n = Math.floor(n / 7) + 11) mixed.push(...free.splice(n % free.length, 1));
+    const isFavorite = (category: Category) => favorites.includes(category);
+    return [...mixed.filter(isFavorite), ...mixed.filter((category) => !isFavorite(category))].slice(0, 3);
   }
+}
+
+export async function loadFavorites(db: D1Database, userId: string | null): Promise<Category[]> {
+  const text = await db.prepare("SELECT favorites FROM settings WHERE user_id = ?").bind(userId).first<string>("favorites");
+  return text ? (JSON.parse(text) as Category[]) : [];
 }
 
 async function addRound(db: D1Database, duel: DuelRow, no: number, category: Category, home: boolean): Promise<void> {
@@ -275,7 +283,7 @@ async function addRound(db: D1Database, duel: DuelRow, no: number, category: Cat
 export async function choose(db: D1Database, duel: DuelRow, side: Side, category: string): Promise<void> {
   const board = await loadBoard(db, duel.id);
   const { step, round } = board.step(duel, side);
-  const picked = board.options(duel.id).find((option) => option === category);
+  const picked = board.options(duel.id, await loadFavorites(db, playerOn(duel, side))).find((option) => option === category);
   if (step !== "kategorie" || !picked) throw new ApiError(409, "nicht-dran");
   await addRound(db, duel, round, picked, false);
 }
@@ -305,9 +313,38 @@ export async function showQuestion(db: D1Database, duel: DuelRow, side: Side) {
     return {
       id, text, category, round, position, home: current.home === 1,
       answers: shuffled([correctAnswer, ...wrongAnswers]),
+      inked: inkBy(duel, other(side)) === id,
       remaining: Math.max(1, answerSeconds - (shown ? (now - shown.shown_at) / 1000 : 0)),
     };
   }
+}
+
+const inkBy = (duel: DuelRow, side: Side) => (side === "a" ? duel.ink_a : duel.ink_b);
+
+/** Nur wer die Runde eröffnet, kann Tinte spritzen. Der andere hat die Frage dann noch vor sich. */
+const mayInk = (duel: DuelRow, side: Side, round: number) =>
+  chooser(round) === side && inkBy(duel, side) === null && duel.state !== "beendet";
+
+/** Tintenattacke: verdeckt dem Gegner bei einer Frage kurz die Antworten. Einmal je Duell. */
+export async function spillInk(db: D1Database, duel: DuelRow, side: Side, questionId: string): Promise<void> {
+  const board = await loadBoard(db, duel.id);
+  const round = board.rounds.find((r) => r.questions.includes(questionId));
+  const position = round?.questions.indexOf(questionId);
+  const isKnown = (who: Side) => board.answers.some((a) => a.side === who && a.round === round?.no && a.position === position);
+  if (!round || !mayInk(duel, side, round.no) || !isKnown(side) || isKnown(other(side))) throw new ApiError(409, "keine-tinte");
+  await db.prepare(`UPDATE duel SET ink_${side} = ? WHERE id = ? AND ink_${side} IS NULL`).bind(questionId, duel.id).run();
+}
+
+/** Zählt die Antwort mit und liefert, wie viel Prozent richtig lagen, sobald genug geantwortet haben. */
+async function countAnswer(db: D1Database, questionId: string, correct: boolean): Promise<number | null> {
+  const stat = await db
+    .prepare(
+      `INSERT INTO question_stat VALUES (?1, 1, ?2)
+       ON CONFLICT (question_id) DO UPDATE SET answered = answered + 1, correct = correct + ?2 RETURNING answered, correct`,
+    )
+    .bind(questionId, Number(correct))
+    .first<{ answered: number; correct: number }>();
+  return stat && stat.answered >= 20 ? Math.round((stat.correct / stat.answered) * 100) : null;
 }
 
 export async function recordAnswer(db: D1Database, duel: DuelRow, side: Side, answer: string | null, questionId?: string) {
@@ -330,9 +367,10 @@ export async function recordAnswer(db: D1Database, duel: DuelRow, side: Side, an
     )
     .bind(now, counted, Number(correct), duel.id, round, position, side)
     .run();
+  const share = meta.changes === 1 && duel.kind !== "test" ? await countAnswer(db, id, correct) : null;
   if (meta.changes === 1 && position === 2) await endRound(db, duel, side, round);
   const fresh = (await db.prepare("SELECT * FROM duel WHERE id = ?").bind(duel.id).first<DuelRow>())!;
-  return { correct, correctAnswer, explanation, duel: fresh };
+  return { correct, correctAnswer, explanation, share, canInk: mayInk(fresh, side, round), duel: fresh };
 }
 
 async function endRound(db: D1Database, duel: DuelRow, side: Side, no: number): Promise<void> {
@@ -382,11 +420,12 @@ export async function playTestOpponent(db: D1Database, duelId: string): Promise<
     const board = await loadBoard(db, duelId);
     const { step } = board.step(duel, "b");
     if (step === "kategorie") {
-      await choose(db, duel, "b", board.options(duelId)[0]!);
+      await choose(db, duel, "b", board.options(duelId, [])[0]!);
     } else if (step === "frage") {
       const shown = (await showQuestion(db, duel, "b"))!;
       const { correctAnswer, wrongAnswers } = question(shown.id);
       await recordAnswer(db, duel, "b", crypto.getRandomValues(new Uint8Array(1))[0]! < 150 ? correctAnswer : wrongAnswers[0]!);
+      if (mayInk(duel, "b", shown.round)) await spillInk(db, duel, "b", shown.id);
     } else {
       return;
     }
@@ -420,7 +459,7 @@ export async function describeDuel(db: D1Database, duel: DuelRow, side: Side) {
     },
     step,
     round,
-    options: step === "kategorie" ? board.options(duel.id) : [],
+    options: step === "kategorie" ? board.options(duel.id, await loadFavorites(db, playerOn(duel, side))) : [],
     myScore: board.score(side),
     theirScore: board.score(other(side), visible),
     deadline: duel.deadline,

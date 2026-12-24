@@ -6,7 +6,7 @@ import { createAuth, reviewEmail } from "./auth.ts";
 import { allowChat, block, chatState, deleteOldData, listMessages, quickMessages, report, reportReasons, sendMessage, unblockAll } from "./chat.ts";
 import {
   choose, describeDuel, duelsUsed, expireDuels, findDuel, freeDuels, joinFriend, listDuels, playTestOpponent, recordAnswer,
-  rematch, resign, showQuestion, startRandom, startTest, startWithFriend, type DuelRow, type Side,
+  rematch, resign, showQuestion, spillInk, startRandom, startTest, startWithFriend, type DuelRow, type Side,
 } from "./duel.ts";
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
@@ -14,6 +14,8 @@ import { isOffensive } from "./filter.ts";
 import { moderation } from "./moderation.ts";
 import { pages } from "./pages.ts";
 import { loadProfile, profileSchema, saveProfile } from "./profile.ts";
+import { pushMessage, pushProgress, remindPlayers } from "./push.ts";
+import { categories } from "./questions.ts";
 import { isUnlocked, savePurchase } from "./purchase.ts";
 
 type App = { Bindings: Env; Variables: { userId: string; email: string } };
@@ -78,10 +80,15 @@ app.put("/api/profile", async (c) => {
 });
 
 app.put("/api/settings", async (c) => {
-  const { chatEnabled } = await body(c, z.strictObject({ chatEnabled: z.boolean() }));
+  const { chatEnabled, favorites } = await body(
+    c, z.strictObject({ chatEnabled: z.boolean().optional(), favorites: z.array(z.enum(categories)).max(categories.length).optional() }),
+  );
   await c.env.DB
-    .prepare("INSERT INTO settings (user_id, chat_enabled) VALUES (?1, ?2) ON CONFLICT (user_id) DO UPDATE SET chat_enabled = ?2")
-    .bind(c.get("userId"), Number(chatEnabled))
+    .prepare(
+      `INSERT INTO settings (user_id, chat_enabled, favorites) VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'))
+       ON CONFLICT (user_id) DO UPDATE SET chat_enabled = coalesce(?2, chat_enabled), favorites = coalesce(?3, favorites)`,
+    )
+    .bind(c.get("userId"), chatEnabled === undefined ? null : Number(chatEnabled), favorites ? JSON.stringify(favorites) : null)
     .run();
   return c.json({ ok: true });
 });
@@ -102,7 +109,24 @@ app.delete("/api/blocks", async (c) => {
   return c.json({ ok: true });
 });
 
+app.post("/api/device", async (c) => {
+  const { token } = await body(c, z.strictObject({ token: z.string().regex(/^[0-9a-f]{64,200}$/) }));
+  await c.env.DB
+    .prepare("INSERT INTO device VALUES (?1, ?2, ?3) ON CONFLICT (token) DO UPDATE SET user_id = ?2")
+    .bind(token, c.get("userId"), Date.now())
+    .run();
+  return c.json({ ok: true });
+});
+
+app.delete("/api/device", async (c) => {
+  const { token } = await body(c, z.strictObject({ token: z.string() }));
+  await c.env.DB.prepare("DELETE FROM device WHERE token = ? AND user_id = ?").bind(token, c.get("userId")).run();
+  return c.json({ ok: true });
+});
+
 // MARK: Duelle
+
+const inBackground = (c: C, work: Promise<void>) => c.executionCtx.waitUntil(work.catch((error) => console.error(error)));
 
 async function answerWithDuel(c: C, id: string) {
   await playTestOpponent(c.env.DB, id);
@@ -162,13 +186,22 @@ app.post("/api/duels/:id/question", async (c) => {
 app.post("/api/duels/:id/answer", async (c) => {
   const { duel, side } = await current(c);
   const { questionId, answer } = await body(c, z.strictObject({ questionId: z.string(), answer: z.string().nullable() }));
-  const { correct, correctAnswer, explanation } = await recordAnswer(c.env.DB, duel, side, answer, questionId);
-  return c.json({ correct, correctAnswer, explanation, duel: await answerWithDuel(c, duel.id) });
+  const { duel: after, ...solution } = await recordAnswer(c.env.DB, duel, side, answer, questionId);
+  inBackground(c, pushProgress(c.env, duel, after, side));
+  return c.json({ ...solution, duel: await answerWithDuel(c, duel.id) });
+});
+
+app.post("/api/duels/:id/ink", async (c) => {
+  const { duel, side } = await current(c);
+  const { questionId } = await body(c, z.strictObject({ questionId: z.string() }));
+  await spillInk(c.env.DB, duel, side, questionId);
+  return c.json({ ok: true });
 });
 
 app.post("/api/duels/:id/resign", async (c) => {
   const { duel, side } = await current(c);
   await resign(c.env.DB, duel, side);
+  inBackground(c, pushProgress(c.env, duel, (await findDuel(c.env.DB, duel.id, c.get("userId"))).duel, side));
   return c.json(await answerWithDuel(c, duel.id));
 });
 
@@ -197,6 +230,7 @@ app.post("/api/duels/:id/messages", async (c) => {
     ]),
   );
   await sendMessage(c.env.DB, duel, side, message);
+  inBackground(c, pushMessage(c.env, duel, side));
   return c.json({ ok: true });
 });
 
@@ -212,7 +246,7 @@ app.post("/api/duels/:id/report", async (c) => {
     c, z.strictObject({ messageId: z.number().int().optional(), questionId: z.string().optional(), reason: z.enum(reportReasons) }),
   );
   const { mail } = await report(c.env, new URL(c.req.url).origin, duel, side, input);
-  c.executionCtx.waitUntil(mail.catch((error) => console.error(error)));
+  inBackground(c, mail);
   return c.json({ ok: true });
 });
 
@@ -228,6 +262,7 @@ export default {
   fetch: app.fetch,
   async scheduled(controller, env) {
     await expireDuels(env.DB, controller.scheduledTime);
+    await remindPlayers(env, controller.scheduledTime);
     await deleteOldData(env.DB, controller.scheduledTime);
   },
 } satisfies ExportedHandler<Env>;

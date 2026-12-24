@@ -119,11 +119,26 @@ final class AccountModel {
         }
     }
 
+    func register(device: String) async {
+        guard isReady else { return }
+        try? await request { try await $0.perform("POST", "api/device", ["token": device]) }
+    }
+
+    /// Damit die Lieblingsgebiete auch in Duellen gelten. Wird bei der nächsten Anmeldung nachgeholt, falls es nicht klappt.
+    func sync(favorites: Set<QuizCategory>) async {
+        guard isReady else { return }
+        let body = ["favorites": favorites.map(\.rawValue).sorted()]
+        try? await request { try await $0.perform("PUT", "api/settings", body) }
+    }
+
     func unblockAll() async {
         await run { _ in try await self.request { try await $0.perform("DELETE", "api/blocks") } }
     }
 
     func signOut() async {
+        if let device = PushCenter.shared.deviceToken {
+            try? await request { try await $0.perform("DELETE", "api/device", ["token": device]) }
+        }
         // Auf diesem Gerät abmelden, auch wenn der Server gerade nicht erreichbar ist.
         try? await request { try await $0.perform("POST", "api/auth/sign-out") }
         forget()
@@ -154,6 +169,7 @@ final class AccountModel {
         let answer: ProfileAnswer = try await request { try await $0.get("api/profile") }
         info = answer.account
         status = answer.profile.map(Status.ready) ?? .needsProfile
+        PushCenter.shared.refreshRegistration()
     }
 
     private func keep(_ newToken: String) {

@@ -5,12 +5,15 @@ struct Solution: Equatable {
     let correctAnswer: String
     let explanation: String
     let isCorrect: Bool
+    /// Wie viel Prozent aller Spieler richtig lagen, falls bekannt
+    var share: Int?
 }
 
 /// Eine Frage mit Uhr, Antworten und Lösung. Für das Spiel gegen den Kraken und für Duelle.
 struct QuestionPage<Header: View>: View {
     @Environment(GameModel.self) private var model
     @AccessibilityFocusState private var questionFocused: Bool
+    @State private var isInkGone = false
 
     let category: QuizCategory
     let position: Int
@@ -20,6 +23,8 @@ struct QuestionPage<Header: View>: View {
     let solution: Solution?
     let countdown: Countdown?
     var isWaiting = false
+    /// Name des Gegners, der Tinte auf diese Frage gespritzt hat
+    var inkedBy: String?
     var onReport: (() -> Void)?
     let onTick: () -> Void
     let onAnswer: (String?) -> Void
@@ -40,16 +45,25 @@ struct QuestionPage<Header: View>: View {
                 .padding(.vertical, 8)
                 .accessibilityFocused($questionFocused)
                 .accessibilityLabel("Frage \(position + 1) von 3. \(text)")
-            ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
-                AnswerButton(text: answer, state: state(of: answer)) { onAnswer(answer) }
-                    .disabled(solution != nil || isWaiting)
-                    .accessibilityIdentifier("antwort-\(index)")
-                    .riseIn(index)
+            VStack(spacing: 20) {
+                ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
+                    AnswerButton(text: answer, state: state(of: answer)) { onAnswer(answer) }
+                        .disabled(solution != nil || isWaiting || isInked)
+                        .accessibilityIdentifier("antwort-\(index)")
+                        .riseIn(index)
+                }
+            }
+            .accessibilityHidden(isInked)
+            .overlay {
+                if isInked, let inkedBy { InkView(name: inkedBy).transition(.opacity) }
             }
             if let solution {
                 VStack(spacing: 8) {
                     Text(headline(solution)).font(.title3.bold())
                     Text(solution.explanation).multilineTextAlignment(.center)
+                    if let share = solution.share {
+                        Text(share < 40 ? "Nur \(share) % wussten das." : "\(share) % wussten das.").font(.subheadline.bold())
+                    }
                 }
                 .padding(.top, 4)
                 .accessibilityElement(children: .combine)
@@ -65,11 +79,22 @@ struct QuestionPage<Header: View>: View {
             }
         }
         .task(id: Clock(countdown: countdown, isSolved: solution != nil)) { await watchClock() }
+        .task { await waitForInk() }
         .onAppear { questionFocused = true }
         .sensoryFeedback(trigger: solution) { _, solution in
             guard let solution, model.isHapticOn else { return nil }
             return solution.isCorrect ? .success : .error
         }
+    }
+
+    private var isInked: Bool { inkedBy != nil && !isInkGone && solution == nil }
+
+    /// Die Tinte verdeckt die ersten 5 Sekunden der Bedenkzeit.
+    private func waitForInk() async {
+        guard inkedBy != nil, let countdown else { return }
+        let rest = countdown.remaining(at: .now) - (countdown.total - 5)
+        if rest > 0 { try? await Task.sleep(for: .seconds(rest)) }
+        withAnimation(.easeOut(duration: 0.4)) { isInkGone = true }
     }
 
     private struct Clock: Equatable { let countdown: Countdown?; let isSolved: Bool }
@@ -115,6 +140,31 @@ struct QuestionPage<Header: View>: View {
         return solution.isCorrect
             ? String(localized: "Richtig!")
             : String(localized: "Leider falsch. Richtig ist \(solution.correctAnswer).")
+    }
+}
+
+/// Tintenwolke über den Antworten.
+private struct InkView: View {
+    let name: String
+
+    var body: some View {
+        Canvas { context, size in
+            for index in 0..<26 {
+                let seed = Double(index)
+                let x = size.width * (seed * 0.618).truncatingRemainder(dividingBy: 1)
+                let y = size.height * (seed * 0.371).truncatingRemainder(dividingBy: 1)
+                let radius = 24 + (seed * 13).truncatingRemainder(dividingBy: 34)
+                let blob = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+                context.fill(blob, with: .color(.black))
+            }
+            context.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 40), with: .color(.black))
+        }
+        .overlay {
+            Label("Tinte von \(name)!", systemImage: "drop.fill")
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+                .padding()
+        }
     }
 }
 

@@ -23,6 +23,9 @@ struct HomeView: View {
             Text("Acht Arme, acht Kategorien. Bist du schlauer als der Krake?")
                 .font(.title3)
                 .multilineTextAlignment(.center)
+            Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")
+                .font(.headline)
+                .foregroundStyle(Theme.good)
         } footer: {
             if model.hasOpenGame {
                 Button("Weiterspielen") { model.continueGame() }
@@ -66,6 +69,7 @@ struct SetupView: View {
             ChoiceSection(title: "Zeit pro Frage", options: TimeMode.allCases, selection: model.timeMode) {
                 Text($0.title)
             } select: { model.timeMode = $0 }
+            FavoritePicker()
             if model.hasOpenGame {
                 Label("Dein offenes Spiel wird dabei verworfen.", systemImage: "exclamationmark.triangle.fill")
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,6 +78,39 @@ struct SetupView: View {
             Button("Los geht’s") { model.startGame() }
                 .buttonStyle(MainButtonStyle())
         }
+    }
+}
+
+/// Lieblingsgebiete zum Antippen, beliebig viele.
+struct FavoritePicker: View {
+    @Environment(GameModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Deine Lieblingsgebiete").font(.headline).accessibilityAddTraits(.isHeader)
+            Text("Sie stehen zuerst zur Wahl, auch in Duellen. Ohne Auswahl kommt alles gemischt.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.8))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+                ForEach(QuizCategory.allCases) { category in
+                    let isSelected = model.favorites.contains(category)
+                    Button { model.favorites.formSymmetricDifference([category]) } label: {
+                        CategoryLabel(category: category)
+                            .font(.subheadline.bold())
+                            .padding(10)
+                            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                            .background(isSelected ? category.color.opacity(0.3) : Theme.card, in: .rect(cornerRadius: 14))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14).stroke(isSelected ? category.color : .clear, lineWidth: 2)
+                            }
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(CardButtonStyle())
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -120,6 +157,7 @@ struct StatsView: View {
     var body: some View {
         Page {
             BackHeader(title: "Statistik") { model.showHome() }
+            ArmCollection(stats: model.stats)
             if model.stats.games == 0 {
                 KrakeView().frame(height: 200)
                 Text("Nach dem ersten Spiel siehst du hier deine Stärken.")
@@ -152,6 +190,41 @@ struct StatsView: View {
         .padding(12)
         .background(Theme.card, in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Die acht Arme des Kraken als Sammlung.
+private struct ArmCollection: View {
+    let stats: PlayerStats
+
+    private var isComplete: Bool { stats.armCount == QuizCategory.allCases.count }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(isComplete ? "Du bist Krakenmeister!" : "\(stats.armCount) von 8 Armen gesammelt")
+                .font(.title3.bold())
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
+                ForEach(QuizCategory.allCases) { category in
+                    let isMine = stats.hasArm(category)
+                    Image(decorative: category.imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(8)
+                        .saturation(isMine ? 1 : 0)
+                        .opacity(isMine ? 1 : 0.35)
+                        .background(isMine ? category.color.opacity(0.35) : Theme.card, in: .circle)
+                        .overlay { Circle().stroke(isMine ? category.color : .clear, lineWidth: 3) }
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(category.title))
+                        .accessibilityValue(isMine ? "gesammelt" : "fehlt noch")
+                }
+            }
+            Text("Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir der Arm dieser Kategorie.")
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+        }
+        .padding(16)
+        .background(Theme.card, in: .rect(cornerRadius: 20))
     }
 }
 

@@ -12,8 +12,10 @@ final class DuelModel {
         var chosen: String?
         var solution: Solution?
         var isWaiting = false
+        var ink: Ink = .none
     }
 
+    enum Ink { case none, available, spilled }
     enum ReportSubject: Equatable { case player, message(Int), question(String) }
 
     private(set) var duels: [Duel] = []
@@ -96,7 +98,7 @@ final class DuelModel {
     // MARK: Spielen
 
     private struct QuestionAnswer: Decodable { let question: DuelQuestion?; let duel: Duel }
-    private struct SolutionAnswer: Decodable { let correct: Bool; let correctAnswer: String; let explanation: String; let duel: Duel }
+    private struct SolutionAnswer: Decodable { let correct: Bool; let correctAnswer: String; let explanation: String; let share: Int?; let canInk: Bool; let duel: Duel }
     private struct AnswerBody: Encodable {
         let questionId: String
         let answer: String?
@@ -139,9 +141,11 @@ final class DuelModel {
             do {
                 let result: SolutionAnswer = try await self.account.request { try await $0.post("api/duels/\(id)/answer", body) }
                 self.play?.solution = Solution(
-                    correctAnswer: result.correctAnswer, explanation: result.explanation, isCorrect: result.correct
+                    correctAnswer: result.correctAnswer, explanation: result.explanation, isCorrect: result.correct, share: result.share
                 )
+                self.play?.ink = result.canInk ? .available : .none
                 self.open = result.duel
+                if result.duel.step == .warten { PushCenter.shared.askForPermission() }
             } catch {
                 // Der Server kennt den Stand. Zurück zur Übersicht, dort geht es weiter.
                 self.play = nil
@@ -159,6 +163,24 @@ final class DuelModel {
         } else {
             play = nil
         }
+    }
+
+    /// Einmal je Duell: verdeckt dem Gegner bei dieser Frage kurz die Antworten.
+    func spillInk() async {
+        guard let id = open?.id, let play else { return }
+        await run {
+            try await self.account.request {
+                try await $0.perform("POST", "api/duels/\(id)/ink", ["questionId": play.question.id])
+            }
+            self.play?.ink = .spilled
+        }
+    }
+
+    /// Öffnet ein Duell aus einer Mitteilung.
+    func openFromNotification(_ id: String) async {
+        await reload()
+        close()
+        if let duel = duels.first(where: { $0.id == id }) { show(duel) }
     }
 
     func leaveQuestion() {

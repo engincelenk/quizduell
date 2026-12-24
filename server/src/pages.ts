@@ -65,9 +65,10 @@ pages.get("/datenschutz", (c) =>
     <h2>Was wir für Duelle speichern</h2>
     <ul>
       <li><b>Konto:</b> deine E-Mail-Adresse. Bei der Anmeldung mit Apple kann das eine von Apple erzeugte Weiterleitung sein. Dazu eine Kennung, deine Anmeldungen und deren IP-Adresse, um Missbrauch zu erkennen.</li>
-      <li><b>Profil:</b> Spielername, Altersgruppe, Beruf, Geschlecht, Interessen und Gegnerwunsch. Bei Beruf und Geschlecht kannst du „Keine Angabe“ wählen. Dein Gegner sieht beides nur, wenn du es freigibst.</li>
+      <li><b>Profil:</b> Spielername, Altersgruppe, Beruf, Geschlecht, Interessen, Lieblingsgebiete und Gegnerwunsch. Bei Beruf und Geschlecht kannst du „Keine Angabe“ wählen. Dein Gegner sieht beides nur, wenn du es freigibst.</li>
       <li><b>Duelle:</b> Fragen, Antworten, Ergebnisse und Fristen</li>
       <li><b>Chat:</b> deine Nachrichten. Lesen können sie du und dein Gegner. Wird eine Nachricht gemeldet, sehen auch wir sie.</li>
+      <li><b>Mitteilungen:</b> eine Kennung deines Geräts von Apple, wenn du Mitteilungen erlaubst</li>
       <li><b>Kauf:</b> die Kaufnummer von Apple. Zahlungsdaten bekommen wir nicht.</li>
       <li><b>Meldungen und Sperren:</b> Grund, gemeldeter Inhalt und Entscheidung</li>
     </ul>
@@ -77,7 +78,7 @@ pages.get("/datenschutz", (c) =>
     <ul>
       <li><b>Cloudflare</b> betreibt Server und Datenbank. Die Datenbank liegt in der EU.</li>
       <li><b>Resend</b> verschickt die E-Mails mit dem Anmeldecode.</li>
-      <li><b>Apple</b> wickelt „Mit Apple anmelden“ und den Kauf ab.</li>
+      <li><b>Apple</b> wickelt „Mit Apple anmelden“ und den Kauf ab und stellt Mitteilungen zu.</li>
     </ul>
     <p>Diese Anbieter sitzen in den USA oder haben dort Mutterfirmen. Dabei können Daten auch dort verarbeitet werden. Wir verkaufen keine Daten.</p>
     <h2>Wie lange</h2>

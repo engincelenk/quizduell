@@ -45,6 +45,13 @@ async function bundleId() {
 async function prepareSigning() {
   const { id, attributes } = await bundleId();
   const capabilities = await api("GET", `/v1/bundleIds/${id}/bundleIdCapabilities`);
+  if (!capabilities.some((item) => item.attributes.capabilityType === "PUSH_NOTIFICATIONS")) {
+    await api("POST", "/v1/bundleIdCapabilities", {
+      type: "bundleIdCapabilities",
+      attributes: { capabilityType: "PUSH_NOTIFICATIONS" },
+      relationships: { bundleId: to("bundleIds", id) },
+    });
+  }
   if (!capabilities.some((item) => item.attributes.capabilityType === "APPLE_ID_AUTH")) {
     await api("POST", "/v1/bundleIdCapabilities", {
       type: "bundleIdCapabilities",

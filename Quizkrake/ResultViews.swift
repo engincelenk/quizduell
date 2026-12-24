@@ -56,6 +56,11 @@ struct RoundCard: View {
             CategoryLabel(category: category)
                 .font(.headline)
                 .foregroundStyle(category.color)
+            if entries.count == 3, entries.allSatisfy(\.mine.isCorrect) {
+                Label("Ohne Fehler: Dieser Krakenarm gehört dir!", systemImage: "star.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.good)
+            }
             if isHome { Label("Heimspiel-Runde", systemImage: "house.fill").font(.subheadline) }
             ForEach(entries) { entry in
                 VStack(alignment: .leading, spacing: 4) {

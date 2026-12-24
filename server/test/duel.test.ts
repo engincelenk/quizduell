@@ -1,8 +1,9 @@
 import { createExecutionContext, createScheduledController, env } from "cloudflare:test";
+import { exportPKCS8, generateKeyPair } from "jose";
 import { describe, expect, it } from "vitest";
 import app from "../src/index.ts";
 import { question } from "../src/questions.ts";
-import { call, changeAddress, db, mails, profile, signIn } from "./helpers.ts";
+import { call, changeAddress, db, mails, profile, pushes, signIn } from "./helpers.ts";
 
 let count = 0;
 interface Player { token: string; email: string; name: string }
@@ -160,6 +161,16 @@ describe("Gegnersuche", () => {
     expect((await get(a, "/api/profile")).json.account.freeDuelsLeft).toBe(0);
   });
 
+  it("bietet Lieblingsgebiete zuerst an und lässt den Chat-Schalter in Ruhe", async () => {
+    const a = await player();
+    await call("PUT", "/api/settings", { chatEnabled: false }, a.token);
+    const favorites = ["sport", "natur", "alltag"];
+    expect((await call("PUT", "/api/settings", { favorites }, a.token)).status).toBe(200);
+    expect((await start(a, { kind: "freund" })).options.toSorted()).toEqual(favorites.toSorted());
+    expect((await get(a, "/api/profile")).json.account.chatEnabled).toBe(false);
+    expect((await call("PUT", "/api/settings", { favorites: ["politik"] }, a.token)).status).toBe(400);
+  });
+
   it("verlangt ein Profil", async () => {
     const token = await signIn("ohneprofil@example.com");
     expect((await call("POST", "/api/duels", { kind: "zufall" }, token)).json.error).toBe("profil-fehlt");
@@ -259,6 +270,69 @@ describe("Chat", () => {
     expect((await say(a, id, { text: "Hallo" })).status).toBe(403);
     link.searchParams.set("s", "falsch");
     expect((await open(act)).status).toBe(403);
+  });
+});
+
+describe("Tinte, Quote und Mitteilungen", () => {
+  it("verdeckt dem Gegner genau eine Frage", async () => {
+    const [a, b] = [await player(), await player()];
+    const id = await friends(a, b);
+    const ids = (await playTurn(a, id)).rounds[0].turns.map((turn: any) => turn.questionId);
+    const ink = (who: Player, questionId: string) => post(who, `/api/duels/${id}/ink`, { questionId });
+    expect((await ink(b, ids[0])).status).toBe(409);
+    expect((await ink(a, ids[1])).status).toBe(200);
+    expect((await ink(a, ids[2])).status).toBe(409);
+    const inked = [];
+    for (let i = 0; i < 3; i++) {
+      const { question: shown } = (await post(b, `/api/duels/${id}/question`)).json;
+      inked.push(shown.inked);
+      const { canInk } = (await post(b, `/api/duels/${id}/answer`, { questionId: shown.id, answer: null })).json;
+      expect(canInk).toBe(false);
+    }
+    expect(inked).toEqual([false, true, false]);
+  });
+
+  it("zeigt die Quote erst ab 20 Antworten", async () => {
+    const [a, b] = [await player(), await player()];
+    const id = await friends(a, b);
+    const { options } = (await get(a, `/api/duels/${id}`)).json;
+    await post(a, `/api/duels/${id}/category`, { category: options[0] });
+    const answer = async () => {
+      const { question: shown } = (await post(a, `/api/duels/${id}/question`)).json;
+      return { id: shown.id, send: () => post(a, `/api/duels/${id}/answer`, { questionId: shown.id, answer: null }) };
+    };
+    expect((await (await answer()).send()).json.share).toBeNull();
+    const second = await answer();
+    await db.prepare("INSERT OR REPLACE INTO question_stat VALUES (?, 24, 5)").bind(second.id).run();
+    expect((await second.send()).json.share).toBe(20);
+  });
+
+  it("meldet den Zug, erinnert einmal und vergisst ungültige Geräte", async () => {
+    const [a, b] = [await player(), await player()];
+    const { privateKey } = await generateKeyPair("ES256", { extractable: true });
+    const secrets = { APPLE_TEAM_ID: "TEAM", APPLE_KEY_ID: "KEY", APPLE_PRIVATE_KEY: await exportPKCS8(privateKey) };
+    Object.assign(env, secrets);
+    try {
+      const id = await friends(a, b);
+      const token = "ab".repeat(32);
+      expect((await post(b, "/api/device", { token })).status).toBe(200);
+      await playTurn(a, id);
+      expect(pushes.map((push) => push.aps.alert.body)).toEqual([`Du bist dran gegen ${a.name}.`]);
+      await post(a, `/api/duels/${id}/messages`, { text: "Geheimer Text" });
+      expect(pushes[1]!.aps.alert.body).toBe(`${a.name} hat dir geschrieben.`);
+      const run = (hours: number) =>
+        app.scheduled(createScheduledController({ scheduledTime: Date.now() + hours * 60 * 60 * 1000, cron: "17 * * * *" }), env as never);
+      await run(30);
+      expect(pushes).toHaveLength(2);
+      await run(37);
+      await run(38);
+      expect(pushes.slice(2).map((push) => push.aps.alert.body)).toEqual([`Deine Zeit gegen ${a.name} läuft bald ab.`]);
+      await post(b, "/api/device", { token: "de".repeat(32) });
+      await post(a, `/api/duels/${id}/messages`, { text: "Noch da?" });
+      expect((await db.prepare("SELECT token FROM device").all()).results).toEqual([{ token }]);
+    } finally {
+      for (const name of Object.keys(secrets)) delete (env as any)[name];
+    }
   });
 });
 

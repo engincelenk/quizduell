@@ -74,6 +74,7 @@ struct DuelQuestion: Decodable, Equatable, Sendable {
     let position: Int
     let home: Bool
     let answers: [String]
+    let inked: Bool
     let remaining: Double
 }
 

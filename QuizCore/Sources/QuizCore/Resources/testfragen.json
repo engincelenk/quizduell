@@ -622,5 +622,2813 @@
       "15"
     ],
     "explanation": "Ein Liter hat 100 Zentiliter, geteilt durch acht ergibt das 12,5."
+  },
+  {
+    "id": "geschichte-leicht-3",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Wie hießen die Könige im alten Ägypten?",
+    "correctAnswer": "Pharaonen",
+    "wrongAnswers": [
+      "Zaren",
+      "Sultane",
+      "Kaiser"
+    ],
+    "explanation": "Viele Pharaonen liegen im Tal der Könige begraben."
+  },
+  {
+    "id": "geschichte-leicht-4",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Welcher Seefahrer erreichte 1492 Amerika?",
+    "correctAnswer": "Christoph Kolumbus",
+    "wrongAnswers": [
+      "James Cook",
+      "Ferdinand Magellan",
+      "Marco Polo"
+    ],
+    "explanation": "Er suchte eigentlich einen Seeweg nach Asien."
+  },
+  {
+    "id": "geschichte-leicht-5",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "In welchem Jahr begann der Zweite Weltkrieg?",
+    "correctAnswer": "1939",
+    "wrongAnswers": [
+      "1933",
+      "1914",
+      "1945"
+    ],
+    "explanation": "Er begann mit dem deutschen Überfall auf Polen am 1. September 1939."
+  },
+  {
+    "id": "geschichte-leicht-6",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Wer betrat als erster Mensch den Mond?",
+    "correctAnswer": "Neil Armstrong",
+    "wrongAnswers": [
+      "Juri Gagarin",
+      "Buzz Aldrin",
+      "John Glenn"
+    ],
+    "explanation": "Am 21. Juli 1969 setzte er nach deutscher Zeit seinen Fuß auf den Mond."
+  },
+  {
+    "id": "geschichte-leicht-7",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Wie hieß die Währung in Deutschland vor dem Euro?",
+    "correctAnswer": "Deutsche Mark",
+    "wrongAnswers": [
+      "Schilling",
+      "Franken",
+      "Gulden"
+    ],
+    "explanation": "Den Euro gibt es als Bargeld seit 2002."
+  },
+  {
+    "id": "geschichte-leicht-8",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Wie hieß der sportliche Wettkampf der Ritter mit Lanzen?",
+    "correctAnswer": "Turnier",
+    "wrongAnswers": [
+      "Konzil",
+      "Reichstag",
+      "Kreuzzug"
+    ],
+    "explanation": "Turniere waren Wettkampf und Fest zugleich."
+  },
+  {
+    "id": "geschichte-leicht-9",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Welches Schiff sank 1912 nach dem Zusammenstoß mit einem Eisberg?",
+    "correctAnswer": "Titanic",
+    "wrongAnswers": [
+      "Lusitania",
+      "Bismarck",
+      "Gustloff"
+    ],
+    "explanation": "Rund 1.500 Menschen kamen ums Leben."
+  },
+  {
+    "id": "geschichte-leicht-10",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "In welchem Land begann 1789 die Revolution mit dem Sturm auf die Bastille?",
+    "correctAnswer": "Frankreich",
+    "wrongAnswers": [
+      "Russland",
+      "Spanien",
+      "England"
+    ],
+    "explanation": "Der 14. Juli ist dort bis heute Nationalfeiertag."
+  },
+  {
+    "id": "geschichte-mittel-3",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Wer erfand in Europa den Buchdruck mit beweglichen Metalllettern?",
+    "correctAnswer": "Johannes Gutenberg",
+    "wrongAnswers": [
+      "Martin Luther",
+      "Albrecht Dürer",
+      "Adam Ries"
+    ],
+    "explanation": "Seine berühmte Bibel entstand um 1454 in Mainz."
+  },
+  {
+    "id": "geschichte-mittel-4",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "In welcher Schlacht wurde Napoleon 1815 endgültig besiegt?",
+    "correctAnswer": "Waterloo",
+    "wrongAnswers": [
+      "Austerlitz",
+      "Leipzig",
+      "Trafalgar"
+    ],
+    "explanation": "Waterloo liegt im heutigen Belgien."
+  },
+  {
+    "id": "geschichte-mittel-5",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Wer war der erste Mensch im Weltall?",
+    "correctAnswer": "Juri Gagarin",
+    "wrongAnswers": [
+      "Neil Armstrong",
+      "Sigmund Jähn",
+      "Alan Shepard"
+    ],
+    "explanation": "Er umrundete die Erde am 12. April 1961."
+  },
+  {
+    "id": "geschichte-mittel-6",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "In welcher Stadt soll Martin Luther 1517 seine 95 Thesen angeschlagen haben?",
+    "correctAnswer": "Wittenberg",
+    "wrongAnswers": [
+      "Worms",
+      "Erfurt",
+      "Augsburg"
+    ],
+    "explanation": "Ob er sie wirklich an die Kirchentür nagelte, ist umstritten."
+  },
+  {
+    "id": "geschichte-mittel-7",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Wie hieß der erste deutsche Reichskanzler?",
+    "correctAnswer": "Otto von Bismarck",
+    "wrongAnswers": [
+      "Paul von Hindenburg",
+      "Friedrich Ebert",
+      "Bernhard von Bülow"
+    ],
+    "explanation": "Er war von 1871 bis 1890 im Amt."
+  },
+  {
+    "id": "geschichte-mittel-8",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Welche Königin herrschte über Ägypten und war mit Marcus Antonius verbunden?",
+    "correctAnswer": "Kleopatra",
+    "wrongAnswers": [
+      "Nofretete",
+      "Hatschepsut",
+      "Boudicca"
+    ],
+    "explanation": "Sie starb im Jahr 30 vor Christus."
+  },
+  {
+    "id": "geschichte-mittel-9",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?",
+    "correctAnswer": "1949",
+    "wrongAnswers": [
+      "1945",
+      "1955",
+      "1961"
+    ],
+    "explanation": "Das Grundgesetz trat am 23. Mai 1949 in Kraft."
+  },
+  {
+    "id": "geschichte-mittel-10",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Welcher US-Präsident wurde 1963 in Dallas ermordet?",
+    "correctAnswer": "John F. Kennedy",
+    "wrongAnswers": [
+      "Abraham Lincoln",
+      "Richard Nixon",
+      "Lyndon B. Johnson"
+    ],
+    "explanation": "Im selben Jahr hatte er in Berlin seine berühmte Rede gehalten."
+  },
+  {
+    "id": "geschichte-schwer-3",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "In welchem Jahr wurde Karl der Große in Rom zum Kaiser gekrönt?",
+    "correctAnswer": "800",
+    "wrongAnswers": [
+      "732",
+      "962",
+      "1066"
+    ],
+    "explanation": "Papst Leo III. krönte ihn am Weihnachtstag."
+  },
+  {
+    "id": "geschichte-schwer-4",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Welches Jahr gilt traditionell als Gründungsjahr Roms?",
+    "correctAnswer": "753 v. Chr.",
+    "wrongAnswers": [
+      "509 v. Chr.",
+      "44 v. Chr.",
+      "1000 v. Chr."
+    ],
+    "explanation": "Der Sage nach gründeten Romulus und Remus die Stadt."
+  },
+  {
+    "id": "geschichte-schwer-5",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "In welcher Schlacht siegte Wilhelm der Eroberer 1066?",
+    "correctAnswer": "Hastings",
+    "wrongAnswers": [
+      "Azincourt",
+      "Bannockburn",
+      "Bosworth"
+    ],
+    "explanation": "Danach wurde er König von England."
+  },
+  {
+    "id": "geschichte-schwer-6",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Wie hieß die letzte Kaiserdynastie Chinas?",
+    "correctAnswer": "Qing",
+    "wrongAnswers": [
+      "Ming",
+      "Han",
+      "Tang"
+    ],
+    "explanation": "Sie endete 1912 mit der Abdankung des Kindes Puyi."
+  },
+  {
+    "id": "geschichte-schwer-7",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Welche Stadt war im Mittelalter die führende Stadt der Hanse?",
+    "correctAnswer": "Lübeck",
+    "wrongAnswers": [
+      "Hamburg",
+      "Bremen",
+      "Rostock"
+    ],
+    "explanation": "In Lübeck trafen sich die Städte zum Hansetag."
+  },
+  {
+    "id": "geschichte-schwer-8",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Welcher Vertrag beendete den Ersten Weltkrieg zwischen Deutschland und den Alliierten?",
+    "correctAnswer": "Vertrag von Versailles",
+    "wrongAnswers": [
+      "Vertrag von Verdun",
+      "Wiener Schlussakte",
+      "Vertrag von Maastricht"
+    ],
+    "explanation": "Er wurde am 28. Juni 1919 unterzeichnet."
+  },
+  {
+    "id": "geschichte-schwer-9",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "In welchem Jahr eroberten die Osmanen Konstantinopel?",
+    "correctAnswer": "1453",
+    "wrongAnswers": [
+      "1204",
+      "1529",
+      "1683"
+    ],
+    "explanation": "Damit endete das Byzantinische Reich."
+  },
+  {
+    "id": "geschichte-schwer-10",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Wer rief am 9. November 1918 vom Reichstag in Berlin die Republik aus?",
+    "correctAnswer": "Philipp Scheidemann",
+    "wrongAnswers": [
+      "Karl Liebknecht",
+      "Friedrich Ebert",
+      "Gustav Stresemann"
+    ],
+    "explanation": "Liebknecht rief am selben Tag eine sozialistische Republik aus."
+  },
+  {
+    "id": "erdkunde-leicht-3",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Wie heißt die Hauptstadt von Frankreich?",
+    "correctAnswer": "Paris",
+    "wrongAnswers": [
+      "Lyon",
+      "Marseille",
+      "Nizza"
+    ],
+    "explanation": "Paris liegt an der Seine."
+  },
+  {
+    "id": "erdkunde-leicht-4",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Auf welchem Kontinent liegt Ägypten zum größten Teil?",
+    "correctAnswer": "Afrika",
+    "wrongAnswers": [
+      "Asien",
+      "Europa",
+      "Südamerika"
+    ],
+    "explanation": "Nur die Halbinsel Sinai gehört zu Asien."
+  },
+  {
+    "id": "erdkunde-leicht-5",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Wie heißt der höchste Berg der Erde über dem Meeresspiegel?",
+    "correctAnswer": "Mount Everest",
+    "wrongAnswers": [
+      "K2",
+      "Mont Blanc",
+      "Kilimandscharo"
+    ],
+    "explanation": "Er ist rund 8.849 Meter hoch."
+  },
+  {
+    "id": "erdkunde-leicht-6",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Wie heißt der höchste Berg Deutschlands?",
+    "correctAnswer": "Zugspitze",
+    "wrongAnswers": [
+      "Watzmann",
+      "Brocken",
+      "Feldberg"
+    ],
+    "explanation": "Sie ist 2.962 Meter hoch."
+  },
+  {
+    "id": "erdkunde-leicht-7",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Welches Land hat die Form eines Stiefels?",
+    "correctAnswer": "Italien",
+    "wrongAnswers": [
+      "Griechenland",
+      "Portugal",
+      "Norwegen"
+    ],
+    "explanation": "Vor der Stiefelspitze liegt Sizilien."
+  },
+  {
+    "id": "erdkunde-leicht-8",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "In welcher Stadt steht das Brandenburger Tor?",
+    "correctAnswer": "Berlin",
+    "wrongAnswers": [
+      "Potsdam",
+      "München",
+      "Dresden"
+    ],
+    "explanation": "Es wurde 1791 fertiggestellt."
+  },
+  {
+    "id": "erdkunde-leicht-9",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Welches ist der größte Ozean der Erde?",
+    "correctAnswer": "Pazifik",
+    "wrongAnswers": [
+      "Atlantik",
+      "Indischer Ozean",
+      "Arktischer Ozean"
+    ],
+    "explanation": "Er ist größer als alle Landflächen zusammen."
+  },
+  {
+    "id": "erdkunde-leicht-10",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "An welchem Fluss liegt Köln?",
+    "correctAnswer": "Rhein",
+    "wrongAnswers": [
+      "Elbe",
+      "Donau",
+      "Main"
+    ],
+    "explanation": "Der Kölner Dom steht nah am Ufer."
+  },
+  {
+    "id": "erdkunde-mittel-3",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Wie heißt die Hauptstadt von Kanada?",
+    "correctAnswer": "Ottawa",
+    "wrongAnswers": [
+      "Toronto",
+      "Montreal",
+      "Vancouver"
+    ],
+    "explanation": "Toronto ist zwar größer, aber nicht Hauptstadt."
+  },
+  {
+    "id": "erdkunde-mittel-4",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Welches ist das flächenmäßig größte Land der Erde?",
+    "correctAnswer": "Russland",
+    "wrongAnswers": [
+      "Kanada",
+      "China",
+      "USA"
+    ],
+    "explanation": "Es reicht über elf Zeitzonen."
+  },
+  {
+    "id": "erdkunde-mittel-5",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "In welchem Land liegt Machu Picchu?",
+    "correctAnswer": "Peru",
+    "wrongAnswers": [
+      "Mexiko",
+      "Chile",
+      "Bolivien"
+    ],
+    "explanation": "Die Inka-Stadt liegt rund 2.400 Meter hoch."
+  },
+  {
+    "id": "erdkunde-mittel-6",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Welches deutsche Bundesland hat die größte Fläche?",
+    "correctAnswer": "Bayern",
+    "wrongAnswers": [
+      "Niedersachsen",
+      "Baden-Württemberg",
+      "Nordrhein-Westfalen"
+    ],
+    "explanation": "Die meisten Einwohner hat dagegen Nordrhein-Westfalen."
+  },
+  {
+    "id": "erdkunde-mittel-7",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Welche Meerenge trennt Spanien von Marokko?",
+    "correctAnswer": "Straße von Gibraltar",
+    "wrongAnswers": [
+      "Bosporus",
+      "Ärmelkanal",
+      "Straße von Messina"
+    ],
+    "explanation": "An der schmalsten Stelle sind es rund 14 Kilometer."
+  },
+  {
+    "id": "erdkunde-mittel-8",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Wie heißt die Hauptstadt der Türkei?",
+    "correctAnswer": "Ankara",
+    "wrongAnswers": [
+      "Istanbul",
+      "Izmir",
+      "Antalya"
+    ],
+    "explanation": "Ankara ist seit 1923 Hauptstadt."
+  },
+  {
+    "id": "erdkunde-mittel-9",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Zu welchem Land gehört Grönland?",
+    "correctAnswer": "Dänemark",
+    "wrongAnswers": [
+      "Island",
+      "Norwegen",
+      "Kanada"
+    ],
+    "explanation": "Grönland verwaltet sich weitgehend selbst."
+  },
+  {
+    "id": "erdkunde-mittel-10",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "In welchem Gebirge liegt der Brocken?",
+    "correctAnswer": "Harz",
+    "wrongAnswers": [
+      "Eifel",
+      "Schwarzwald",
+      "Erzgebirge"
+    ],
+    "explanation": "Mit 1.141 Metern ist er dort der höchste Berg."
+  },
+  {
+    "id": "erdkunde-schwer-3",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Wie heißt die Hauptstadt von Neuseeland?",
+    "correctAnswer": "Wellington",
+    "wrongAnswers": [
+      "Auckland",
+      "Christchurch",
+      "Dunedin"
+    ],
+    "explanation": "Auckland ist die größte Stadt des Landes."
+  },
+  {
+    "id": "erdkunde-schwer-4",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Welcher ist der kleinste Staat der Erde?",
+    "correctAnswer": "Vatikanstadt",
+    "wrongAnswers": [
+      "Monaco",
+      "San Marino",
+      "Liechtenstein"
+    ],
+    "explanation": "Er ist nur rund 0,44 Quadratkilometer groß."
+  },
+  {
+    "id": "erdkunde-schwer-5",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Durch welches dieser Länder verläuft der Äquator?",
+    "correctAnswer": "Kenia",
+    "wrongAnswers": [
+      "Ägypten",
+      "Indien",
+      "Mexiko"
+    ],
+    "explanation": "Er verläuft nördlich der Hauptstadt Nairobi."
+  },
+  {
+    "id": "erdkunde-schwer-6",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Wie heißt die Hauptstadt von Kasachstan?",
+    "correctAnswer": "Astana",
+    "wrongAnswers": [
+      "Almaty",
+      "Taschkent",
+      "Bischkek"
+    ],
+    "explanation": "Von 2019 bis 2022 hieß sie Nur-Sultan."
+  },
+  {
+    "id": "erdkunde-schwer-7",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Welcher Fluss mündet bei Cuxhaven in die Nordsee?",
+    "correctAnswer": "Elbe",
+    "wrongAnswers": [
+      "Weser",
+      "Ems",
+      "Oder"
+    ],
+    "explanation": "Sie entspringt im tschechischen Riesengebirge."
+  },
+  {
+    "id": "erdkunde-schwer-8",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Welcher See ist nach der Fläche der größte Afrikas?",
+    "correctAnswer": "Victoriasee",
+    "wrongAnswers": [
+      "Tanganjikasee",
+      "Malawisee",
+      "Tschadsee"
+    ],
+    "explanation": "An ihm liegen Kenia, Tansania und Uganda."
+  },
+  {
+    "id": "erdkunde-schwer-9",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Wie viele Nachbarstaaten hat Deutschland?",
+    "correctAnswer": "Neun",
+    "wrongAnswers": [
+      "Sieben",
+      "Acht",
+      "Zehn"
+    ],
+    "explanation": "Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien und Niederlande."
+  },
+  {
+    "id": "erdkunde-schwer-10",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Auf welcher Insel liegt der Vulkan Ätna?",
+    "correctAnswer": "Sizilien",
+    "wrongAnswers": [
+      "Sardinien",
+      "Kreta",
+      "Korsika"
+    ],
+    "explanation": "Er ist der höchste aktive Vulkan Europas außerhalb des Kaukasus."
+  },
+  {
+    "id": "natur-leicht-3",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Wie heißt das Junge vom Pferd?",
+    "correctAnswer": "Fohlen",
+    "wrongAnswers": [
+      "Kalb",
+      "Lamm",
+      "Kitz"
+    ],
+    "explanation": "Schon kurz nach der Geburt kann es stehen."
+  },
+  {
+    "id": "natur-leicht-4",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welches Tier stellt Honig her?",
+    "correctAnswer": "Biene",
+    "wrongAnswers": [
+      "Wespe",
+      "Ameise",
+      "Hornisse"
+    ],
+    "explanation": "Für ein Glas Honig besuchen Bienen Millionen Blüten."
+  },
+  {
+    "id": "natur-leicht-5",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Wie viele Beine hat eine Spinne?",
+    "correctAnswer": "Acht",
+    "wrongAnswers": [
+      "Sechs",
+      "Zehn",
+      "Vier"
+    ],
+    "explanation": "Insekten haben dagegen nur sechs Beine."
+  },
+  {
+    "id": "natur-leicht-6",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welches Tier ist das größte an Land?",
+    "correctAnswer": "Afrikanischer Elefant",
+    "wrongAnswers": [
+      "Nashorn",
+      "Giraffe",
+      "Flusspferd"
+    ],
+    "explanation": "Bullen können über sechs Tonnen wiegen."
+  },
+  {
+    "id": "natur-leicht-7",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welcher Vogel kann nicht fliegen?",
+    "correctAnswer": "Pinguin",
+    "wrongAnswers": [
+      "Möwe",
+      "Storch",
+      "Schwalbe"
+    ],
+    "explanation": "Dafür ist er ein sehr guter Schwimmer."
+  },
+  {
+    "id": "natur-leicht-8",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Was frisst ein Großer Panda vor allem?",
+    "correctAnswer": "Bambus",
+    "wrongAnswers": [
+      "Eukalyptus",
+      "Fisch",
+      "Nüsse"
+    ],
+    "explanation": "Er frisst davon täglich viele Kilogramm."
+  },
+  {
+    "id": "natur-leicht-9",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welches Tier trägt sein Junges in einem Beutel?",
+    "correctAnswer": "Känguru",
+    "wrongAnswers": [
+      "Hase",
+      "Zebra",
+      "Biber"
+    ],
+    "explanation": "Das Neugeborene ist kaum größer als eine Bohne."
+  },
+  {
+    "id": "natur-leicht-10",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welches Tier baut Dämme in Flüsse?",
+    "correctAnswer": "Biber",
+    "wrongAnswers": [
+      "Otter",
+      "Dachs",
+      "Bisamratte"
+    ],
+    "explanation": "Mit seinen Zähnen fällt er sogar Bäume."
+  },
+  {
+    "id": "natur-mittel-3",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welches Landtier läuft am schnellsten?",
+    "correctAnswer": "Gepard",
+    "wrongAnswers": [
+      "Löwe",
+      "Gazelle",
+      "Pferd"
+    ],
+    "explanation": "Auf kurzer Strecke schafft er rund 100 Kilometer pro Stunde."
+  },
+  {
+    "id": "natur-mittel-4",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Wie nennt man Tiere, die nur Pflanzen fressen?",
+    "correctAnswer": "Herbivoren",
+    "wrongAnswers": [
+      "Karnivoren",
+      "Omnivoren",
+      "Insektivoren"
+    ],
+    "explanation": "Das Wort kommt aus dem Lateinischen."
+  },
+  {
+    "id": "natur-mittel-5",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welches Säugetier kann aktiv fliegen?",
+    "correctAnswer": "Fledermaus",
+    "wrongAnswers": [
+      "Flughörnchen",
+      "Gleitbeutler",
+      "Lemur"
+    ],
+    "explanation": "Flughörnchen gleiten nur."
+  },
+  {
+    "id": "natur-mittel-6",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Was wird aus einer Kaulquappe?",
+    "correctAnswer": "Ein Frosch",
+    "wrongAnswers": [
+      "Ein Fisch",
+      "Eine Eidechse",
+      "Eine Schnecke"
+    ],
+    "explanation": "Die Verwandlung heißt Metamorphose."
+  },
+  {
+    "id": "natur-mittel-7",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welcher Nadelbaum wirft im Herbst seine Nadeln ab?",
+    "correctAnswer": "Lärche",
+    "wrongAnswers": [
+      "Tanne",
+      "Fichte",
+      "Kiefer"
+    ],
+    "explanation": "Vorher färben sich die Nadeln goldgelb."
+  },
+  {
+    "id": "natur-mittel-8",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welches Gas nehmen Pflanzen für die Fotosynthese auf?",
+    "correctAnswer": "Kohlendioxid",
+    "wrongAnswers": [
+      "Sauerstoff",
+      "Stickstoff",
+      "Helium"
+    ],
+    "explanation": "Dabei geben sie Sauerstoff ab."
+  },
+  {
+    "id": "natur-mittel-9",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Wie heißt das weibliche Wildschwein?",
+    "correctAnswer": "Bache",
+    "wrongAnswers": [
+      "Ricke",
+      "Fähe",
+      "Geiß"
+    ],
+    "explanation": "Das männliche Tier heißt Keiler."
+  },
+  {
+    "id": "natur-mittel-10",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welcher dieser Vögel ist ein typischer Zugvogel?",
+    "correctAnswer": "Weißstorch",
+    "wrongAnswers": [
+      "Haussperling",
+      "Amsel",
+      "Elster"
+    ],
+    "explanation": "Viele Weißstörche fliegen bis nach Afrika."
+  },
+  {
+    "id": "natur-schwer-3",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welches ist der größte heute lebende Fisch?",
+    "correctAnswer": "Walhai",
+    "wrongAnswers": [
+      "Weißer Hai",
+      "Riesenhai",
+      "Mondfisch"
+    ],
+    "explanation": "Er ernährt sich vor allem von Plankton."
+  },
+  {
+    "id": "natur-schwer-4",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Wie viele Halswirbel hat eine Giraffe?",
+    "correctAnswer": "Sieben",
+    "wrongAnswers": [
+      "Zwölf",
+      "Vierzehn",
+      "Einundzwanzig"
+    ],
+    "explanation": "Fast alle Säugetiere haben sieben, auch der Mensch."
+  },
+  {
+    "id": "natur-schwer-5",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Zu welcher Tiergruppe gehört der Skorpion?",
+    "correctAnswer": "Spinnentiere",
+    "wrongAnswers": [
+      "Insekten",
+      "Krebstiere",
+      "Tausendfüßer"
+    ],
+    "explanation": "Er hat wie Spinnen acht Laufbeine."
+  },
+  {
+    "id": "natur-schwer-6",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welcher Vogel legt die größten Eier?",
+    "correctAnswer": "Strauß",
+    "wrongAnswers": [
+      "Emu",
+      "Kaiserpinguin",
+      "Albatros"
+    ],
+    "explanation": "Ein Ei wiegt rund anderthalb Kilogramm."
+  },
+  {
+    "id": "natur-schwer-7",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welche Farbe hat das Blut eines Kraken?",
+    "correctAnswer": "Blau",
+    "wrongAnswers": [
+      "Rot",
+      "Grün",
+      "Farblos"
+    ],
+    "explanation": "Der Farbstoff Hämocyanin enthält Kupfer."
+  },
+  {
+    "id": "natur-schwer-8",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Wie heißt die Lehre von den Vögeln?",
+    "correctAnswer": "Ornithologie",
+    "wrongAnswers": [
+      "Entomologie",
+      "Herpetologie",
+      "Mykologie"
+    ],
+    "explanation": "Entomologie ist die Lehre von den Insekten."
+  },
+  {
+    "id": "natur-schwer-9",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welche Pflanze fängt Insekten mit klappenden Blättern?",
+    "correctAnswer": "Venusfliegenfalle",
+    "wrongAnswers": [
+      "Sonnentau",
+      "Kannenpflanze",
+      "Fingerhut"
+    ],
+    "explanation": "Sie stammt aus den Mooren von Nord- und South Carolina."
+  },
+  {
+    "id": "natur-schwer-10",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Bei welchem Tier trägt das Männchen die Eier in einer Bauchtasche aus?",
+    "correctAnswer": "Seepferdchen",
+    "wrongAnswers": [
+      "Clownfisch",
+      "Hecht",
+      "Aal"
+    ],
+    "explanation": "Das Weibchen legt die Eier in seine Tasche."
+  },
+  {
+    "id": "wissenschaft-leicht-3",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Welcher Planet ist als Roter Planet bekannt?",
+    "correctAnswer": "Mars",
+    "wrongAnswers": [
+      "Venus",
+      "Jupiter",
+      "Saturn"
+    ],
+    "explanation": "Eisenoxid färbt seine Oberfläche."
+  },
+  {
+    "id": "wissenschaft-leicht-4",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Bei wie viel Grad Celsius gefriert Wasser auf Meereshöhe?",
+    "correctAnswer": "0",
+    "wrongAnswers": [
+      "10",
+      "-10",
+      "4"
+    ],
+    "explanation": "Bei 100 Grad siedet es dort."
+  },
+  {
+    "id": "wissenschaft-leicht-5",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Welches Organ pumpt das Blut durch den Körper?",
+    "correctAnswer": "Herz",
+    "wrongAnswers": [
+      "Lunge",
+      "Leber",
+      "Niere"
+    ],
+    "explanation": "In Ruhe schlägt es etwa 60 bis 80 Mal pro Minute."
+  },
+  {
+    "id": "wissenschaft-leicht-6",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Wie nennt man die Kraft, die uns auf der Erde hält?",
+    "correctAnswer": "Schwerkraft",
+    "wrongAnswers": [
+      "Fliehkraft",
+      "Reibung",
+      "Magnetismus"
+    ],
+    "explanation": "Fachleute sagen auch Gravitation."
+  },
+  {
+    "id": "wissenschaft-leicht-7",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Um welchen Himmelskörper kreist die Erde?",
+    "correctAnswer": "Sonne",
+    "wrongAnswers": [
+      "Mond",
+      "Mars",
+      "Polarstern"
+    ],
+    "explanation": "Ein Umlauf dauert rund 365 Tage."
+  },
+  {
+    "id": "wissenschaft-leicht-8",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Wie viel ist 7 mal 8?",
+    "correctAnswer": "56",
+    "wrongAnswers": [
+      "54",
+      "48",
+      "64"
+    ],
+    "explanation": "64 wäre 8 mal 8."
+  },
+  {
+    "id": "wissenschaft-leicht-9",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Womit misst man die Temperatur?",
+    "correctAnswer": "Thermometer",
+    "wrongAnswers": [
+      "Barometer",
+      "Tachometer",
+      "Kompass"
+    ],
+    "explanation": "Ein Barometer misst den Luftdruck."
+  },
+  {
+    "id": "wissenschaft-leicht-10",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Wie viele Planeten hat unser Sonnensystem?",
+    "correctAnswer": "Acht",
+    "wrongAnswers": [
+      "Sieben",
+      "Neun",
+      "Zehn"
+    ],
+    "explanation": "Pluto gilt seit 2006 als Zwergplanet."
+  },
+  {
+    "id": "wissenschaft-mittel-3",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Welches Gas macht den größten Teil der Luft aus?",
+    "correctAnswer": "Stickstoff",
+    "wrongAnswers": [
+      "Sauerstoff",
+      "Kohlendioxid",
+      "Argon"
+    ],
+    "explanation": "Es sind rund 78 Prozent."
+  },
+  {
+    "id": "wissenschaft-mittel-4",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Wer entwickelte die Relativitätstheorie?",
+    "correctAnswer": "Albert Einstein",
+    "wrongAnswers": [
+      "Isaac Newton",
+      "Max Planck",
+      "Niels Bohr"
+    ],
+    "explanation": "Die Allgemeine Relativitätstheorie erschien 1915."
+  },
+  {
+    "id": "wissenschaft-mittel-5",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Was ist das härteste natürliche Mineral auf der Mohs-Skala?",
+    "correctAnswer": "Diamant",
+    "wrongAnswers": [
+      "Quarz",
+      "Topas",
+      "Granit"
+    ],
+    "explanation": "Er hat dort den höchsten Wert 10."
+  },
+  {
+    "id": "wissenschaft-mittel-6",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Wofür steht die Abkürzung DNA beim Erbgut?",
+    "correctAnswer": "Desoxyribonukleinsäure",
+    "wrongAnswers": [
+      "Dinatriumacetat",
+      "Doppelnukleinatom",
+      "Diaminonitrat"
+    ],
+    "explanation": "Das A steht für das englische Wort acid."
+  },
+  {
+    "id": "wissenschaft-mittel-7",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Welcher Planet ist der größte im Sonnensystem?",
+    "correctAnswer": "Jupiter",
+    "wrongAnswers": [
+      "Saturn",
+      "Neptun",
+      "Uranus"
+    ],
+    "explanation": "Er hat mehr Masse als alle anderen Planeten zusammen."
+  },
+  {
+    "id": "wissenschaft-mittel-8",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Wer entdeckte 1928 das Penicillin?",
+    "correctAnswer": "Alexander Fleming",
+    "wrongAnswers": [
+      "Robert Koch",
+      "Louis Pasteur",
+      "Paul Ehrlich"
+    ],
+    "explanation": "Ein Schimmelpilz in einer Petrischale brachte ihn darauf."
+  },
+  {
+    "id": "wissenschaft-mittel-9",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Wie viele Grad hat die Winkelsumme im ebenen Dreieck?",
+    "correctAnswer": "180",
+    "wrongAnswers": [
+      "90",
+      "270",
+      "360"
+    ],
+    "explanation": "Beim Viereck sind es 360 Grad."
+  },
+  {
+    "id": "wissenschaft-mittel-10",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Welche Einheit hat die elektrische Spannung?",
+    "correctAnswer": "Volt",
+    "wrongAnswers": [
+      "Ampere",
+      "Watt",
+      "Ohm"
+    ],
+    "explanation": "Sie ist nach Alessandro Volta benannt."
+  },
+  {
+    "id": "wissenschaft-schwer-3",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welches chemische Zeichen hat Kalium?",
+    "correctAnswer": "K",
+    "wrongAnswers": [
+      "Ka",
+      "Ca",
+      "Kr"
+    ],
+    "explanation": "Ca steht für Calcium."
+  },
+  {
+    "id": "wissenschaft-schwer-4",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Wie heißt das kleinste Knöchelchen im menschlichen Körper?",
+    "correctAnswer": "Steigbügel",
+    "wrongAnswers": [
+      "Hammer",
+      "Amboss",
+      "Kniescheibe"
+    ],
+    "explanation": "Es liegt im Mittelohr und ist rund drei Millimeter groß."
+  },
+  {
+    "id": "wissenschaft-schwer-5",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welches Element hat die Ordnungszahl 1?",
+    "correctAnswer": "Wasserstoff",
+    "wrongAnswers": [
+      "Helium",
+      "Sauerstoff",
+      "Kohlenstoff"
+    ],
+    "explanation": "Es ist das häufigste Element im Universum."
+  },
+  {
+    "id": "wissenschaft-schwer-6",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Wie schnell ist Licht im Vakuum ungefähr?",
+    "correctAnswer": "300.000 km pro Sekunde",
+    "wrongAnswers": [
+      "30.000 km pro Sekunde",
+      "3.000 km pro Sekunde",
+      "3 Millionen km pro Sekunde"
+    ],
+    "explanation": "Bis zum Mond braucht es gut eine Sekunde."
+  },
+  {
+    "id": "wissenschaft-schwer-7",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welcher Forscher ordnete 1869 die Elemente in einem Periodensystem?",
+    "correctAnswer": "Dmitri Mendelejew",
+    "wrongAnswers": [
+      "Antoine Lavoisier",
+      "John Dalton",
+      "Ernest Rutherford"
+    ],
+    "explanation": "Er sagte sogar noch unbekannte Elemente voraus."
+  },
+  {
+    "id": "wissenschaft-schwer-8",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Wie nennt man eine Reaktion, bei der Wärme frei wird?",
+    "correctAnswer": "Exotherm",
+    "wrongAnswers": [
+      "Endotherm",
+      "Isotherm",
+      "Adiabat"
+    ],
+    "explanation": "Das Verbrennen von Holz ist ein Beispiel."
+  },
+  {
+    "id": "wissenschaft-schwer-9",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welches Hormon senkt den Blutzuckerspiegel?",
+    "correctAnswer": "Insulin",
+    "wrongAnswers": [
+      "Adrenalin",
+      "Glukagon",
+      "Cortisol"
+    ],
+    "explanation": "Es wird in der Bauchspeicheldrüse gebildet."
+  },
+  {
+    "id": "wissenschaft-schwer-10",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Wer formulierte die Gesetze der Planetenbewegung?",
+    "correctAnswer": "Johannes Kepler",
+    "wrongAnswers": [
+      "Galileo Galilei",
+      "Nikolaus Kopernikus",
+      "Tycho Brahe"
+    ],
+    "explanation": "Er erkannte, dass Planeten auf Ellipsen laufen."
+  },
+  {
+    "id": "sport-leicht-3",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "In welcher Sportart wird ein Puck gespielt?",
+    "correctAnswer": "Eishockey",
+    "wrongAnswers": [
+      "Hockey",
+      "Curling",
+      "Polo"
+    ],
+    "explanation": "Er besteht aus Hartgummi."
+  },
+  {
+    "id": "sport-leicht-4",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Wie viele Minuten dauert eine Halbzeit im Männerfußball?",
+    "correctAnswer": "45",
+    "wrongAnswers": [
+      "30",
+      "40",
+      "60"
+    ],
+    "explanation": "Dazu kommt die Nachspielzeit."
+  },
+  {
+    "id": "sport-leicht-5",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Welche Karte zeigt der Schiedsrichter beim Platzverweis?",
+    "correctAnswer": "Rot",
+    "wrongAnswers": [
+      "Gelb",
+      "Blau",
+      "Grün"
+    ],
+    "explanation": "Auch zwei Gelbe Karten führen zum Platzverweis."
+  },
+  {
+    "id": "sport-leicht-6",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Womit schlägt man beim Tennis den Ball?",
+    "correctAnswer": "Schläger",
+    "wrongAnswers": [
+      "Keule",
+      "Queue",
+      "Paddel"
+    ],
+    "explanation": "Mit einem Queue spielt man Billard."
+  },
+  {
+    "id": "sport-leicht-7",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Wie oft finden Olympische Sommerspiele normalerweise statt?",
+    "correctAnswer": "Alle vier Jahre",
+    "wrongAnswers": [
+      "Jedes Jahr",
+      "Alle zwei Jahre",
+      "Alle fünf Jahre"
+    ],
+    "explanation": "Die Spiele von 2020 wurden auf 2021 verschoben."
+  },
+  {
+    "id": "sport-leicht-8",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "In welcher Sportart gibt es Freistil, Rücken, Brust und Schmetterling?",
+    "correctAnswer": "Schwimmen",
+    "wrongAnswers": [
+      "Ringen",
+      "Turnen",
+      "Rudern"
+    ],
+    "explanation": "Im Lagenschwimmen kommen alle vier Stile vor."
+  },
+  {
+    "id": "sport-leicht-9",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Was macht man auf einer Loipe?",
+    "correctAnswer": "Skilanglauf",
+    "wrongAnswers": [
+      "Rodeln",
+      "Eiskunstlauf",
+      "Snowboarden"
+    ],
+    "explanation": "Die Spuren zieht meist eine Maschine."
+  },
+  {
+    "id": "sport-leicht-10",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Welche Farbe hat die Medaille für den zweiten Platz?",
+    "correctAnswer": "Silber",
+    "wrongAnswers": [
+      "Gold",
+      "Bronze",
+      "Weiß"
+    ],
+    "explanation": "Bronze gibt es für den dritten Platz."
+  },
+  {
+    "id": "sport-mittel-3",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Wie viele Spieler einer Mannschaft stehen beim Volleyball auf dem Feld?",
+    "correctAnswer": "Sechs",
+    "wrongAnswers": [
+      "Fünf",
+      "Sieben",
+      "Elf"
+    ],
+    "explanation": "Beim Beachvolleyball sind es nur zwei."
+  },
+  {
+    "id": "sport-mittel-4",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "In welcher Stadt findet das Tennisturnier von Wimbledon statt?",
+    "correctAnswer": "London",
+    "wrongAnswers": [
+      "Paris",
+      "New York",
+      "Melbourne"
+    ],
+    "explanation": "Gespielt wird dort auf Rasen."
+  },
+  {
+    "id": "sport-mittel-5",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Wie viele Punkte zählt ein Wurf von außerhalb der Dreierlinie im Basketball?",
+    "correctAnswer": "Drei",
+    "wrongAnswers": [
+      "Zwei",
+      "Vier",
+      "Einen"
+    ],
+    "explanation": "Ein Freiwurf zählt einen Punkt."
+  },
+  {
+    "id": "sport-mittel-6",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Welche Farbe hat das Trikot des Gesamtführenden bei der Tour de France?",
+    "correctAnswer": "Gelb",
+    "wrongAnswers": [
+      "Grün",
+      "Weiß",
+      "Rosa"
+    ],
+    "explanation": "Rosa trägt der Führende beim Giro d’Italia."
+  },
+  {
+    "id": "sport-mittel-7",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Aus welchen beiden Sportarten besteht Biathlon?",
+    "correctAnswer": "Skilanglauf und Schießen",
+    "wrongAnswers": [
+      "Skispringen und Langlauf",
+      "Laufen und Schwimmen",
+      "Radfahren und Schießen"
+    ],
+    "explanation": "Für Fehlschüsse gibt es Strafrunden oder Strafzeit."
+  },
+  {
+    "id": "sport-mittel-8",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "In welchem Jahr wurde Deutschland in Brasilien Fußball-Weltmeister?",
+    "correctAnswer": "2014",
+    "wrongAnswers": [
+      "2010",
+      "2006",
+      "2018"
+    ],
+    "explanation": "Im Finale gab es ein 1:0 gegen Argentinien."
+  },
+  {
+    "id": "sport-mittel-9",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Wie heißt die Technik, bei der Hochspringer rückwärts über die Latte gehen?",
+    "correctAnswer": "Fosbury-Flop",
+    "wrongAnswers": [
+      "Straddle",
+      "Schersprung",
+      "Salto"
+    ],
+    "explanation": "Dick Fosbury gewann damit 1968 Olympiagold."
+  },
+  {
+    "id": "sport-mittel-10",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Wie viele Felder hat ein Schachbrett?",
+    "correctAnswer": "64",
+    "wrongAnswers": [
+      "48",
+      "81",
+      "100"
+    ],
+    "explanation": "Es sind acht Reihen mit je acht Feldern."
+  },
+  {
+    "id": "sport-schwer-3",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "In welcher Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?",
+    "correctAnswer": "Athen",
+    "wrongAnswers": [
+      "Paris",
+      "London",
+      "Rom"
+    ],
+    "explanation": "Paris folgte im Jahr 1900."
+  },
+  {
+    "id": "sport-schwer-4",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Mit welcher Disziplin endet der Zehnkampf?",
+    "correctAnswer": "1.500-Meter-Lauf",
+    "wrongAnswers": [
+      "Speerwurf",
+      "Stabhochsprung",
+      "400-Meter-Lauf"
+    ],
+    "explanation": "Der 400-Meter-Lauf beendet den ersten Tag."
+  },
+  {
+    "id": "sport-schwer-5",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Welche Sportart übte Muhammad Ali aus?",
+    "correctAnswer": "Boxen",
+    "wrongAnswers": [
+      "Basketball",
+      "Ringen",
+      "Leichtathletik"
+    ],
+    "explanation": "Er wurde dreimal Weltmeister im Schwergewicht."
+  },
+  {
+    "id": "sport-schwer-6",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Wie heißt der Ausgangspunkt beim Golf, von dem man abschlägt?",
+    "correctAnswer": "Tee",
+    "wrongAnswers": [
+      "Green",
+      "Bunker",
+      "Rough"
+    ],
+    "explanation": "Auch der kleine Stift unter dem Ball heißt so."
+  },
+  {
+    "id": "sport-schwer-7",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Wer schoss im WM-Finale 2014 das Siegtor für Deutschland?",
+    "correctAnswer": "Mario Götze",
+    "wrongAnswers": [
+      "Miroslav Klose",
+      "Thomas Müller",
+      "Toni Kroos"
+    ],
+    "explanation": "Es fiel in der 113. Minute."
+  },
+  {
+    "id": "sport-schwer-8",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Wie lang ist ein olympisches Schwimmbecken?",
+    "correctAnswer": "50 Meter",
+    "wrongAnswers": [
+      "25 Meter",
+      "75 Meter",
+      "100 Meter"
+    ],
+    "explanation": "Kurzbahnen sind 25 Meter lang."
+  },
+  {
+    "id": "sport-schwer-9",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Aus welchem Land stammt die Kampfkunst Taekwondo?",
+    "correctAnswer": "Korea",
+    "wrongAnswers": [
+      "Japan",
+      "China",
+      "Thailand"
+    ],
+    "explanation": "Judo und Karate stammen aus Japan."
+  },
+  {
+    "id": "sport-schwer-10",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Wie viele Spieler hat ein Rugby-Union-Team auf dem Feld?",
+    "correctAnswer": "15",
+    "wrongAnswers": [
+      "11",
+      "13",
+      "7"
+    ],
+    "explanation": "Beim Rugby League sind es 13."
+  },
+  {
+    "id": "filmMusik-leicht-3",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Welche Farbe hat Shrek?",
+    "correctAnswer": "Grün",
+    "wrongAnswers": [
+      "Blau",
+      "Rot",
+      "Lila"
+    ],
+    "explanation": "Der Oger lebt am liebsten allein in seinem Sumpf."
+  },
+  {
+    "id": "filmMusik-leicht-4",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Wie heißt der Schneemann in „Die Eiskönigin“?",
+    "correctAnswer": "Olaf",
+    "wrongAnswers": [
+      "Sven",
+      "Kristoff",
+      "Hans"
+    ],
+    "explanation": "Er träumt vom Sommer."
+  },
+  {
+    "id": "filmMusik-leicht-5",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Welches Instrument hat schwarze und weiße Tasten?",
+    "correctAnswer": "Klavier",
+    "wrongAnswers": [
+      "Geige",
+      "Flöte",
+      "Trommel"
+    ],
+    "explanation": "Ein übliches Klavier hat 88 Tasten."
+  },
+  {
+    "id": "filmMusik-leicht-6",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Aus welcher Stadt kamen die Beatles?",
+    "correctAnswer": "Liverpool",
+    "wrongAnswers": [
+      "London",
+      "Manchester",
+      "Dublin"
+    ],
+    "explanation": "Dort spielten sie oft im Cavern Club."
+  },
+  {
+    "id": "filmMusik-leicht-7",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Welcher Fisch wird in einem Pixar-Film von seinem Vater gesucht?",
+    "correctAnswer": "Nemo",
+    "wrongAnswers": [
+      "Dorie",
+      "Arielle",
+      "Fabius"
+    ],
+    "explanation": "Nemo ist ein Clownfisch."
+  },
+  {
+    "id": "filmMusik-leicht-8",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Welcher Geheimagent trägt die Nummer 007?",
+    "correctAnswer": "James Bond",
+    "wrongAnswers": [
+      "Jason Bourne",
+      "Ethan Hunt",
+      "Austin Powers"
+    ],
+    "explanation": "Erfunden hat ihn der Autor Ian Fleming."
+  },
+  {
+    "id": "filmMusik-leicht-9",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Wer sang „Thriller“?",
+    "correctAnswer": "Michael Jackson",
+    "wrongAnswers": [
+      "Prince",
+      "Stevie Wonder",
+      "Elton John"
+    ],
+    "explanation": "Das gleichnamige Album erschien 1982."
+  },
+  {
+    "id": "filmMusik-leicht-10",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Mit welchem Gegenstand kämpfen die Jedi in „Star Wars“?",
+    "correctAnswer": "Lichtschwert",
+    "wrongAnswers": [
+      "Zauberstab",
+      "Armbrust",
+      "Peitsche"
+    ],
+    "explanation": "Die Peitsche gehört zu Indiana Jones."
+  },
+  {
+    "id": "filmMusik-mittel-3",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Welche Band sang „Bohemian Rhapsody“?",
+    "correctAnswer": "Queen",
+    "wrongAnswers": [
+      "Pink Floyd",
+      "The Rolling Stones",
+      "Led Zeppelin"
+    ],
+    "explanation": "Freddie Mercury schrieb das Stück."
+  },
+  {
+    "id": "filmMusik-mittel-4",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Wer komponierte die „Ode an die Freude“ in seiner 9. Sinfonie?",
+    "correctAnswer": "Ludwig van Beethoven",
+    "wrongAnswers": [
+      "Johann Sebastian Bach",
+      "Joseph Haydn",
+      "Johannes Brahms"
+    ],
+    "explanation": "Die Melodie ist heute die Europahymne."
+  },
+  {
+    "id": "filmMusik-mittel-5",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Wer spielte in „Titanic“ von 1997 die männliche Hauptrolle?",
+    "correctAnswer": "Leonardo DiCaprio",
+    "wrongAnswers": [
+      "Brad Pitt",
+      "Matt Damon",
+      "Johnny Depp"
+    ],
+    "explanation": "An seiner Seite spielte Kate Winslet."
+  },
+  {
+    "id": "filmMusik-mittel-6",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Welcher Schauspieler spielte den „Terminator“?",
+    "correctAnswer": "Arnold Schwarzenegger",
+    "wrongAnswers": [
+      "Sylvester Stallone",
+      "Bruce Willis",
+      "Dolph Lundgren"
+    ],
+    "explanation": "Der erste Film kam 1984 ins Kino."
+  },
+  {
+    "id": "filmMusik-mittel-7",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Wie viele Linien hat ein übliches Notensystem?",
+    "correctAnswer": "Fünf",
+    "wrongAnswers": [
+      "Vier",
+      "Sechs",
+      "Sieben"
+    ],
+    "explanation": "Höhere und tiefere Töne stehen auf Hilfslinien."
+  },
+  {
+    "id": "filmMusik-mittel-8",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Welche Sängerin gewann 2010 für Deutschland den Eurovision Song Contest?",
+    "correctAnswer": "Lena",
+    "wrongAnswers": [
+      "Nicole",
+      "Nena",
+      "Cascada"
+    ],
+    "explanation": "Sie gewann in Oslo mit „Satellite“."
+  },
+  {
+    "id": "filmMusik-mittel-9",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Wer führte Regie bei „Der Herr der Ringe“ von 2001 bis 2003?",
+    "correctAnswer": "Peter Jackson",
+    "wrongAnswers": [
+      "George Lucas",
+      "James Cameron",
+      "Ridley Scott"
+    ],
+    "explanation": "Gedreht wurde in Neuseeland."
+  },
+  {
+    "id": "filmMusik-mittel-10",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Zu welcher Instrumentenfamilie gehört das Saxofon?",
+    "correctAnswer": "Holzblasinstrumente",
+    "wrongAnswers": [
+      "Blechblasinstrumente",
+      "Streichinstrumente",
+      "Schlaginstrumente"
+    ],
+    "explanation": "Entscheidend ist das Rohrblatt, nicht das Material."
+  },
+  {
+    "id": "filmMusik-schwer-3",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Wer komponierte „Die vier Jahreszeiten“?",
+    "correctAnswer": "Antonio Vivaldi",
+    "wrongAnswers": [
+      "Giuseppe Verdi",
+      "Georg Friedrich Händel",
+      "Joseph Haydn"
+    ],
+    "explanation": "Es sind vier Violinkonzerte."
+  },
+  {
+    "id": "filmMusik-schwer-4",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Wer führte Regie bei „Psycho“ von 1960?",
+    "correctAnswer": "Alfred Hitchcock",
+    "wrongAnswers": [
+      "Stanley Kubrick",
+      "Billy Wilder",
+      "Orson Welles"
+    ],
+    "explanation": "Die Duschszene ist weltberühmt."
+  },
+  {
+    "id": "filmMusik-schwer-5",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher deutsche Stummfilm von 1927 zeigt eine Zukunftsstadt?",
+    "correctAnswer": "Metropolis",
+    "wrongAnswers": [
+      "Nosferatu",
+      "Der blaue Engel",
+      "M"
+    ],
+    "explanation": "Regie führte Fritz Lang."
+  },
+  {
+    "id": "filmMusik-schwer-6",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "In welcher Stadt steht die Semperoper?",
+    "correctAnswer": "Dresden",
+    "wrongAnswers": [
+      "Leipzig",
+      "Wien",
+      "Berlin"
+    ],
+    "explanation": "Sie ist nach dem Architekten Gottfried Semper benannt."
+  },
+  {
+    "id": "filmMusik-schwer-7",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Wer schrieb die Musik zu „Star Wars“?",
+    "correctAnswer": "John Williams",
+    "wrongAnswers": [
+      "Hans Zimmer",
+      "Ennio Morricone",
+      "Howard Shore"
+    ],
+    "explanation": "Von ihm stammt auch die Musik zu „Der weiße Hai“."
+  },
+  {
+    "id": "filmMusik-schwer-8",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welche Tempobezeichnung steht in der Musik für schnell und munter?",
+    "correctAnswer": "Allegro",
+    "wrongAnswers": [
+      "Adagio",
+      "Largo",
+      "Andante"
+    ],
+    "explanation": "Largo bedeutet breit und langsam."
+  },
+  {
+    "id": "filmMusik-schwer-9",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher Komponist schrieb den „Ring des Nibelungen“?",
+    "correctAnswer": "Richard Wagner",
+    "wrongAnswers": [
+      "Richard Strauss",
+      "Carl Maria von Weber",
+      "Robert Schumann"
+    ],
+    "explanation": "Der Zyklus besteht aus vier Opern."
+  },
+  {
+    "id": "filmMusik-schwer-10",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher deutsche Film gewann 2007 den Oscar als bester fremdsprachiger Film?",
+    "correctAnswer": "Das Leben der Anderen",
+    "wrongAnswers": [
+      "Good Bye, Lenin!",
+      "Der Untergang",
+      "Lola rennt"
+    ],
+    "explanation": "Er erzählt von einem Stasi-Hauptmann in Ost-Berlin."
+  },
+  {
+    "id": "kunstLiteratur-leicht-3",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wie heißt das Mädchen mit der roten Kappe im Märchen?",
+    "correctAnswer": "Rotkäppchen",
+    "wrongAnswers": [
+      "Schneewittchen",
+      "Dornröschen",
+      "Aschenputtel"
+    ],
+    "explanation": "Der Wolf wartet auf sie im Bett der Großmutter."
+  },
+  {
+    "id": "kunstLiteratur-leicht-4",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wer schrieb „Pippi Langstrumpf“?",
+    "correctAnswer": "Astrid Lindgren",
+    "wrongAnswers": [
+      "Erich Kästner",
+      "Otfried Preußler",
+      "Cornelia Funke"
+    ],
+    "explanation": "Das erste Buch erschien 1945 in Schweden."
+  },
+  {
+    "id": "kunstLiteratur-leicht-5",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Bei wie vielen Zwergen lebt Schneewittchen?",
+    "correctAnswer": "Sieben",
+    "wrongAnswers": [
+      "Fünf",
+      "Sechs",
+      "Zwölf"
+    ],
+    "explanation": "Sie wohnen hinter den sieben Bergen."
+  },
+  {
+    "id": "kunstLiteratur-leicht-6",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Welche Farbe entsteht aus Blau und Gelb?",
+    "correctAnswer": "Grün",
+    "wrongAnswers": [
+      "Orange",
+      "Violett",
+      "Braun"
+    ],
+    "explanation": "Das gilt beim Mischen von Malfarben."
+  },
+  {
+    "id": "kunstLiteratur-leicht-7",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wer schrieb „Romeo und Julia“?",
+    "correctAnswer": "William Shakespeare",
+    "wrongAnswers": [
+      "Friedrich Schiller",
+      "Charles Dickens",
+      "Molière"
+    ],
+    "explanation": "Das Stück spielt in Verona."
+  },
+  {
+    "id": "kunstLiteratur-leicht-8",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wie heißt der Freund von Obelix?",
+    "correctAnswer": "Asterix",
+    "wrongAnswers": [
+      "Lucky Luke",
+      "Tim",
+      "Donald"
+    ],
+    "explanation": "Obelix fiel als Kind in den Zaubertrank."
+  },
+  {
+    "id": "kunstLiteratur-leicht-9",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Welches Kunstwerk entsteht mit Hammer und Meißel?",
+    "correctAnswer": "Skulptur",
+    "wrongAnswers": [
+      "Aquarell",
+      "Radierung",
+      "Mosaik"
+    ],
+    "explanation": "Michelangelos David ist ein berühmtes Beispiel."
+  },
+  {
+    "id": "kunstLiteratur-leicht-10",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wie heißt der Junge, der nie erwachsen werden will?",
+    "correctAnswer": "Peter Pan",
+    "wrongAnswers": [
+      "Oliver Twist",
+      "Tom Sawyer",
+      "Pinocchio"
+    ],
+    "explanation": "Er lebt in Nimmerland."
+  },
+  {
+    "id": "kunstLiteratur-mittel-3",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer schrieb „Die Räuber“ und „Wilhelm Tell“?",
+    "correctAnswer": "Friedrich Schiller",
+    "wrongAnswers": [
+      "Heinrich Heine",
+      "Gotthold Ephraim Lessing",
+      "Heinrich von Kleist"
+    ],
+    "explanation": "Mit Goethe war er in Weimar befreundet."
+  },
+  {
+    "id": "kunstLiteratur-mittel-4",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer malte die Decke der Sixtinischen Kapelle?",
+    "correctAnswer": "Michelangelo",
+    "wrongAnswers": [
+      "Raffael",
+      "Leonardo da Vinci",
+      "Botticelli"
+    ],
+    "explanation": "Er arbeitete daran von 1508 bis 1512."
+  },
+  {
+    "id": "kunstLiteratur-mittel-5",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer schrieb „Der kleine Prinz“?",
+    "correctAnswer": "Antoine de Saint-Exupéry",
+    "wrongAnswers": [
+      "Jules Verne",
+      "Albert Camus",
+      "Victor Hugo"
+    ],
+    "explanation": "Der Autor war selbst Pilot."
+  },
+  {
+    "id": "kunstLiteratur-mittel-6",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Welcher Künstler ist für zerfließende Uhren bekannt?",
+    "correctAnswer": "Salvador Dalí",
+    "wrongAnswers": [
+      "Joan Miró",
+      "René Magritte",
+      "Paul Klee"
+    ],
+    "explanation": "Das Bild heißt „Die Beständigkeit der Erinnerung“."
+  },
+  {
+    "id": "kunstLiteratur-mittel-7",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer schrieb „Emil und die Detektive“?",
+    "correctAnswer": "Erich Kästner",
+    "wrongAnswers": [
+      "Michael Ende",
+      "James Krüss",
+      "Otfried Preußler"
+    ],
+    "explanation": "Der Roman spielt in Berlin und erschien 1929."
+  },
+  {
+    "id": "kunstLiteratur-mittel-8",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "In welcher Stadt steht der Louvre?",
+    "correctAnswer": "Paris",
+    "wrongAnswers": [
+      "Madrid",
+      "London",
+      "Florenz"
+    ],
+    "explanation": "Dort hängt die Mona Lisa."
+  },
+  {
+    "id": "kunstLiteratur-mittel-9",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer erfand den Detektiv Sherlock Holmes?",
+    "correctAnswer": "Arthur Conan Doyle",
+    "wrongAnswers": [
+      "Agatha Christie",
+      "Edgar Allan Poe",
+      "Raymond Chandler"
+    ],
+    "explanation": "Holmes wohnt in der Baker Street 221b."
+  },
+  {
+    "id": "kunstLiteratur-mittel-10",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Welcher spanische Maler schuf mit „Guernica“ ein Bild gegen den Krieg?",
+    "correctAnswer": "Pablo Picasso",
+    "wrongAnswers": [
+      "Francisco de Goya",
+      "Diego Velázquez",
+      "Salvador Dalí"
+    ],
+    "explanation": "Es entstand 1937 und hängt in Madrid."
+  },
+  {
+    "id": "kunstLiteratur-schwer-3",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wer schrieb den Roman „Buddenbrooks“?",
+    "correctAnswer": "Thomas Mann",
+    "wrongAnswers": [
+      "Heinrich Mann",
+      "Hermann Hesse",
+      "Theodor Fontane"
+    ],
+    "explanation": "Er erhielt 1929 den Literaturnobelpreis."
+  },
+  {
+    "id": "kunstLiteratur-schwer-4",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wer malte „Das Mädchen mit dem Perlenohrring“?",
+    "correctAnswer": "Jan Vermeer",
+    "wrongAnswers": [
+      "Rembrandt",
+      "Frans Hals",
+      "Peter Paul Rubens"
+    ],
+    "explanation": "Das Bild hängt in Den Haag."
+  },
+  {
+    "id": "kunstLiteratur-schwer-5",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Welcher Dichter schrieb die „Göttliche Komödie“?",
+    "correctAnswer": "Dante Alighieri",
+    "wrongAnswers": [
+      "Francesco Petrarca",
+      "Giovanni Boccaccio",
+      "Vergil"
+    ],
+    "explanation": "Darin reist er durch Hölle, Fegefeuer und Paradies."
+  },
+  {
+    "id": "kunstLiteratur-schwer-6",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Welche Künstlerin malte viele Selbstporträts und stammte aus Mexiko?",
+    "correctAnswer": "Frida Kahlo",
+    "wrongAnswers": [
+      "Tamara de Lempicka",
+      "Georgia O’Keeffe",
+      "Paula Modersohn-Becker"
+    ],
+    "explanation": "Ihr Geburtshaus ist heute ein Museum."
+  },
+  {
+    "id": "kunstLiteratur-schwer-7",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wie viele Zeilen hat ein klassisches Sonett?",
+    "correctAnswer": "14",
+    "wrongAnswers": [
+      "10",
+      "12",
+      "16"
+    ],
+    "explanation": "Shakespeare schrieb 154 davon."
+  },
+  {
+    "id": "kunstLiteratur-schwer-8",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wer schrieb „Im Westen nichts Neues“?",
+    "correctAnswer": "Erich Maria Remarque",
+    "wrongAnswers": [
+      "Ernst Jünger",
+      "Kurt Tucholsky",
+      "Alfred Döblin"
+    ],
+    "explanation": "Der Roman erzählt vom Ersten Weltkrieg."
+  },
+  {
+    "id": "kunstLiteratur-schwer-9",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Welche Kunstschule gründete Walter Gropius 1919 in Weimar?",
+    "correctAnswer": "Bauhaus",
+    "wrongAnswers": [
+      "Blauer Reiter",
+      "Die Brücke",
+      "Werkbund"
+    ],
+    "explanation": "Später zog sie nach Dessau."
+  },
+  {
+    "id": "kunstLiteratur-schwer-10",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wer schrieb „Don Quijote“?",
+    "correctAnswer": "Miguel de Cervantes",
+    "wrongAnswers": [
+      "Lope de Vega",
+      "Gabriel García Márquez",
+      "Federico García Lorca"
+    ],
+    "explanation": "Der Ritter kämpft darin gegen Windmühlen."
+  },
+  {
+    "id": "alltag-leicht-3",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Woraus macht man Pommes frites?",
+    "correctAnswer": "Kartoffeln",
+    "wrongAnswers": [
+      "Karotten",
+      "Mais",
+      "Reis"
+    ],
+    "explanation": "Knusprig werden sie durch zweimaliges Frittieren."
+  },
+  {
+    "id": "alltag-leicht-4",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Wie viele Tage hat ein Schaltjahr?",
+    "correctAnswer": "366",
+    "wrongAnswers": [
+      "365",
+      "364",
+      "367"
+    ],
+    "explanation": "Der zusätzliche Tag ist der 29. Februar."
+  },
+  {
+    "id": "alltag-leicht-5",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Welches Getränk wird aus gerösteten Bohnen gemacht?",
+    "correctAnswer": "Kaffee",
+    "wrongAnswers": [
+      "Tee",
+      "Limonade",
+      "Apfelsaft"
+    ],
+    "explanation": "Die Bohnen sind Samen der Kaffeekirsche."
+  },
+  {
+    "id": "alltag-leicht-6",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Welche Farbe zeigt die Ampel, wenn man fahren darf?",
+    "correctAnswer": "Grün",
+    "wrongAnswers": [
+      "Rot",
+      "Gelb",
+      "Blau"
+    ],
+    "explanation": "Bei Gelb muss man anhalten, wenn es sicher möglich ist."
+  },
+  {
+    "id": "alltag-leicht-7",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Aus welcher Milch wird die meiste Butter in Deutschland gemacht?",
+    "correctAnswer": "Kuhmilch",
+    "wrongAnswers": [
+      "Ziegenmilch",
+      "Schafsmilch",
+      "Stutenmilch"
+    ],
+    "explanation": "Für ein Kilogramm braucht man rund 20 Liter."
+  },
+  {
+    "id": "alltag-leicht-8",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Wie viele Stück sind ein Dutzend?",
+    "correctAnswer": "12",
+    "wrongAnswers": [
+      "10",
+      "6",
+      "20"
+    ],
+    "explanation": "Zwölf Dutzend sind ein Gros."
+  },
+  {
+    "id": "alltag-leicht-9",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Welches Gemüse bringt einen beim Schneiden zum Weinen?",
+    "correctAnswer": "Zwiebel",
+    "wrongAnswers": [
+      "Gurke",
+      "Tomate",
+      "Zucchini"
+    ],
+    "explanation": "Schuld ist ein Reizgas aus den verletzten Zellen."
+  },
+  {
+    "id": "alltag-leicht-10",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "In welchem Monat feiert man Silvester?",
+    "correctAnswer": "Dezember",
+    "wrongAnswers": [
+      "Januar",
+      "November",
+      "Februar"
+    ],
+    "explanation": "Benannt ist der Tag nach Papst Silvester I."
+  },
+  {
+    "id": "alltag-mittel-3",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Aus welchem Land stammt Sushi in seiner heutigen Form?",
+    "correctAnswer": "Japan",
+    "wrongAnswers": [
+      "China",
+      "Thailand",
+      "Vietnam"
+    ],
+    "explanation": "Wichtig ist der gesäuerte Reis."
+  },
+  {
+    "id": "alltag-mittel-4",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Welche Notrufnummer erreicht in Deutschland die Feuerwehr?",
+    "correctAnswer": "112",
+    "wrongAnswers": [
+      "110",
+      "116 117",
+      "115"
+    ],
+    "explanation": "Sie gilt überall in der EU."
+  },
+  {
+    "id": "alltag-mittel-5",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Woraus wird Marzipan hauptsächlich hergestellt?",
+    "correctAnswer": "Mandeln und Zucker",
+    "wrongAnswers": [
+      "Haselnüsse und Honig",
+      "Kokos und Milch",
+      "Walnüsse und Sahne"
+    ],
+    "explanation": "Lübeck ist für sein Marzipan bekannt."
+  },
+  {
+    "id": "alltag-mittel-6",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Wie viel Gramm sind ein Pfund in Deutschland?",
+    "correctAnswer": "500",
+    "wrongAnswers": [
+      "250",
+      "750",
+      "1.000"
+    ],
+    "explanation": "Das englische Pfund hat rund 454 Gramm."
+  },
+  {
+    "id": "alltag-mittel-7",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Welche Nudeln haben die Form von Schmetterlingen?",
+    "correctAnswer": "Farfalle",
+    "wrongAnswers": [
+      "Penne",
+      "Fusilli",
+      "Rigatoni"
+    ],
+    "explanation": "Farfalla ist das italienische Wort für Schmetterling."
+  },
+  {
+    "id": "alltag-mittel-8",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Welche Hülsenfrucht ist die Grundlage von Tofu?",
+    "correctAnswer": "Sojabohne",
+    "wrongAnswers": [
+      "Linse",
+      "Erbse",
+      "Kidneybohne"
+    ],
+    "explanation": "Tofu entsteht aus geronnener Sojamilch."
+  },
+  {
+    "id": "alltag-mittel-9",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Was bedeutet das Kürzel „MwSt.“ auf dem Kassenbon?",
+    "correctAnswer": "Mehrwertsteuer",
+    "wrongAnswers": [
+      "Mindestwertstempel",
+      "Monatswertstand",
+      "Mengenwertsteuer"
+    ],
+    "explanation": "Für viele Lebensmittel gilt ein ermäßigter Satz."
+  },
+  {
+    "id": "alltag-mittel-10",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Wie heißt das bekannte ungarische Schmorgericht mit Fleisch und Paprika?",
+    "correctAnswer": "Gulasch",
+    "wrongAnswers": [
+      "Borschtsch",
+      "Paella",
+      "Ratatouille"
+    ],
+    "explanation": "In Ungarn ist er eher eine Suppe."
+  },
+  {
+    "id": "alltag-schwer-3",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Aus welcher Pflanze wird Tequila gewonnen?",
+    "correctAnswer": "Agave",
+    "wrongAnswers": [
+      "Kaktus",
+      "Zuckerrohr",
+      "Mais"
+    ],
+    "explanation": "Aus Zuckerrohr macht man Rum."
+  },
+  {
+    "id": "alltag-schwer-4",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Welche Zutat gibt Pesto alla genovese die grüne Farbe?",
+    "correctAnswer": "Basilikum",
+    "wrongAnswers": [
+      "Petersilie",
+      "Spinat",
+      "Rucola"
+    ],
+    "explanation": "Dazu kommen Pinienkerne, Käse, Öl und Knoblauch."
+  },
+  {
+    "id": "alltag-schwer-5",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Wie viele Karten hat ein Skatblatt?",
+    "correctAnswer": "32",
+    "wrongAnswers": [
+      "36",
+      "52",
+      "55"
+    ],
+    "explanation": "Gespielt wird zu dritt mit je zehn Karten."
+  },
+  {
+    "id": "alltag-schwer-6",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Welcher Käse wird für ein klassisches Tiramisu verwendet?",
+    "correctAnswer": "Mascarpone",
+    "wrongAnswers": [
+      "Ricotta",
+      "Mozzarella",
+      "Gorgonzola"
+    ],
+    "explanation": "Genau genommen ist er ein Frischkäse aus Sahne."
+  },
+  {
+    "id": "alltag-schwer-7",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Welches Gewürz ist nach Gewicht das teuerste der Welt?",
+    "correctAnswer": "Safran",
+    "wrongAnswers": [
+      "Vanille",
+      "Kardamom",
+      "Zimt"
+    ],
+    "explanation": "Es besteht aus den Narben einer Krokusart."
+  },
+  {
+    "id": "alltag-schwer-8",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Wie viele Liter fasst eine übliche Magnumflasche Wein?",
+    "correctAnswer": "1,5",
+    "wrongAnswers": [
+      "1",
+      "2",
+      "3"
+    ],
+    "explanation": "Das sind zwei normale Flaschen."
+  },
+  {
+    "id": "alltag-schwer-9",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Welches Papierformat ist genau halb so groß wie A4?",
+    "correctAnswer": "A5",
+    "wrongAnswers": [
+      "A3",
+      "B5",
+      "A6"
+    ],
+    "explanation": "Jedes A-Format halbiert das nächstgrößere."
+  },
+  {
+    "id": "alltag-schwer-10",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Welche Temperatur empfiehlt sich für den Kühlschrank zu Hause?",
+    "correctAnswer": "Etwa 7 Grad oder darunter",
+    "wrongAnswers": [
+      "Etwa 12 Grad",
+      "Etwa 15 Grad",
+      "Etwa minus 2 Grad"
+    ],
+    "explanation": "Leicht Verderbliches gehört ins kälteste Fach."
+  },
+  {
+    "id": "geschichte-leicht-11",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Was trugen Wikinger im Kampf laut Funden NICHT, obwohl es viele glauben?",
+    "correctAnswer": "Helme mit Hörnern",
+    "wrongAnswers": [
+      "Schilde",
+      "Äxte",
+      "Schwerter"
+    ],
+    "explanation": "Die Hörner kamen erst im 19. Jahrhundert durch Opernkostüme in Mode."
+  },
+  {
+    "id": "geschichte-mittel-11",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Welches Bauwerk sollte 1909 eigentlich wieder abgerissen werden?",
+    "correctAnswer": "Eiffelturm",
+    "wrongAnswers": [
+      "Freiheitsstatue",
+      "Big Ben",
+      "Brandenburger Tor"
+    ],
+    "explanation": "Gerettet hat ihn sein Nutzen als Funkmast."
+  },
+  {
+    "id": "geschichte-schwer-11",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Wie lange dauerte der Krieg zwischen Großbritannien und Sansibar 1896 ungefähr?",
+    "correctAnswer": "Unter einer Stunde",
+    "wrongAnswers": [
+      "Drei Tage",
+      "Sechs Wochen",
+      "Zwei Jahre"
+    ],
+    "explanation": "Er gilt als kürzester Krieg der Geschichte."
+  },
+  {
+    "id": "erdkunde-leicht-11",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "In welchem Land leben mehr Kängurus als Menschen?",
+    "correctAnswer": "Australien",
+    "wrongAnswers": [
+      "Neuseeland",
+      "Südafrika",
+      "Österreich"
+    ],
+    "explanation": "Schätzungen reichen von rund 35 bis über 50 Millionen Tiere."
+  },
+  {
+    "id": "erdkunde-mittel-11",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Welche Millionenstadt liegt auf zwei Kontinenten?",
+    "correctAnswer": "Istanbul",
+    "wrongAnswers": [
+      "Kairo",
+      "Moskau",
+      "Athen"
+    ],
+    "explanation": "Der Bosporus trennt den europäischen vom asiatischen Teil."
+  },
+  {
+    "id": "erdkunde-schwer-11",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Was ist die größte Wüste der Erde, wenn man Kältewüsten mitzählt?",
+    "correctAnswer": "Antarktis",
+    "wrongAnswers": [
+      "Sahara",
+      "Gobi",
+      "Arabische Wüste"
+    ],
+    "explanation": "Eine Wüste erkennt man am geringen Niederschlag, nicht an der Hitze."
+  },
+  {
+    "id": "natur-leicht-11",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Was speichert ein Kamel in seinem Höcker?",
+    "correctAnswer": "Fett",
+    "wrongAnswers": [
+      "Wasser",
+      "Luft",
+      "Milch"
+    ],
+    "explanation": "Das Wasser steckt nicht im Höcker, auch wenn das viele glauben."
+  },
+  {
+    "id": "natur-mittel-11",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Was macht ein Strauß wirklich, wenn Gefahr droht?",
+    "correctAnswer": "Er rennt weg oder tritt zu",
+    "wrongAnswers": [
+      "Er steckt den Kopf in den Sand",
+      "Er stellt sich tot",
+      "Er gräbt sich ein"
+    ],
+    "explanation": "Der Kopf im Sand ist eine alte Legende."
+  },
+  {
+    "id": "natur-schwer-11",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welche Form haben die Kothaufen des Wombats?",
+    "correctAnswer": "Würfel",
+    "wrongAnswers": [
+      "Kugeln",
+      "Spiralen",
+      "Sterne"
+    ],
+    "explanation": "So rollen sie nicht weg und markieren das Revier."
+  },
+  {
+    "id": "wissenschaft-leicht-11",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Wo auf der Zunge schmeckt man Süßes?",
+    "correctAnswer": "Auf der ganzen Zunge",
+    "wrongAnswers": [
+      "Nur an der Spitze",
+      "Nur an den Rändern",
+      "Nur ganz hinten"
+    ],
+    "explanation": "Die bekannte Zungenlandkarte aus Schulbüchern ist ein Irrtum."
+  },
+  {
+    "id": "wissenschaft-mittel-11",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Auf welchem Planeten dauert ein Tag länger als ein Jahr?",
+    "correctAnswer": "Venus",
+    "wrongAnswers": [
+      "Mars",
+      "Jupiter",
+      "Neptun"
+    ],
+    "explanation": "Eine Drehung dauert 243 Erdentage, ein Umlauf um die Sonne nur 225."
+  },
+  {
+    "id": "wissenschaft-schwer-11",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Wie viele Menschen braucht man in einem Raum, damit zwei mit über 50 % Chance am selben Tag Geburtstag haben?",
+    "correctAnswer": "23",
+    "wrongAnswers": [
+      "57",
+      "100",
+      "183"
+    ],
+    "explanation": "Bei 57 Personen sind es schon rund 99 Prozent."
+  },
+  {
+    "id": "sport-leicht-11",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Mit welchem dieser Bälle spielt man, wenn er nur 2,7 Gramm wiegt?",
+    "correctAnswer": "Tischtennisball",
+    "wrongAnswers": [
+      "Tennisball",
+      "Handball",
+      "Volleyball"
+    ],
+    "explanation": "Er misst 40 Millimeter und ist innen hohl."
+  },
+  {
+    "id": "sport-mittel-11",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Welche Sportart wurde schon auf dem Mond ausprobiert?",
+    "correctAnswer": "Golf",
+    "wrongAnswers": [
+      "Fußball",
+      "Tennis",
+      "Basketball"
+    ],
+    "explanation": "Alan Shepard schlug 1971 bei Apollo 14 zwei Bälle."
+  },
+  {
+    "id": "sport-schwer-11",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Was konnte man bei Olympischen Spielen zwischen 1912 und 1948 ebenfalls gewinnen?",
+    "correctAnswer": "Medaillen für Kunst",
+    "wrongAnswers": [
+      "Medaillen für Kochen",
+      "Medaillen für Schach",
+      "Medaillen für Tanzen"
+    ],
+    "explanation": "Es gab Wettbewerbe in Malerei, Musik, Literatur, Bildhauerei und Architektur."
+  },
+  {
+    "id": "filmMusik-leicht-11",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Welche Farbe haben die Minions?",
+    "correctAnswer": "Gelb",
+    "wrongAnswers": [
+      "Blau",
+      "Grün",
+      "Orange"
+    ],
+    "explanation": "Ihre Sprache mischt Wörter aus vielen echten Sprachen."
+  },
+  {
+    "id": "filmMusik-mittel-11",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Welchen berühmten Satz sagt Humphrey Bogart in „Casablanca“ gar nicht?",
+    "correctAnswer": "Spiel’s noch einmal, Sam",
+    "wrongAnswers": [
+      "Uns bleibt immer Paris",
+      "Ich seh dir in die Augen, Kleines",
+      "Louis, ich glaube, dies ist der Beginn einer wunderbaren Freundschaft"
+    ],
+    "explanation": "Im Film heißt es nur: Spiel es, Sam."
+  },
+  {
+    "id": "filmMusik-schwer-11",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher Komponist war fast taub, als seine 9. Sinfonie 1824 uraufgeführt wurde?",
+    "correctAnswer": "Ludwig van Beethoven",
+    "wrongAnswers": [
+      "Franz Schubert",
+      "Joseph Haydn",
+      "Frédéric Chopin"
+    ],
+    "explanation": "Man musste ihn zum jubelnden Publikum umdrehen."
+  },
+  {
+    "id": "kunstLiteratur-leicht-11",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Welches Körperteil wächst Pinocchio, wenn er lügt?",
+    "correctAnswer": "Nase",
+    "wrongAnswers": [
+      "Ohren",
+      "Füße",
+      "Finger"
+    ],
+    "explanation": "Im Original von 1883 wächst sie nicht bei jeder Lüge."
+  },
+  {
+    "id": "kunstLiteratur-mittel-11",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Welches Kunstwerk wurde 1911 aus dem Louvre gestohlen und dadurch noch berühmter?",
+    "correctAnswer": "Mona Lisa",
+    "wrongAnswers": [
+      "Der Schrei",
+      "Venus von Milo",
+      "Sternennacht"
+    ],
+    "explanation": "Der Dieb versteckte sie zwei Jahre lang in seiner Wohnung."
+  },
+  {
+    "id": "kunstLiteratur-schwer-11",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Welches Bild von Banksy zerstörte sich 2018 bei einer Auktion teilweise selbst?",
+    "correctAnswer": "Mädchen mit Ballon",
+    "wrongAnswers": [
+      "Der Blumenwerfer",
+      "Küssende Polizisten",
+      "Die Friedenstaube"
+    ],
+    "explanation": "Im Rahmen steckte ein Schredder. Später brachte es noch viel mehr Geld."
+  },
+  {
+    "id": "alltag-leicht-11",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Welches Lebensmittel hält sich trocken und verschlossen gelagert am längsten?",
+    "correctAnswer": "Honig",
+    "wrongAnswers": [
+      "Brot",
+      "Joghurt",
+      "Mehl"
+    ],
+    "explanation": "In alten Gräbern wurde Honig gefunden, der Jahrtausende überdauert hat."
+  },
+  {
+    "id": "alltag-mittel-11",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Was ist die Banane botanisch gesehen?",
+    "correctAnswer": "Eine Beere",
+    "wrongAnswers": [
+      "Eine Nuss",
+      "Eine Steinfrucht",
+      "Eine Hülsenfrucht"
+    ],
+    "explanation": "Die Erdbeere ist dagegen gar keine echte Beere."
+  },
+  {
+    "id": "alltag-schwer-11",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Was ist die Erdbeere botanisch gesehen?",
+    "correctAnswer": "Eine Sammelnussfrucht",
+    "wrongAnswers": [
+      "Eine Beere",
+      "Eine Steinfrucht",
+      "Eine Kapselfrucht"
+    ],
+    "explanation": "Die kleinen Körnchen außen sind die eigentlichen Früchte."
   }
 ]
