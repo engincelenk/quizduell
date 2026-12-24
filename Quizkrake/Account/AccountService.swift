@@ -27,14 +27,15 @@ protocol AccountService: Sendable {
 }
 
 enum AccountServices {
-    /// Bleibt leer, bis der Server freigegeben und deployt ist.
-    static let serverURL: URL? = nil
+    /// Kommt beim Bauen aus der Einstellung `SERVER_URL`. Ohne sie gibt es keine Anmeldung.
+    static let serverURL: URL? = (Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String)
+        .flatMap { $0.isEmpty ? nil : URL(string: $0) }
 
     static var current: (any AccountService)? {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoKonto") { return DemoAccountService() }
         #endif
-        return serverURL.map(LiveAccountService.init)
+        return serverURL.map(LiveAccountService.init(baseURL:))
     }
 }
 
