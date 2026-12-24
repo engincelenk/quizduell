@@ -3,12 +3,14 @@ import SwiftUI
 @main
 struct QuizkrakeApp: App {
     @State private var model = GameModel()
+    @State private var account = AccountModel()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
+                .environment(account)
                 .preferredColorScheme(.dark)
                 .fontDesign(.rounded)
                 .tint(Theme.coral)
@@ -31,6 +33,7 @@ struct RootView: View {
             case .setup: SetupView()
             case .stats: StatsView()
             case .game: GameView()
+            case .account: AccountView { model.showHome() }
             }
         }
     }

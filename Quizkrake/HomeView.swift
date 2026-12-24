@@ -31,8 +31,11 @@ struct HomeView: View {
             }
             Button("Neues Spiel gegen Computer") { model.showSetup() }
                 .buttonStyle(MainButtonStyle(prominent: !model.hasOpenGame))
-            Button("Statistik") { model.showStats() }
-                .buttonStyle(MainButtonStyle(prominent: false))
+            HStack(spacing: 12) {
+                Button("Statistik") { model.showStats() }
+                Button("Mein Konto") { model.showAccount() }
+            }
+            .buttonStyle(MainButtonStyle(prominent: false))
         }
     }
 }

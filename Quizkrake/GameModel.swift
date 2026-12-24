@@ -6,7 +6,7 @@ import QuizCore
 @MainActor
 @Observable
 final class GameModel {
-    enum Screen { case home, setup, stats, game }
+    enum Screen { case home, setup, stats, game, account }
 
     private struct SavedGame: Codable {
         var game: SoloGame
@@ -74,6 +74,7 @@ final class GameModel {
 
     func showSetup() { screen = .setup }
     func showStats() { screen = .stats }
+    func showAccount() { screen = .account }
 
     func continueGame() {
         guard hasOpenGame else { return }

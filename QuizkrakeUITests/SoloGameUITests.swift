@@ -87,6 +87,53 @@ final class SoloGameUITests: XCTestCase {
     }
 
     @MainActor
+    func testKontoAnlegenUndLoeschen() {
+        app.launchArguments.append("-demoKonto")
+        app.launch()
+        tap("Mein Konto")
+        let email = app.textFields["E-Mail-Adresse"]
+        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        shoot("12-anmelden")
+        email.tap()
+        email.typeText("test@example.com\n")
+
+        let code = app.textFields["Code"]
+        XCTAssertTrue(code.waitForExistence(timeout: 10))
+        code.tap()
+        code.typeText("000000")
+        tap("Anmelden")
+        XCTAssertTrue(app.staticTexts["Der Code stimmt nicht oder ist abgelaufen."].waitForExistence(timeout: 10))
+        code.tap()
+        code.typeText("123456")
+        shoot("13-code")
+        tap("Anmelden")
+
+        let name = app.textFields["Spielername"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Speichern"].isEnabled)
+        name.tap()
+        name.typeText("Tintenfisch\n")
+        choose("16 Jahre oder älter", in: "Alter")
+        choose("Gastronomie und Hotel", in: "Beruf")
+        tap("Kochen")
+        shoot("14-profil")
+        choose("Keine Angabe", in: "Geschlecht")
+        tap("Speichern")
+        XCTAssertTrue(app.staticTexts["Tintenfisch"].waitForExistence(timeout: 10))
+        shoot("15-konto")
+
+        tap("Konto löschen")
+        tap("Endgültig löschen")
+        XCTAssertTrue(email.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func choose(_ option: String, in menu: String) {
+        tap(menu)
+        tap(option)
+    }
+
+    @MainActor
     private func tap(_ label: String) {
         let button = app.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "Knopf fehlt: \(label)")
