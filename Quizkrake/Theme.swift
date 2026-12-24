@@ -1,0 +1,130 @@
+import QuizCore
+import SwiftUI
+
+enum Theme {
+    static let coral = Color(red: 1.00, green: 0.48, blue: 0.40)
+    static let deep = Color(red: 0.03, green: 0.09, blue: 0.20)
+    static let sea = Color(red: 0.05, green: 0.24, blue: 0.38)
+    static let card = Color.white.opacity(0.10)
+    static let good = Color(red: 0.40, green: 0.90, blue: 0.62)
+    static let bad = Color(red: 1.00, green: 0.62, blue: 0.62)
+    static let background = LinearGradient(colors: [sea, deep], startPoint: .top, endPoint: .bottom)
+}
+
+extension QuizCategory {
+    var title: LocalizedStringKey {
+        switch self {
+        case .geschichte: "Geschichte"
+        case .erdkunde: "Erdkunde"
+        case .natur: "Tiere und Natur"
+        case .wissenschaft: "Wissenschaft"
+        case .sport: "Sport"
+        case .filmMusik: "Film und Musik"
+        case .kunstLiteratur: "Kunst und Literatur"
+        case .alltag: "Essen und Alltag"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .geschichte: "building.columns.fill"
+        case .erdkunde: "globe.europe.africa.fill"
+        case .natur: "leaf.fill"
+        case .wissenschaft: "atom"
+        case .sport: "figure.run"
+        case .filmMusik: "film.fill"
+        case .kunstLiteratur: "paintpalette.fill"
+        case .alltag: "fork.knife"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .geschichte: Color(red: 0.96, green: 0.76, blue: 0.36)
+        case .erdkunde: Color(red: 0.38, green: 0.74, blue: 1.00)
+        case .natur: Color(red: 0.50, green: 0.88, blue: 0.50)
+        case .wissenschaft: Color(red: 0.72, green: 0.62, blue: 1.00)
+        case .sport: Color(red: 1.00, green: 0.60, blue: 0.32)
+        case .filmMusik: Color(red: 1.00, green: 0.54, blue: 0.76)
+        case .kunstLiteratur: Color(red: 0.36, green: 0.88, blue: 0.84)
+        case .alltag: Color(red: 0.90, green: 0.90, blue: 0.46)
+        }
+    }
+}
+
+extension OpponentLevel {
+    var title: LocalizedStringKey {
+        switch self {
+        case .leicht: "Leicht"
+        case .mittel: "Mittel"
+        case .schwer: "Schwer"
+        }
+    }
+}
+
+extension TimeMode {
+    var title: LocalizedStringKey {
+        switch self {
+        case .normal: "20 Sekunden"
+        case .mehrZeit: "60 Sekunden"
+        case .ohneLimit: "Ohne Limit"
+        }
+    }
+}
+
+struct MainButtonStyle: ButtonStyle {
+    var prominent = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.title3.bold())
+            .multilineTextAlignment(.center)
+            .foregroundStyle(prominent ? Theme.deep : .white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(prominent ? Theme.coral : Theme.card, in: .rect(cornerRadius: 20))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+/// Scrollbarer Inhalt mit festen Knöpfen am unteren Rand. Bleibt auch bei großer Schrift bedienbar.
+struct Page<Content: View, Footer: View>: View {
+    @ViewBuilder var content: Content
+    @ViewBuilder var footer: Footer
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) { content }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(20)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 12) { footer }
+                .frame(maxWidth: 560)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+struct BackHeader: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button("Zurück", systemImage: "chevron.left", action: action)
+                .labelStyle(.iconOnly)
+                .font(.title3.bold())
+                .frame(width: 44, height: 44)
+            Text(title)
+                .font(.title.bold())
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+        }
+    }
+}

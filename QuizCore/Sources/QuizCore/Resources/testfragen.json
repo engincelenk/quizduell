@@ -1,0 +1,626 @@
+[
+  {
+    "id": "geschichte-leicht-1",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "In welchem Jahr fiel die Berliner Mauer?",
+    "correctAnswer": "1989",
+    "wrongAnswers": [
+      "1985",
+      "1991",
+      "1979"
+    ],
+    "explanation": "Am 9. November 1989 öffnete die DDR ihre Grenzen."
+  },
+  {
+    "id": "geschichte-leicht-2",
+    "category": "geschichte",
+    "difficulty": "leicht",
+    "text": "Welches Volk baute das Kolosseum?",
+    "correctAnswer": "Die Römer",
+    "wrongAnswers": [
+      "Die Griechen",
+      "Die Ägypter",
+      "Die Wikinger"
+    ],
+    "explanation": "Das Kolosseum in Rom wurde um das Jahr 80 eingeweiht."
+  },
+  {
+    "id": "geschichte-mittel-1",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?",
+    "correctAnswer": "Konrad Adenauer",
+    "wrongAnswers": [
+      "Ludwig Erhard",
+      "Willy Brandt",
+      "Theodor Heuss"
+    ],
+    "explanation": "Adenauer regierte von 1949 bis 1963. Heuss war der erste Bundespräsident."
+  },
+  {
+    "id": "geschichte-mittel-2",
+    "category": "geschichte",
+    "difficulty": "mittel",
+    "text": "In welcher Stadt wurde Marie-Antoinette, die spätere Königin von Frankreich, geboren?",
+    "correctAnswer": "Wien",
+    "wrongAnswers": [
+      "Paris",
+      "Madrid",
+      "Brüssel"
+    ],
+    "explanation": "Sie war eine Tochter von Maria Theresia und kam 1755 in Wien zur Welt."
+  },
+  {
+    "id": "geschichte-schwer-1",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "In welchem Jahr endete der Dreißigjährige Krieg?",
+    "correctAnswer": "1648",
+    "wrongAnswers": [
+      "1618",
+      "1701",
+      "1555"
+    ],
+    "explanation": "Der Westfälische Frieden beendete den Krieg, der 1618 begonnen hatte."
+  },
+  {
+    "id": "geschichte-schwer-2",
+    "category": "geschichte",
+    "difficulty": "schwer",
+    "text": "Welcher Seefahrer leitete die erste europäische Expedition, die Indien auf dem Seeweg um Afrika erreichte?",
+    "correctAnswer": "Vasco da Gama",
+    "wrongAnswers": [
+      "Christoph Kolumbus",
+      "James Cook",
+      "Francis Drake"
+    ],
+    "explanation": "Vasco da Gama erreichte 1498 die indische Küste bei Calicut."
+  },
+  {
+    "id": "erdkunde-leicht-1",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Wie heißt die Hauptstadt von Italien?",
+    "correctAnswer": "Rom",
+    "wrongAnswers": [
+      "Mailand",
+      "Venedig",
+      "Neapel"
+    ],
+    "explanation": "Rom ist seit 1871 Hauptstadt des vereinigten Italiens."
+  },
+  {
+    "id": "erdkunde-leicht-2",
+    "category": "erdkunde",
+    "difficulty": "leicht",
+    "text": "Welcher Ozean liegt zwischen Europa und Amerika?",
+    "correctAnswer": "Atlantik",
+    "wrongAnswers": [
+      "Pazifik",
+      "Indischer Ozean",
+      "Arktischer Ozean"
+    ],
+    "explanation": "Der Atlantik ist nach dem Pazifik der zweitgrößte Ozean."
+  },
+  {
+    "id": "erdkunde-mittel-1",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Wie heißt die Hauptstadt von Australien?",
+    "correctAnswer": "Canberra",
+    "wrongAnswers": [
+      "Sydney",
+      "Melbourne",
+      "Perth"
+    ],
+    "explanation": "Canberra wurde als Kompromiss zwischen Sydney und Melbourne geplant."
+  },
+  {
+    "id": "erdkunde-mittel-2",
+    "category": "erdkunde",
+    "difficulty": "mittel",
+    "text": "Durch welche dieser Städte fließt die Donau?",
+    "correctAnswer": "Budapest",
+    "wrongAnswers": [
+      "Prag",
+      "Warschau",
+      "Zürich"
+    ],
+    "explanation": "Die Donau trennt die Stadtteile Buda und Pest."
+  },
+  {
+    "id": "erdkunde-schwer-1",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Welches dieser Länder hat keinen Zugang zum Meer?",
+    "correctAnswer": "Bolivien",
+    "wrongAnswers": [
+      "Peru",
+      "Uruguay",
+      "Ecuador"
+    ],
+    "explanation": "Bolivien verlor seine Küste im Salpeterkrieg an Chile."
+  },
+  {
+    "id": "erdkunde-schwer-2",
+    "category": "erdkunde",
+    "difficulty": "schwer",
+    "text": "Wie heißt der tiefste See der Erde?",
+    "correctAnswer": "Baikalsee",
+    "wrongAnswers": [
+      "Tanganjikasee",
+      "Kaspisches Meer",
+      "Oberer See"
+    ],
+    "explanation": "Der Baikalsee in Sibirien ist rund 1.640 Meter tief."
+  },
+  {
+    "id": "natur-leicht-1",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Wie viele Arme hat ein Krake?",
+    "correctAnswer": "Acht",
+    "wrongAnswers": [
+      "Sechs",
+      "Zehn",
+      "Zwölf"
+    ],
+    "explanation": "Kraken haben acht Arme. Kalmare haben zusätzlich zwei Fangarme."
+  },
+  {
+    "id": "natur-leicht-2",
+    "category": "natur",
+    "difficulty": "leicht",
+    "text": "Welches Tier ist das größte der Erde?",
+    "correctAnswer": "Blauwal",
+    "wrongAnswers": [
+      "Afrikanischer Elefant",
+      "Walhai",
+      "Pottwal"
+    ],
+    "explanation": "Blauwale können rund 30 Meter lang werden."
+  },
+  {
+    "id": "natur-mittel-1",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Wie viele Herzen hat ein Krake?",
+    "correctAnswer": "Drei",
+    "wrongAnswers": [
+      "Eins",
+      "Zwei",
+      "Vier"
+    ],
+    "explanation": "Zwei Herzen versorgen die Kiemen, eines den übrigen Körper."
+  },
+  {
+    "id": "natur-mittel-2",
+    "category": "natur",
+    "difficulty": "mittel",
+    "text": "Welcher Baum trägt Eicheln?",
+    "correctAnswer": "Eiche",
+    "wrongAnswers": [
+      "Buche",
+      "Ahorn",
+      "Kastanie"
+    ],
+    "explanation": "Die Früchte der Buche heißen dagegen Bucheckern."
+  },
+  {
+    "id": "natur-schwer-1",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Welches dieser Säugetiere legt Eier?",
+    "correctAnswer": "Schnabeltier",
+    "wrongAnswers": [
+      "Faultier",
+      "Gürteltier",
+      "Erdferkel"
+    ],
+    "explanation": "Neben dem Schnabeltier legen nur Ameisenigel Eier."
+  },
+  {
+    "id": "natur-schwer-2",
+    "category": "natur",
+    "difficulty": "schwer",
+    "text": "Wie heißt der grüne Farbstoff der Pflanzen?",
+    "correctAnswer": "Chlorophyll",
+    "wrongAnswers": [
+      "Carotin",
+      "Melanin",
+      "Hämoglobin"
+    ],
+    "explanation": "Chlorophyll fängt Licht für die Photosynthese ein."
+  },
+  {
+    "id": "wissenschaft-leicht-1",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Welcher Planet ist der Sonne am nächsten?",
+    "correctAnswer": "Merkur",
+    "wrongAnswers": [
+      "Venus",
+      "Mars",
+      "Erde"
+    ],
+    "explanation": "Merkur umrundet die Sonne in etwa 88 Tagen."
+  },
+  {
+    "id": "wissenschaft-leicht-2",
+    "category": "wissenschaft",
+    "difficulty": "leicht",
+    "text": "Woraus besteht Wasser?",
+    "correctAnswer": "Wasserstoff und Sauerstoff",
+    "wrongAnswers": [
+      "Stickstoff und Sauerstoff",
+      "Kohlenstoff und Wasserstoff",
+      "Helium und Sauerstoff"
+    ],
+    "explanation": "Die chemische Formel lautet H₂O."
+  },
+  {
+    "id": "wissenschaft-mittel-1",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "Welches chemische Zeichen hat Gold?",
+    "correctAnswer": "Au",
+    "wrongAnswers": [
+      "Go",
+      "Ag",
+      "Gd"
+    ],
+    "explanation": "Au kommt vom lateinischen Wort aurum. Ag steht für Silber."
+  },
+  {
+    "id": "wissenschaft-mittel-2",
+    "category": "wissenschaft",
+    "difficulty": "mittel",
+    "text": "In welcher Einheit misst man den elektrischen Widerstand?",
+    "correctAnswer": "Ohm",
+    "wrongAnswers": [
+      "Volt",
+      "Ampere",
+      "Watt"
+    ],
+    "explanation": "Die Einheit ist nach dem Physiker Georg Simon Ohm benannt."
+  },
+  {
+    "id": "wissenschaft-schwer-1",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welche Forscherin erhielt Nobelpreise in Physik und in Chemie?",
+    "correctAnswer": "Marie Curie",
+    "wrongAnswers": [
+      "Lise Meitner",
+      "Rosalind Franklin",
+      "Ada Lovelace"
+    ],
+    "explanation": "Marie Curie wurde 1903 in Physik und 1911 in Chemie ausgezeichnet."
+  },
+  {
+    "id": "wissenschaft-schwer-2",
+    "category": "wissenschaft",
+    "difficulty": "schwer",
+    "text": "Welche dieser Zahlen ist eine Primzahl?",
+    "correctAnswer": "97",
+    "wrongAnswers": [
+      "91",
+      "87",
+      "51"
+    ],
+    "explanation": "91 ist 7 mal 13, 87 ist 3 mal 29 und 51 ist 3 mal 17."
+  },
+  {
+    "id": "sport-leicht-1",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Wie viele Spieler stehen beim Fußball pro Team zu Beginn auf dem Feld?",
+    "correctAnswer": "Elf",
+    "wrongAnswers": [
+      "Neun",
+      "Zehn",
+      "Zwölf"
+    ],
+    "explanation": "Zehn Feldspieler und ein Torwart bilden ein Team."
+  },
+  {
+    "id": "sport-leicht-2",
+    "category": "sport",
+    "difficulty": "leicht",
+    "text": "Wie viele Ringe hat das olympische Symbol?",
+    "correctAnswer": "Fünf",
+    "wrongAnswers": [
+      "Vier",
+      "Sechs",
+      "Sieben"
+    ],
+    "explanation": "Die Ringe stehen für die fünf Kontinente der olympischen Bewegung."
+  },
+  {
+    "id": "sport-mittel-1",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "Wie lang ist ein Marathon?",
+    "correctAnswer": "42,195 Kilometer",
+    "wrongAnswers": [
+      "40 Kilometer",
+      "41,5 Kilometer",
+      "45 Kilometer"
+    ],
+    "explanation": "Die Strecke ist seit 1921 einheitlich festgelegt."
+  },
+  {
+    "id": "sport-mittel-2",
+    "category": "sport",
+    "difficulty": "mittel",
+    "text": "In welcher Sportart gibt es einen „Birdie“?",
+    "correctAnswer": "Golf",
+    "wrongAnswers": [
+      "Badminton",
+      "Baseball",
+      "Tennis"
+    ],
+    "explanation": "Ein Birdie bedeutet: ein Schlag weniger als Par."
+  },
+  {
+    "id": "sport-schwer-1",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "In welchem Land fand 1930 die erste Fußball-Weltmeisterschaft statt?",
+    "correctAnswer": "Uruguay",
+    "wrongAnswers": [
+      "Brasilien",
+      "Italien",
+      "Frankreich"
+    ],
+    "explanation": "Uruguay gewann das Turnier im eigenen Land."
+  },
+  {
+    "id": "sport-schwer-2",
+    "category": "sport",
+    "difficulty": "schwer",
+    "text": "Wie viele Punkte bringt der höchste Einzelwurf beim Dart?",
+    "correctAnswer": "60",
+    "wrongAnswers": [
+      "50",
+      "100",
+      "180"
+    ],
+    "explanation": "Die dreifache 20 zählt 60 Punkte. 180 schafft man nur mit drei Pfeilen."
+  },
+  {
+    "id": "filmMusik-leicht-1",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Wie heißt der Zauberschüler mit der Blitznarbe?",
+    "correctAnswer": "Harry Potter",
+    "wrongAnswers": [
+      "Ron Weasley",
+      "Draco Malfoy",
+      "Frodo Beutlin"
+    ],
+    "explanation": "Die Narbe auf der Stirn stammt vom Angriff Lord Voldemorts."
+  },
+  {
+    "id": "filmMusik-leicht-2",
+    "category": "filmMusik",
+    "difficulty": "leicht",
+    "text": "Wie viele Saiten hat eine klassische Gitarre?",
+    "correctAnswer": "Sechs",
+    "wrongAnswers": [
+      "Vier",
+      "Fünf",
+      "Acht"
+    ],
+    "explanation": "Üblich ist die Stimmung E, A, D, G, H, E."
+  },
+  {
+    "id": "filmMusik-mittel-1",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Aus welchem Land stammt die Band ABBA?",
+    "correctAnswer": "Schweden",
+    "wrongAnswers": [
+      "Norwegen",
+      "Dänemark",
+      "Niederlande"
+    ],
+    "explanation": "ABBA gewann 1974 mit „Waterloo“ den Eurovision Song Contest."
+  },
+  {
+    "id": "filmMusik-mittel-2",
+    "category": "filmMusik",
+    "difficulty": "mittel",
+    "text": "Wer führte Regie bei „Der weiße Hai“?",
+    "correctAnswer": "Steven Spielberg",
+    "wrongAnswers": [
+      "George Lucas",
+      "Alfred Hitchcock",
+      "Ridley Scott"
+    ],
+    "explanation": "Der Film kam 1975 in die Kinos."
+  },
+  {
+    "id": "filmMusik-schwer-1",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher Komponist schrieb die Oper „Die Zauberflöte“?",
+    "correctAnswer": "Wolfgang Amadeus Mozart",
+    "wrongAnswers": [
+      "Ludwig van Beethoven",
+      "Richard Wagner",
+      "Joseph Haydn"
+    ],
+    "explanation": "Die Oper wurde 1791 in Wien uraufgeführt."
+  },
+  {
+    "id": "filmMusik-schwer-2",
+    "category": "filmMusik",
+    "difficulty": "schwer",
+    "text": "Welcher Film gewann bei der ersten Oscar-Verleihung 1929 als bester Film?",
+    "correctAnswer": "Wings",
+    "wrongAnswers": [
+      "Metropolis",
+      "Ben Hur",
+      "Der Jazzsänger"
+    ],
+    "explanation": "Bei der ersten Verleihung im Jahr 1929 wurde der Fliegerfilm „Wings“ geehrt."
+  },
+  {
+    "id": "kunstLiteratur-leicht-1",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Wer malte die „Mona Lisa“?",
+    "correctAnswer": "Leonardo da Vinci",
+    "wrongAnswers": [
+      "Michelangelo",
+      "Vincent van Gogh",
+      "Pablo Picasso"
+    ],
+    "explanation": "Das Bild hängt im Louvre in Paris."
+  },
+  {
+    "id": "kunstLiteratur-leicht-2",
+    "category": "kunstLiteratur",
+    "difficulty": "leicht",
+    "text": "Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?",
+    "correctAnswer": "Brüder Grimm",
+    "wrongAnswers": [
+      "Brüder Mann",
+      "Brüder Humboldt",
+      "Brüder Schlegel"
+    ],
+    "explanation": "Jacob und Wilhelm Grimm veröffentlichten sie ab 1812."
+  },
+  {
+    "id": "kunstLiteratur-mittel-1",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Wer schrieb „Faust“ mit Mephisto als Gegenspieler?",
+    "correctAnswer": "Johann Wolfgang von Goethe",
+    "wrongAnswers": [
+      "Friedrich Schiller",
+      "Heinrich Heine",
+      "Theodor Fontane"
+    ],
+    "explanation": "Der erste Teil der Tragödie erschien 1808."
+  },
+  {
+    "id": "kunstLiteratur-mittel-2",
+    "category": "kunstLiteratur",
+    "difficulty": "mittel",
+    "text": "Welcher Maler schuf das Bild „Sternennacht“ von 1889?",
+    "correctAnswer": "Vincent van Gogh",
+    "wrongAnswers": [
+      "Claude Monet",
+      "Paul Cézanne",
+      "Gustav Klimt"
+    ],
+    "explanation": "Van Gogh malte es während seines Aufenthalts in Saint-Rémy."
+  },
+  {
+    "id": "kunstLiteratur-schwer-1",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Wie heißt der Käfer gewordene Handlungsreisende in Kafkas „Die Verwandlung“?",
+    "correctAnswer": "Gregor Samsa",
+    "wrongAnswers": [
+      "Josef K.",
+      "Karl Roßmann",
+      "Hans Castorp"
+    ],
+    "explanation": "Kafkas Erzählung erschien 1915."
+  },
+  {
+    "id": "kunstLiteratur-schwer-2",
+    "category": "kunstLiteratur",
+    "difficulty": "schwer",
+    "text": "Welcher Künstler malte „Der Kuss“ mit viel Blattgold?",
+    "correctAnswer": "Gustav Klimt",
+    "wrongAnswers": [
+      "Egon Schiele",
+      "Oskar Kokoschka",
+      "Franz Marc"
+    ],
+    "explanation": "Das Bild hängt im Belvedere in Wien."
+  },
+  {
+    "id": "alltag-leicht-1",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Aus welcher Frucht macht man klassischen Ketchup?",
+    "correctAnswer": "Tomate",
+    "wrongAnswers": [
+      "Paprika",
+      "Kirsche",
+      "Rote Bete"
+    ],
+    "explanation": "Botanisch zählt die Tomate zu den Beeren."
+  },
+  {
+    "id": "alltag-leicht-2",
+    "category": "alltag",
+    "difficulty": "leicht",
+    "text": "Wie viele Minuten hat ein Tag?",
+    "correctAnswer": "1.440",
+    "wrongAnswers": [
+      "1.240",
+      "2.400",
+      "3.600"
+    ],
+    "explanation": "24 Stunden mal 60 Minuten ergeben 1.440."
+  },
+  {
+    "id": "alltag-mittel-1",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Aus welchem Land stammt der Feta?",
+    "correctAnswer": "Griechenland",
+    "wrongAnswers": [
+      "Italien",
+      "Türkei",
+      "Frankreich"
+    ],
+    "explanation": "Der Name Feta ist in der EU für griechischen Käse geschützt."
+  },
+  {
+    "id": "alltag-mittel-2",
+    "category": "alltag",
+    "difficulty": "mittel",
+    "text": "Welches Gewürz färbt Risotto alla milanese gelb?",
+    "correctAnswer": "Safran",
+    "wrongAnswers": [
+      "Kurkuma",
+      "Curry",
+      "Paprika"
+    ],
+    "explanation": "Safran wird aus den Narben einer Krokusart gewonnen."
+  },
+  {
+    "id": "alltag-schwer-1",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Was ist die Hauptzutat von Hummus?",
+    "correctAnswer": "Kichererbsen",
+    "wrongAnswers": [
+      "Linsen",
+      "Weiße Bohnen",
+      "Auberginen"
+    ],
+    "explanation": "Dazu kommen Sesampaste, Zitrone und Knoblauch."
+  },
+  {
+    "id": "alltag-schwer-2",
+    "category": "alltag",
+    "difficulty": "schwer",
+    "text": "Wie viele Zentiliter sind ein Achtelliter?",
+    "correctAnswer": "12,5",
+    "wrongAnswers": [
+      "8",
+      "10",
+      "15"
+    ],
+    "explanation": "Ein Liter hat 100 Zentiliter, geteilt durch acht ergibt das 12,5."
+  }
+]

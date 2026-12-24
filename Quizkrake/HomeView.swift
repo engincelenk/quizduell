@@ -1,0 +1,154 @@
+import QuizCore
+import SwiftUI
+
+struct HomeView: View {
+    @Environment(GameModel.self) private var model
+
+    var body: some View {
+        Page {
+            Text("Quizkrake")
+                .font(.system(.largeTitle, weight: .heavy))
+                .accessibilityAddTraits(.isHeader)
+            KrakeView(mood: .happy)
+                .frame(height: 280)
+            Text("Acht Arme, acht Kategorien. Bist du schlauer als der Krake?")
+                .font(.title3)
+                .multilineTextAlignment(.center)
+        } footer: {
+            if model.hasOpenGame {
+                Button("Weiterspielen") { model.continueGame() }
+                    .buttonStyle(MainButtonStyle())
+            }
+            Button("Neues Spiel gegen Computer") { model.showSetup() }
+                .buttonStyle(MainButtonStyle(prominent: !model.hasOpenGame))
+            Button("Statistik") { model.showStats() }
+                .buttonStyle(MainButtonStyle(prominent: false))
+        }
+    }
+}
+
+struct SetupView: View {
+    @Environment(GameModel.self) private var model
+
+    var body: some View {
+        Page {
+            BackHeader(title: "Neues Spiel") { model.showHome() }
+            ChoiceSection(title: "Wie stark ist der Krake?", options: OpponentLevel.allCases, selection: model.level) {
+                Text($0.title)
+            } select: { model.level = $0 }
+            ChoiceSection(title: "Zeit pro Frage", options: TimeMode.allCases, selection: model.timeMode) {
+                Text($0.title)
+            } select: { model.timeMode = $0 }
+            if model.hasOpenGame {
+                Label("Dein offenes Spiel wird dabei verworfen.", systemImage: "exclamationmark.triangle.fill")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } footer: {
+            Button("Los geht’s") { model.startGame() }
+                .buttonStyle(MainButtonStyle())
+        }
+    }
+}
+
+private struct ChoiceSection<Option: Identifiable & Equatable, Label: View>: View {
+    let title: LocalizedStringKey
+    let options: [Option]
+    let selection: Option
+    @ViewBuilder let label: (Option) -> Label
+    let select: (Option) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(options) { option in
+                let isSelected = option == selection
+                Button { select(option) } label: {
+                    HStack {
+                        label(option).font(.title3)
+                        Spacer()
+                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(isSelected ? Theme.coral : .white.opacity(0.6))
+                    }
+                    .padding(16)
+                    .frame(minHeight: 56)
+                    .background(Theme.card, in: .rect(cornerRadius: 16))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16).stroke(isSelected ? Theme.coral : .clear, lineWidth: 2)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+}
+
+struct StatsView: View {
+    @Environment(GameModel.self) private var model
+
+    var body: some View {
+        Page {
+            BackHeader(title: "Statistik") { model.showHome() }
+            if model.stats.games == 0 {
+                KrakeView().frame(height: 200)
+                Text("Nach dem ersten Spiel siehst du hier deine Stärken.")
+                    .font(.title3)
+                    .multilineTextAlignment(.center)
+            } else {
+                ViewThatFits {
+                    HStack(spacing: 12) { totals }
+                    VStack(spacing: 12) { totals }
+                }
+                ForEach(QuizCategory.allCases) { category in
+                    CategoryStat(category: category, tally: model.stats.tally(for: category))
+                }
+            }
+        } footer: { EmptyView() }
+    }
+
+    @ViewBuilder private var totals: some View {
+        total("Siege", model.stats.wins)
+        total("Remis", model.stats.draws)
+        total("Verloren", model.stats.losses)
+    }
+
+    private func total(_ title: LocalizedStringKey, _ value: Int) -> some View {
+        VStack {
+            Text(value, format: .number).font(.title.bold())
+            Text(title)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(12)
+        .background(Theme.card, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct CategoryStat: View {
+    let category: QuizCategory
+    let tally: PlayerStats.Tally
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(category.title, systemImage: category.symbol)
+                Spacer()
+                if let share = tally.share {
+                    Text(share, format: .percent.precision(.fractionLength(0))).bold()
+                } else {
+                    Text("Noch nichts")
+                }
+            }
+            ProgressView(value: tally.share ?? 0)
+                .tint(category.color)
+                .accessibilityHidden(true)
+        }
+        .padding(14)
+        .background(Theme.card, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+}

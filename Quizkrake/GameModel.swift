@@ -1,0 +1,155 @@
+import Foundation
+import Observation
+import QuizCore
+
+/// Hält das laufende Spiel, die Uhr und die lokal gespeicherten Daten.
+@MainActor
+@Observable
+final class GameModel {
+    enum Screen { case home, setup, stats, game }
+
+    private struct SavedGame: Codable {
+        var game: SoloGame
+        var timeMode: TimeMode
+        var countdown: Countdown?
+    }
+
+    private(set) var screen: Screen = .home
+    private(set) var game: SoloGame?
+    private(set) var countdown: Countdown?
+    private(set) var stats = PlayerStats()
+    var level: OpponentLevel = .mittel
+    var timeMode: TimeMode = .normal
+
+    private let bank: QuestionBank
+    private var seen: [String] = []
+    private var rng = SystemRandomNumberGenerator()
+    private let defaults: UserDefaults
+
+    private enum Key {
+        static let game = "spielstand", stats = "statistik", seen = "gesehen"
+    }
+
+    init() {
+        let arguments = ProcessInfo.processInfo.arguments
+        defaults = .standard
+        if arguments.contains("-frischerStart") {
+            [Key.game, Key.stats, Key.seen].forEach(defaults.removeObject(forKey:))
+        }
+        do {
+            bank = try QuestionBank.bundled()
+        } catch {
+            fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
+        }
+        stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()
+        seen = defaults.stringArray(forKey: Key.seen) ?? []
+        if let saved = load(SavedGame.self, Key.game) {
+            game = saved.game
+            timeMode = saved.timeMode
+            countdown = saved.countdown
+        }
+    }
+
+    var hasOpenGame: Bool {
+        guard let game else { return false }
+        return game.phase != .finished
+    }
+
+    // MARK: Navigation
+
+    func showHome() {
+        pauseClock()
+        if game?.phase == .finished { game = nil; save() }
+        screen = .home
+    }
+
+    func showSetup() { screen = .setup }
+    func showStats() { screen = .stats }
+
+    func continueGame() {
+        guard hasOpenGame else { return }
+        screen = .game
+        resumeClock()
+    }
+
+    // MARK: Spiel
+
+    func startGame() {
+        game = SoloGame(level: level, using: &rng)
+        countdown = nil
+        screen = .game
+        save()
+    }
+
+    func choose(_ category: QuizCategory) {
+        guard var game, game.start(category, from: bank, seen: seen, using: &rng) else { return }
+        self.game = game
+        beginQuestion()
+    }
+
+    func answer(_ answer: String?) {
+        guard var game, game.submit(answer) else { return }
+        self.game = game
+        countdown = nil
+        save()
+    }
+
+    func advance() {
+        guard var game else { return }
+        game.advance(using: &rng)
+        self.game = game
+        if game.phase == .question {
+            beginQuestion()
+        } else if game.phase == .finished {
+            stats.record(game)
+            store(stats, Key.stats)
+        }
+        save()
+    }
+
+    // MARK: Uhr
+
+    func remaining(at date: Date) -> TimeInterval? { countdown?.remaining(at: date) }
+
+    func pauseClock() {
+        guard countdown?.isRunning == true else { return }
+        countdown?.pause(at: .now)
+        save()
+    }
+
+    func resumeClock() {
+        guard screen == .game, game?.phase == .question else { return }
+        countdown?.resume(at: .now)
+    }
+
+    private func beginQuestion() {
+        if let id = game?.currentTurn?.question.id {
+            seen.removeAll { $0 == id }
+            seen.append(id)
+            defaults.set(seen, forKey: Key.seen)
+        }
+        countdown = timeMode.seconds.map(Countdown.init(total:))
+        countdown?.resume(at: .now)
+        save()
+    }
+
+    // MARK: Speicher
+
+    private func save() {
+        guard let game, game.phase != .finished else {
+            defaults.removeObject(forKey: Key.game)
+            return
+        }
+        var clock = countdown
+        clock?.pause(at: .now)
+        store(SavedGame(game: game, timeMode: timeMode, countdown: clock), Key.game)
+    }
+
+    private func store<T: Encodable>(_ value: T, _ key: String) {
+        defaults.set(try? JSONEncoder().encode(value), forKey: key)
+    }
+
+    private func load<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
+}

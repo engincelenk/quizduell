@@ -1,0 +1,57 @@
+name: iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regeln:
+    name: Spielregeln
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path QuizCore
+
+  app:
+    name: App und Bedienung
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator wählen
+        run: |
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | {os: .key, d: .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))}] | sort_by(.os) | last | .d.udid')
+          xcrun simctl list devices available | grep "$ID"
+          echo "SIM_ID=$ID" >> "$GITHUB_ENV"
+      - name: Bauen und testen
+        run: |
+          set -o pipefail
+          xcodebuild test -project Quizkrake.xcodeproj -scheme Quizkrake \
+            -destination "id=$SIM_ID" -resultBundlePath ergebnis.xcresult \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log | grep -E "error:|warning:|Test Case|\*\* " 
+      - name: Screenshots exportieren
+        if: always()
+        run: |
+          mkdir -p roh screenshots
+          xcrun xcresulttool export attachments --path ergebnis.xcresult --output-path roh
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' roh/manifest.json |
+            while IFS=$'\t' read -r file name; do cp "roh/$file" "screenshots/${name%%_*}.png"; done
+          sips -Z 1400 screenshots/*.png > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            screenshots
+            xcodebuild.log
