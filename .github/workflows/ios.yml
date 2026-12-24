@@ -26,7 +26,7 @@ jobs:
     name: App und Bedienung
     # Intel, weil die ARM-Macs von GitHub zeitweise ausgebucht sind
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Simulator wählen
@@ -48,9 +48,21 @@ jobs:
       - name: Durchspielen
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Quizkrake.xcodeproj -scheme Quizkrake \
-            -destination "id=$SIM_ID" -derivedDataPath build -resultBundlePath ergebnis.xcresult \
-            -parallel-testing-enabled NO | tee -a xcodebuild.log | grep -E "error:|Test Case|\*\* "
+          # Auf langsamen Macs meldet sich die Bedienungshilfe des Simulators manchmal zu spät,
+          # dann beginnt gar kein Test. Nur dafür gibt es weitere Versuche, nie für rote Tests.
+          for versuch in 1 2 3; do
+            rm -rf ergebnis.xcresult
+            if xcodebuild test-without-building -project Quizkrake.xcodeproj -scheme Quizkrake \
+              -destination "id=$SIM_ID" -derivedDataPath build -resultBundlePath ergebnis.xcresult \
+              -parallel-testing-enabled NO > durchspielen.log 2>&1; then ok=1; else ok=0; fi
+            cat durchspielen.log >> xcodebuild.log
+            grep -E "error|Test Case|\*\* " durchspielen.log || true
+            [ "$ok" = 1 ] && exit 0
+            grep -q "Test Case .* started" durchspielen.log && exit 1
+            grep -q "failed to initialize for UI testing" durchspielen.log || exit 1
+            echo "Versuch $versuch: Simulator war nicht bereit"
+          done
+          exit 1
       - name: Screenshots exportieren
         if: always()
         run: |
