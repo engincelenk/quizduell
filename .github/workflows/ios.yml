@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  # Ein Lauf dauert 20 Minuten: laufende Tests zu Ende bringen, nur wartende ersetzen
+  cancel-in-progress: false
 
 jobs:
   server:
