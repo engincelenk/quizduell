@@ -24,10 +24,12 @@ private func play(
         switch game.phase {
         case .chooseCategory:
             let category = try #require(game.computerChoice ?? game.options.first)
-            #expect(game.start(category, from: bank, seen: [], using: &rng))
+            let accepted = game.start(category, from: bank, seen: [], using: &rng)
+            #expect(accepted)
         case .question:
             let turn = try #require(game.currentTurn)
-            #expect(game.submit(answer(turn)))
+            let accepted = game.submit(answer(turn))
+            #expect(accepted)
         default:
             game.advance(using: &rng)
         }
@@ -94,8 +96,10 @@ private func play(
         var game = SoloGame(level: .mittel, using: &rng)
         game.start(game.options[0], from: bank, seen: [], using: &rng)
         let turn = try #require(game.currentTurn)
-        #expect(game.submit(turn.question.wrongAnswers[0]))
-        #expect(!game.submit(turn.question.correctAnswer))
+        let accepted = game.submit(turn.question.wrongAnswers[0])
+        #expect(accepted)
+        let acceptedAgain = game.submit(turn.question.correctAnswer)
+        #expect(!acceptedAgain)
         #expect(game.playerScore == 0)
     }
 
@@ -109,7 +113,8 @@ private func play(
             case .chooseCategory:
                 chosenByComputer.append(game.computerChoice != nil)
                 if let choice = game.computerChoice, let other = game.options.first(where: { $0 != choice }) {
-                    #expect(!game.start(other, from: bank, seen: [], using: &rng))
+                    let acceptedAgain = game.start(other, from: bank, seen: [], using: &rng)
+                    #expect(!acceptedAgain)
                 }
                 game.start(game.computerChoice ?? game.options[0], from: bank, seen: [], using: &rng)
             case .question: game.submit(nil)
