@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quizkrake",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "APPLE_BUNDLE_ID": "de.quizkrake.app",
+    "BASE_URL": "http://localhost:8787",
+    "MAIL_FROM": "Quizkrake <login@example.com>"
+  },
+  // Die echte Datenbank-ID kommt erst vor dem ersten Deployment hinein.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "quizkrake", "database_id": "local", "migrations_dir": "migrations" }
+  ]
+}
