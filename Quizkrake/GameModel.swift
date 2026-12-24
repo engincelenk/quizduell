@@ -21,13 +21,21 @@ final class GameModel {
     var level: OpponentLevel = .mittel
     var timeMode: TimeMode = .normal
 
+    var isSoundOn = !UserDefaults.standard.bool(forKey: Key.muted) {
+        didSet {
+            sounds.isEnabled = isSoundOn
+            defaults.set(!isSoundOn, forKey: Key.muted)
+        }
+    }
+
+    private let sounds = SoundPlayer()
     private let bank: QuestionBank
     private var seen: [String] = []
     private var rng = SystemRandomNumberGenerator()
     private let defaults: UserDefaults
 
     private enum Key {
-        static let game = "spielstand", stats = "statistik", seen = "gesehen"
+        static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
     }
 
     init() {
@@ -41,6 +49,7 @@ final class GameModel {
         } catch {
             fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }
+        sounds.isEnabled = isSoundOn
         stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()
         seen = defaults.stringArray(forKey: Key.seen) ?? []
         if let saved = load(SavedGame.self, Key.game) {
@@ -83,12 +92,14 @@ final class GameModel {
 
     func choose(_ category: QuizCategory) {
         guard var game, game.start(category, from: bank, seen: seen, using: &rng) else { return }
+        sounds.play(.auswahl)
         self.game = game
         beginQuestion()
     }
 
     func answer(_ answer: String?) {
         guard var game, game.submit(answer) else { return }
+        sounds.play(answer == nil ? .zeitUm : game.currentTurn?.playerIsCorrect == true ? .richtig : .falsch)
         self.game = game
         countdown = nil
         save()
@@ -100,7 +111,10 @@ final class GameModel {
         self.game = game
         if game.phase == .question {
             beginQuestion()
+        } else if game.phase == .roundResult {
+            sounds.play(.runde)
         } else if game.phase == .finished {
+            sounds.play(game.outcome == .win ? .sieg : game.outcome == .loss ? .niederlage : .runde)
             stats.record(game)
             store(stats, Key.stats)
         }
@@ -110,6 +124,8 @@ final class GameModel {
     // MARK: Uhr
 
     func remaining(at date: Date) -> TimeInterval? { countdown?.remaining(at: date) }
+
+    func tick() { sounds.play(.tick) }
 
     func pauseClock() {
         guard countdown?.isRunning == true else { return }

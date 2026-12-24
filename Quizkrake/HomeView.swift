@@ -6,6 +6,16 @@ struct HomeView: View {
 
     var body: some View {
         Page {
+            HStack {
+                Spacer()
+                Button(model.isSoundOn ? "Ton ausschalten" : "Ton einschalten",
+                       systemImage: model.isSoundOn ? "speaker.wave.2.fill" : "speaker.slash.fill") {
+                    model.isSoundOn.toggle()
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(width: 44, height: 44)
+            }
             Text("Quizkrake")
                 .font(.system(.largeTitle, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)

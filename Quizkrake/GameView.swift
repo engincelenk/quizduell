@@ -37,6 +37,8 @@ struct GameHeader: View {
             Text(verbatim: "\(game.playerScore) : \(game.computerScore)")
                 .font(.title3.bold())
                 .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.snappy, value: game.playerScore)
                 .accessibilityLabel("Du \(game.playerScore), Krake \(game.computerScore)")
         }
     }
@@ -59,6 +61,7 @@ struct CategoryView: View {
                 CategoryCard(category: category, dimmed: isDimmed(category)) { model.choose(category) }
                     .disabled(game.computerChoice != nil)
                     .accessibilityIdentifier("kategorie-\(index)")
+                    .riseIn(index)
             }
         } footer: {
             if let choice = game.computerChoice {
@@ -129,6 +132,7 @@ struct QuestionView: View {
                 AnswerButton(text: answer, state: state(of: answer)) { model.answer(answer) }
                     .disabled(isSolved)
                     .accessibilityIdentifier("antwort-\(index)")
+                    .riseIn(index)
             }
             if isSolved { solution }
         } footer: {
@@ -177,8 +181,12 @@ struct QuestionView: View {
                 model.answer(nil)
                 return
             }
-            for mark in [10, 5] where Int(remaining.rounded(.up)) == mark && announced.insert(mark).inserted {
-                AccessibilityNotification.Announcement(String(localized: "Noch \(mark) Sekunden")).post()
+            let seconds = Int(remaining.rounded(.up))
+            if [10, 5, 4, 3, 2, 1].contains(seconds), announced.insert(seconds).inserted {
+                if seconds <= 5 { model.tick() }
+                if seconds >= 5 {
+                    AccessibilityNotification.Announcement(String(localized: "Noch \(seconds) Sekunden")).post()
+                }
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
@@ -219,6 +227,8 @@ private struct TimerBar: View {
 private struct AnswerButton: View {
     enum State { case open, correct, wrong, other }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let text: String
     let state: State
     let action: () -> Void
@@ -241,6 +251,11 @@ private struct AnswerButton: View {
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonStyle())
+        .phaseAnimator([0, 1, 2, 3, 4], trigger: state) { view, step in
+            view
+                .offset(x: state == .wrong && !reduceMotion ? [0, -9, 9, -5, 0][step] : 0)
+                .scaleEffect(state == .correct && !reduceMotion ? [1, 1.05, 0.98, 1.02, 1][step] : 1)
+        } animation: { _ in .easeInOut(duration: 0.08) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

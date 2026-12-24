@@ -93,6 +93,7 @@ struct ResultView: View {
             Button("Zum Start") { model.showHome() }
                 .buttonStyle(MainButtonStyle(prominent: false))
         }
+        .overlay { if game.outcome == .win { ConfettiView() } }
     }
 
     private var headline: LocalizedStringKey {

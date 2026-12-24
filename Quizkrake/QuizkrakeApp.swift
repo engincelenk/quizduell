@@ -25,6 +25,7 @@ struct RootView: View {
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
+            BubblesView().ignoresSafeArea()
             switch model.screen {
             case .home: HomeView()
             case .setup: SetupView()
