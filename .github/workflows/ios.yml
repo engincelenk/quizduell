@@ -24,8 +24,11 @@ jobs:
 
   app:
     name: App und Bedienung
-    # Intel, weil die ARM-Macs von GitHub zeitweise ausgebucht sind
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -35,12 +38,22 @@ jobs:
           ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | {os: .key, d: .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))}] | sort_by(.os) | last | .d.udid')
           xcrun simctl list devices available | grep "$ID"
           echo "SIM_ID=$ID" >> "$GITHUB_ENV"
-      - name: Bauen und testen
+      - name: Bauen
         run: |
           set -o pipefail
-          xcodebuild test -project Quizkrake.xcodeproj -scheme Quizkrake \
-            -destination "id=$SIM_ID" -resultBundlePath ergebnis.xcresult \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log | grep -E "error:|warning:|Test Case|\*\* " 
+          xcrun simctl boot "$SIM_ID"
+          xcodebuild build-for-testing -project Quizkrake.xcodeproj -scheme Quizkrake \
+            -destination "id=$SIM_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild.log | grep -E "error:|warning:|\*\* "
+      - name: Simulator fertig starten
+        timeout-minutes: 15
+        run: xcrun simctl bootstatus "$SIM_ID" -b
+      - name: Durchspielen
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Quizkrake.xcodeproj -scheme Quizkrake \
+            -destination "id=$SIM_ID" -derivedDataPath build -resultBundlePath ergebnis.xcresult \
+            -parallel-testing-enabled NO | tee -a xcodebuild.log | grep -E "error:|Test Case|\*\* "
       - name: Screenshots exportieren
         if: always()
         run: |
@@ -52,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.runner }}
           path: |
             screenshots
             xcodebuild.log
