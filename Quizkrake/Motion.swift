@@ -16,8 +16,8 @@ struct BubblesView: View {
                         let progress = ((time + seed * 5.3) / duration).truncatingRemainder(dividingBy: 1)
                         let radius = 3 + (seed * 2.3).truncatingRemainder(dividingBy: 8)
                         let column = (seed * 0.618).truncatingRemainder(dividingBy: 1)
-                        let x = size.width * column + sin(time * 0.8 + seed) * 10
-                        let y = size.height * (1.05 - progress * 1.1)
+                        let x = Double(size.width) * column + sin(time * 0.8 + seed) * 10
+                        let y = Double(size.height) * (1.05 - progress * 1.1)
                         let bubble = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
                         context.stroke(bubble, with: .color(.white.opacity(0.14)), lineWidth: 1.5)
                     }
@@ -50,7 +50,8 @@ struct ConfettiView: View {
                         let column = (seed * 0.618).truncatingRemainder(dividingBy: 1)
                         var piece = context
                         piece.opacity = min(1, (1 - progress) * 4)
-                        piece.translateBy(x: size.width * column + sin(time * 3 + seed) * 18, y: size.height * progress)
+                        let x = Double(size.width) * column + sin(time * 3 + seed) * 18
+                        piece.translateBy(x: CGFloat(x), y: CGFloat(Double(size.height) * progress))
                         piece.rotate(by: .radians(time * 4 + seed))
                         piece.fill(Path(CGRect(x: -5, y: -3, width: 10, height: 6)), with: .color(colors[index % colors.count]))
                     }
