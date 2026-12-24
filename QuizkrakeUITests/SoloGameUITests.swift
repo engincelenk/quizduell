@@ -18,8 +18,9 @@ final class SoloGameUITests: XCTestCase {
         tap("Los geht’s")
 
         for round in 1...5 {
-            let choice = app.buttons["kategorie-0"]
-            XCTAssertTrue(choice.waitForExistence(timeout: 10))
+            // Wählt der Krake, sind die nicht gewählten Karten für Bedienungshilfen ausgeblendet.
+            let choice = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'kategorie-'")).firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 10), "Keine Kategorie in Runde \(round)")
             if round == 1 { shoot("03-kategorie") }
             if round == 2 { shoot("07-krake-waehlt") }
             if app.buttons["Weiter"].exists { tap("Weiter") } else { choice.tap() }
