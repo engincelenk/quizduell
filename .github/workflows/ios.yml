@@ -78,11 +78,15 @@ jobs:
             | tee xcodebuild.log | grep -E "error:|warning:|\*\* "
       - name: Simulator fertig starten
         timeout-minutes: 15
-        run: xcrun simctl bootstatus "$SIM_ID" -b
+        run: |
+          xcrun simctl bootstatus "$SIM_ID" -b
+          # Ohne Grafikkarte frisst jede Daueranimation die Rechenzeit, die Server und Bedienung brauchen.
+          # Die App zeigt dann ihre ruhige Fassung, wie bei der iPhone-Einstellung "Bewegung reduzieren".
+          xcrun simctl spawn "$SIM_ID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
       - name: Durchspielen
         run: |
           set -o pipefail
-          # Die erste Anfrage dauert auf dem ausgelasteten Mac bis zu 17 Sekunden, die App wartet höchstens 20.
+          # Die erste Anfrage dauert auf dem ausgelasteten Mac bis zu 17 Sekunden, die App wartet höchstens 30.
           curl -sS --fail --max-time 120 http://localhost:8787/api/auth/email-otp/send-verification-otp \
             -H "content-type: application/json" -d '{"email":"aufwaermen@quizkrake.invalid","type":"sign-in"}'
           for pfad in profile duels; do curl -sS --max-time 60 "http://localhost:8787/api/$pfad"; done
