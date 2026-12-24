@@ -34,6 +34,7 @@ enum ServerError: LocalizedError, Equatable {
 /// Verbindung zum Quizkrake-Server.
 struct API: Sendable {
     struct Empty: Codable, Sendable {}
+    private struct Reason: Decodable { let error: String }
 
     let baseURL: URL
     var token: String?
@@ -99,7 +100,6 @@ struct API: Sendable {
         case 400 where path.hasSuffix("email-otp"), 403 where path.hasSuffix("email-otp"): throw ServerError.wrongCode
         case 429: throw ServerError.tooManyRequests
         default:
-            struct Reason: Decodable { let error: String }
             throw (try? JSONDecoder().decode(Reason.self, from: data)).map { ServerError.rejected($0.error) } ?? .failed
         }
     }
