@@ -114,7 +114,6 @@ jobs:
           jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' roh/manifest.json |
             grep -E $'\t[0-9]{2}-[a-z-]+_.*png$' |
             while IFS=$'\t' read -r file name; do cp "roh/$file" "screenshots/${name%%_*}.png"; done
-          sips -Z 1400 screenshots/*.png > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:

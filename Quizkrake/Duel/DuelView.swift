@@ -93,9 +93,9 @@ struct DuelView: View {
     @ViewBuilder private var status: some View {
         switch duel.step {
         case .kategorie, .frage:
-            Text("Dir bleiben \(Text(duel.deadlineDate, style: .relative)).").font(.subheadline)
+            Text("Dir bleiben \(Text(duel.deadlineDate, style: .relative))").font(.subheadline)
         case .warten where duel.state == .laeuft:
-            Text("Dein Gegner hat noch \(Text(duel.deadlineDate, style: .relative)).").font(.subheadline)
+            Text("Dein Gegner hat noch \(Text(duel.deadlineDate, style: .relative))").font(.subheadline)
         case .warten where duel.kind == .zufall:
             Text("Wir suchen jemanden. Sobald der Gegner gespielt hat, geht es hier weiter.")
                 .multilineTextAlignment(.center)

@@ -172,15 +172,19 @@ final class SoloGameUITests: XCTestCase {
     private func playRound(shooting: Bool) {
         for question in 1...3 {
             let answer = app.buttons["antwort-0"]
+            // Der Testgegner spritzt einmal Tinte. Solange sie da ist, gibt es keine Antworten.
+            let ink = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Tinte von '")).firstMatch
+            for _ in 0..<60 where !ink.exists && !answer.exists { Thread.sleep(forTimeInterval: 0.5) }
+            if ink.exists { shoot("26-tinte") }
             XCTAssertTrue(answer.waitForExistence(timeout: 60), "Keine Frage \(question)")
-            if !answer.isHittable || !answer.isEnabled { shoot("26-tinte") }
-            // Der Testgegner spritzt einmal Tinte. Danach sind die Antworten wieder frei.
             let isFree = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: answer)
-            wait(for: [isFree], timeout: 15)
+            wait(for: [isFree], timeout: 30)
             answer.tap()
             XCTAssertTrue(app.buttons["Weiter"].waitForExistence(timeout: 60))
             if shooting, question == 1 { shoot("19-duell-loesung") }
             tap("Weiter")
+            // Bis die nächste Frage geladen ist, steht noch die alte da.
+            XCTAssertTrue(app.buttons["Weiter"].waitForNonExistence(timeout: 60))
         }
     }
 
