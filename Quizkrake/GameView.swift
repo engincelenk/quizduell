@@ -90,14 +90,13 @@ private struct CategoryCard: View {
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(Theme.deep)
+            .foregroundStyle(dimmed ? .white.opacity(0.7) : Theme.deep)
             .padding(18)
             .frame(minHeight: 64)
-            .background(category.color, in: .rect(cornerRadius: 20))
+            .background(dimmed ? Theme.card : category.color, in: .rect(cornerRadius: 20))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .opacity(dimmed ? 0.35 : 1)
+        .buttonStyle(CardButtonStyle())
         .accessibilityHidden(dimmed)
     }
 }
@@ -241,7 +240,7 @@ private struct AnswerButton: View {
             .background(background, in: .rect(cornerRadius: 18))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

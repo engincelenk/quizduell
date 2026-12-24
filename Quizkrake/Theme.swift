@@ -88,26 +88,42 @@ struct MainButtonStyle: ButtonStyle {
     }
 }
 
-/// Scrollbarer Inhalt mit festen Knöpfen am unteren Rand. Bleibt auch bei großer Schrift bedienbar.
+/// Zeigt Karten auch gesperrt in voller Farbe. `.plain` würde sie abblenden und die Lösung unlesbar machen.
+struct CardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+/// Scrollbarer Inhalt mit festen Knöpfen am unteren Rand.
+/// Bei sehr großer Schrift scrollen die Knöpfe mit, damit sie nichts verdecken.
 struct Page<Content: View, Footer: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder var content: Content
     @ViewBuilder var footer: Footer
 
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            scroll { content; footer }
+        } else {
+            VStack(spacing: 0) {
+                scroll { content }
+                VStack(spacing: 12) { footer }
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+            }
+        }
+    }
+
+    private func scroll<Inner: View>(@ViewBuilder _ inner: () -> Inner) -> some View {
         ScrollView {
-            VStack(spacing: 20) { content }
+            VStack(spacing: 20) { inner() }
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
                 .padding(20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 12) { footer }
-                .frame(maxWidth: 560)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-        }
     }
 }
 

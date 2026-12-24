@@ -80,7 +80,7 @@ private struct ChoiceSection<Option: Identifiable & Equatable, Label: View>: Vie
                     }
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CardButtonStyle())
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
