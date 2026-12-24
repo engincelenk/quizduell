@@ -2,8 +2,6 @@
 
 Cloudflare Worker mit D1-Datenbank: Anmeldung mit Apple oder E-Mail-Code, Profil, Konto löschen.
 
-**Noch nirgends veröffentlicht.** Deployt wird erst nach ausdrücklicher Freigabe.
-
 ## Lokal testen
 
 ```sh
@@ -19,11 +17,14 @@ AUTH_SECRET=<mindestens 32 zufällige Zeichen>
 LOG_LOGIN_CODES=1
 ```
 
-## Vor dem ersten Deployment
+## Online stellen
 
-- D1-Datenbank in der EU anlegen und ihre ID in `wrangler.jsonc` eintragen
-- `BASE_URL` und `MAIL_FROM` auf die echte Domain setzen
-- Geheimnisse `AUTH_SECRET` und `RESEND_API_KEY` per `wrangler secret put` setzen
+Der Workflow `server-deploy.yml` läuft nur, wenn sich die Datei `server/DEPLOY` ändert, und das erst nach ausdrücklicher Freigabe. Er legt beim ersten Mal die Datenbank in der EU an, spielt die Migrationen ein und erzeugt `AUTH_SECRET`.
+
+Nötige GitHub-Secrets: `CLOUDFLARE_API_TOKEN`, `RESEND_API_KEY`, `MAIL_FROM` (nur die Absenderadresse).
+
+## Offen vor dem App Store
+
 - Apple-Token beim Löschen des Kontos widerrufen. Apple verlangt das, dafür fehlt noch der Schlüssel aus dem Developer-Konto
 - CPU-Zeit messen: Der Gratis-Tarif erlaubt 10 ms je Anfrage
 

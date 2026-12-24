@@ -3,10 +3,10 @@ import { bearer, emailOTP } from "better-auth/plugins";
 import type { Env } from "./env.ts";
 import { sendLoginCode } from "./mail.ts";
 
-export function authOptions(env: Env, runInBackground: (work: Promise<unknown>) => void) {
+export function authOptions(env: Env, baseURL: string, runInBackground: (work: Promise<unknown>) => void) {
   return {
     appName: "Quizkrake",
-    baseURL: env.BASE_URL,
+    baseURL,
     basePath: "/api/auth",
     secret: env.AUTH_SECRET,
     database: env.DB,
@@ -40,5 +40,5 @@ export function authOptions(env: Env, runInBackground: (work: Promise<unknown>) 
   } satisfies BetterAuthOptions;
 }
 
-export const createAuth = (env: Env, runInBackground: (work: Promise<unknown>) => void) =>
-  betterAuth(authOptions(env, runInBackground));
+export const createAuth = (env: Env, baseURL: string, runInBackground: (work: Promise<unknown>) => void) =>
+  betterAuth(authOptions(env, baseURL, runInBackground));

@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { createAuth } from "./auth.ts";
 import type { Env } from "./env.ts";
 import { loadProfile, profileSchema, saveProfile } from "./profile.ts";
@@ -7,15 +7,16 @@ type App = { Bindings: Env; Variables: { userId: string } };
 
 const app = new Hono<App>();
 
+// Die eigene Adresse kommt aus der Anfrage. Cloudflare stellt nur Anfragen an die eingerichteten Adressen zu.
+const authFor = (c: Context<App>) =>
+  createAuth(c.env, new URL(c.req.url).origin, (work) => c.executionCtx.waitUntil(work));
+
 app.get("/health", (c) => c.json({ ok: true }));
 
-app.on(["GET", "POST"], "/api/auth/*", (c) =>
-  createAuth(c.env, (work) => c.executionCtx.waitUntil(work)).handler(c.req.raw),
-);
+app.on(["GET", "POST"], "/api/auth/*", (c) => authFor(c).handler(c.req.raw));
 
 app.use("/api/profile", async (c, next) => {
-  const auth = createAuth(c.env, (work) => c.executionCtx.waitUntil(work));
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
   if (!session) return c.json({ error: "nicht-angemeldet" }, 401);
   c.set("userId", session.user.id);
   await next();

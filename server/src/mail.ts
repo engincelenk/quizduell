@@ -5,7 +5,7 @@ export async function sendLoginCode(env: Env, email: string, code: string): Prom
     console.log(`Anmeldecode für ${email}: ${code}`);
     return;
   }
-  if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY fehlt");
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) throw new Error("RESEND_API_KEY oder MAIL_FROM fehlt");
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",

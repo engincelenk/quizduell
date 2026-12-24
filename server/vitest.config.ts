@@ -10,6 +10,7 @@ export default defineConfig(async () => ({
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
           AUTH_SECRET: "nur-fuer-tests-0123456789abcdef-0123456789",
           RESEND_API_KEY: "test",
+          MAIL_FROM: "Quizkrake <login@example.com>",
         },
       },
     }),
