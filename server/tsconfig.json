@@ -6,6 +6,7 @@
     "lib": ["es2024"],
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types", "node"],
     "strict": true,
+    "resolveJsonModule": true,
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,

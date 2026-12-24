@@ -20,9 +20,10 @@ public struct Countdown: Codable, Equatable, Sendable {
     private var remainingAtStart: TimeInterval
     private var startedAt: Date?
 
-    public init(total: TimeInterval) {
+    /// `remaining` nur angeben, wenn schon Zeit vergangen ist.
+    public init(total: TimeInterval, remaining: TimeInterval? = nil) {
         self.total = total
-        remainingAtStart = total
+        remainingAtStart = min(total, remaining ?? total)
     }
 
     public var isRunning: Bool { startedAt != nil }

@@ -3,15 +3,14 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(GameModel.self) private var model
+    @Environment(AccountModel.self) private var account
+    @Environment(DuelModel.self) private var duels
 
     var body: some View {
         Page {
             HStack {
                 Spacer()
-                Button(model.isSoundOn ? "Ton ausschalten" : "Ton einschalten",
-                       systemImage: model.isSoundOn ? "speaker.wave.2.fill" : "speaker.slash.fill") {
-                    model.isSoundOn.toggle()
-                }
+                Button("Einstellungen", systemImage: "gearshape.fill") { model.showSettings() }
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(width: 44, height: 44)
@@ -20,7 +19,7 @@ struct HomeView: View {
                 .font(.system(.largeTitle, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
             KrakeView(mood: .happy)
-                .frame(height: 280)
+                .frame(height: 230)
             Text("Acht Arme, acht Kategorien. Bist du schlauer als der Krake?")
                 .font(.title3)
                 .multilineTextAlignment(.center)
@@ -31,11 +30,26 @@ struct HomeView: View {
             }
             Button("Neues Spiel gegen Computer") { model.showSetup() }
                 .buttonStyle(MainButtonStyle(prominent: !model.hasOpenGame))
+            if account.status != .unavailable {
+                Button { model.showDuels() } label: {
+                    if duels.myTurnCount > 0 {
+                        Text("Duelle gegen Menschen (\(duels.myTurnCount))")
+                            .accessibilityLabel("Duelle gegen Menschen, \(duels.myTurnCount) warten auf dich")
+                    } else {
+                        Text("Duelle gegen Menschen")
+                    }
+                }
+                .buttonStyle(MainButtonStyle(prominent: false))
+            }
             HStack(spacing: 12) {
                 Button("Statistik") { model.showStats() }
-                Button("Mein Konto") { model.showAccount() }
+                if account.status != .unavailable { Button("Mein Konto") { model.showAccount() } }
             }
             .buttonStyle(MainButtonStyle(prominent: false))
+        }
+        .task {
+            await account.refresh()
+            await duels.reload()
         }
     }
 }

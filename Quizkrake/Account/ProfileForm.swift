@@ -48,7 +48,7 @@ struct ProfileForm: View {
             section("Alter") {
                 picker("Alter", $ageGroup, AgeGroup.allCases) { $0.title }
             }
-            section("Beruf", note: "Daraus kommt deine Heimspiel-Runde.") {
+            section("Beruf", note: "Wenn dein Gegner ihn sehen darf, bekommst du eine Heimspiel-Runde aus deinem Fach. Du kannst auch „Keine Angabe“ wählen.") {
                 picker("Beruf", $job, Job.allCases) { $0.title }
                 Toggle("Gegner darf meinen Beruf sehen", isOn: $shareJob)
             }
@@ -57,7 +57,7 @@ struct ProfileForm: View {
                     ForEach(Interest.allCases) { interestButton($0) }
                 }
             }
-            section("Geschlecht") {
+            section("Geschlecht", note: "Dient nur der Gegnersuche. Du kannst auch „Keine Angabe“ wählen.") {
                 picker("Geschlecht", $gender, Gender.allCases) { $0.title }
                 Toggle("Gegner darf mein Geschlecht sehen", isOn: $shareGender)
             }
@@ -66,7 +66,7 @@ struct ProfileForm: View {
                     picker("Gegner", Binding<OpponentGender?> { opponentGender } set: { opponentGender = $0 ?? .egal }, OpponentGender.allCases) { $0.title }
                 }
             }
-            ErrorNote()
+            ErrorNote(text: account.errorText)
         } footer: {
             Button("Speichern") {
                 guard let profile else { return }

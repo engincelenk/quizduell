@@ -6,6 +6,19 @@ export interface Env {
   /** Absender der Anmeldemails. Steht nicht im Repo, weil es öffentlich ist. */
   MAIL_FROM?: string;
   RESEND_API_KEY?: string;
+  /** Name und Anschrift für das Impressum und die Adresse für Hilfe und Meldungen. */
+  OPERATOR?: string;
+  CONTACT_EMAIL?: string;
+  /** "1" erlaubt allen ein Duell gegen den Testgegner. Nur bis zur Veröffentlichung. */
+  TEST_DUELS?: string;
+  /** Fester Code für das Konto der App-Store-Prüfung. Ohne ihn gibt es dieses Konto nicht. */
+  REVIEW_CODE?: string;
+  /** Schlüssel für "Mit Apple anmelden", nötig zum Widerrufen beim Kontolöschen. */
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  APPLE_PRIVATE_KEY?: string;
   /** Nur lokal: schreibt den Code ins Protokoll, statt ihn zu verschicken. */
   LOG_LOGIN_CODES?: string;
+  /** Nur in Tests: Fingerabdruck einer eigenen Wurzel statt der von Apple. */
+  TEST_ROOT_FINGERPRINT?: string;
 }

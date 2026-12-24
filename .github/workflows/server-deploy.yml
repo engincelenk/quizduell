@@ -81,11 +81,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           MAIL_ADDRESS: ${{ secrets.MAIL_FROM }}
+          # Ohne diese Angaben läuft der Server auch. Es fehlen dann Impressum, Meldungs-Mails, Prüfzugang oder Apple-Widerruf.
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          OPERATOR: ${{ secrets.OPERATOR }}
+          REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: |
           file="$RUNNER_TEMP/geheimnisse.json"
           trap 'rm -f "$file"' EXIT
           umask 077
-          jq -n '{RESEND_API_KEY: env.RESEND_API_KEY, MAIL_FROM: "Quizkrake <\(env.MAIL_ADDRESS)>"}' > "$file"
+          jq -n '{RESEND_API_KEY: env.RESEND_API_KEY, MAIL_FROM: "Quizkrake <\(env.MAIL_ADDRESS)>"}
+            + (env | {CONTACT_EMAIL, OPERATOR, REVIEW_CODE, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY}
+               | with_entries(select(.value != "")))' > "$file"
 
           # AUTH_SECRET nur einmal erzeugen: Ein neuer Wert würde alle Nutzer abmelden.
           status=$(curl -sS -o "$RUNNER_TEMP/namen.json" -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -102,11 +111,15 @@ jobs:
             jq '. + {AUTH_SECRET: env.AUTH_SECRET}' "$file" > "$file.neu"
             mv "$file.neu" "$file"
           fi
-          npx wrangler deploy --secrets-file "$file"
+          # TEST_DUELS: Computergegner für die Testphase in TestFlight, vor der Veröffentlichung entfernen
+          npx wrangler deploy --secrets-file "$file" --var TEST_DUELS:1
 
       - name: Antwortet der Server?
         run: |
           curl -sS --fail --retry 10 --retry-delay 6 --retry-all-errors "$SERVER_URL/health"
+          for page in hilfe regeln datenschutz impressum; do
+            if curl -sS --fail "$SERVER_URL/$page" | grep -qi "folgt\|folgen"; then echo "::warning::/$page: Kontaktangaben fehlen"; fi
+          done
           status=$(curl -sS -o /dev/null -w '%{http_code}' "$SERVER_URL/api/profile")
           [ "$status" = 401 ] || { echo "::error::Profil ohne Anmeldung: Status $status statt 401"; exit 1; }
           # Testadresse von Resend, die jede Mail annimmt

@@ -86,30 +86,30 @@ final class SoloGameUITests: XCTestCase {
         shoot("11-grosse-schrift-frage")
     }
 
+    /// Läuft gegen den echten Server auf diesem Mac, mit dem Prüfkonto und dem Testgegner.
     @MainActor
-    func testKontoAnlegenUndLoeschen() {
-        app.launchArguments.append("-demoKonto")
+    func testKontoDuellUndChat() {
         app.launch()
-        tap("Mein Konto")
+        tap("Duelle gegen Menschen")
         let email = app.textFields["E-Mail-Adresse"]
         XCTAssertTrue(email.waitForExistence(timeout: 10))
         shoot("12-anmelden")
         email.tap()
-        email.typeText("test@example.com\n")
+        email.typeText("pruefung@quizkrake.invalid\n")
 
         let code = app.textFields["Code"]
-        XCTAssertTrue(code.waitForExistence(timeout: 10))
+        XCTAssertTrue(code.waitForExistence(timeout: 20))
         code.tap()
         code.typeText("000000")
         tap("Anmelden")
-        XCTAssertTrue(app.staticTexts["Der Code stimmt nicht oder ist abgelaufen."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Der Code stimmt nicht oder ist abgelaufen."].waitForExistence(timeout: 20))
         code.tap()
-        code.typeText("123456")
+        code.typeText("428193")
         shoot("13-code")
         tap("Anmelden")
 
         let name = app.textFields["Spielername"]
-        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
         XCTAssertFalse(app.buttons["Speichern"].isEnabled)
         name.tap()
         name.typeText("Tintenfisch\n")
@@ -119,12 +119,86 @@ final class SoloGameUITests: XCTestCase {
         shoot("14-profil")
         choose("Keine Angabe", in: "Geschlecht")
         tap("Speichern")
+
+        XCTAssertTrue(app.buttons["Ich halte mich daran"].waitForExistence(timeout: 20))
+        shoot("16-regeln")
+        tap("Ich halte mich daran")
+        tap("Neues Duell")
+        shoot("17-neues-duell")
+        tap("Testgegner (Computer)")
+
+        let revenge = app.buttons["Revanche"]
+        let category = app.buttons["kategorie-0"]
+        var hasShownChat = false
+        for _ in 1...5 {
+            if category.waitForExistence(timeout: 20) {
+                if !hasShownChat { shoot("18-duell-kategorie") }
+                category.tap()
+                playRound(shooting: !hasShownChat)
+            }
+            // Danach hat der Testgegner schon gespielt, seine nächste Runde wartet.
+            let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Runde ' AND label ENDSWITH ' spielen'")).firstMatch
+            if play.waitForExistence(timeout: 5) {
+                play.tap()
+                playRound(shooting: false)
+            }
+            if !hasShownChat {
+                shoot("20-duell-stand")
+                chat()
+                hasShownChat = true
+            }
+            if revenge.exists { break }
+        }
+        XCTAssertTrue(revenge.waitForExistence(timeout: 20))
+        shoot("23-duell-ergebnis")
+        tap("Zurück")
+        XCTAssertTrue(app.staticTexts["Beendet"].waitForExistence(timeout: 20))
+        shoot("24-duelle")
+        tap("Zurück")
+
+        tap("Einstellungen")
+        XCTAssertTrue(app.switches["Chat mit Gegnern"].waitForExistence(timeout: 10))
+        shoot("25-app-einstellungen")
+        tap("Zurück")
+        tap("Mein Konto")
         XCTAssertTrue(app.staticTexts["Tintenfisch"].waitForExistence(timeout: 10))
         shoot("15-konto")
-
         tap("Konto löschen")
         tap("Endgültig löschen")
-        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        XCTAssertTrue(email.waitForExistence(timeout: 20))
+    }
+
+    @MainActor
+    private func playRound(shooting: Bool) {
+        for question in 1...3 {
+            let answer = app.buttons["antwort-0"]
+            XCTAssertTrue(answer.waitForExistence(timeout: 20), "Keine Frage \(question)")
+            answer.tap()
+            XCTAssertTrue(app.buttons["Weiter"].waitForExistence(timeout: 20))
+            if shooting, question == 1 { shoot("19-duell-loesung") }
+            tap("Weiter")
+        }
+    }
+
+    @MainActor
+    private func chat() {
+        tap("Chat")
+        tap("Viel Glück!")
+        tap("Freien Chat erlauben")
+        let field = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Nachricht'")).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        field.tap()
+        field.typeText("Schau auf www.beispiel.de")
+        tap("Senden")
+        XCTAssertTrue(app.staticTexts["Links, E-Mail-Adressen und Telefonnummern sind hier nicht erlaubt."].waitForExistence(timeout: 20))
+        shoot("21-chat")
+        tap("Mehr")
+        tap("Spieler melden")
+        XCTAssertTrue(app.buttons["Belästigung"].waitForExistence(timeout: 10))
+        shoot("22-melden")
+        tap("Belästigung")
+        tap("Fertig")
+        tap("Zurück")
     }
 
     @MainActor
@@ -135,8 +209,8 @@ final class SoloGameUITests: XCTestCase {
 
     @MainActor
     private func tap(_ label: String) {
-        let button = app.buttons[label]
-        XCTAssertTrue(button.waitForExistence(timeout: 10), "Knopf fehlt: \(label)")
+        let button = app.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 20), "Knopf fehlt: \(label)")
         button.tap()
     }
 

@@ -1,0 +1,212 @@
+import QuizCore
+import SwiftUI
+
+/// Stand eines Duells mit der nächsten Handlung.
+struct DuelView: View {
+    @Environment(DuelModel.self) private var duels
+    @Environment(GameModel.self) private var model
+    @State private var confirmsResignation = false
+    let duel: Duel
+
+    var body: some View {
+        Page {
+            HStack {
+                Button("Zurück", systemImage: "chevron.left") { duels.close() }
+                    .labelStyle(.iconOnly)
+                    .font(.title3.bold())
+                    .frame(width: 44, height: 44)
+                Spacer()
+                if duel.step != .ende || duel.opponent != nil {
+                    SafetyMenu(duel: duel) {
+                        if duel.step != .ende {
+                            Button("Aufgeben", systemImage: "flag.fill", role: .destructive) { confirmsResignation = true }
+                        }
+                    }
+                }
+            }
+            KrakeView(mood: mood).frame(height: 150)
+            Text(headline)
+                .font(.title.bold())
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 4) {
+                Text(verbatim: "\(duel.myScore) : \(duel.theirScore)")
+                    .font(.system(.largeTitle, weight: .heavy))
+                    .monospacedDigit()
+                    .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
+                Text("gegen \(duel.opponentName)").font(.headline)
+                if let job = duel.opponent?.job, job != .keineAngabe { Text(job.title).font(.subheadline) }
+                if let gender = duel.opponent?.gender, gender != .keineAngabe { Text(gender.title).font(.subheadline) }
+            }
+            status
+            ErrorNote(text: duels.errorText)
+            if duel.step == .kategorie {
+                ForEach(Array(duel.options.enumerated()), id: \.element) { index, category in
+                    CategoryCard(category: category, dimmed: false) {
+                        model.play(.auswahl)
+                        Task { await duels.choose(category) }
+                    }
+                    .disabled(duels.isBusy)
+                    .accessibilityIdentifier("kategorie-\(index)")
+                    .riseIn(index)
+                }
+            }
+            ForEach(duel.rounds.filter { !$0.turns.isEmpty }.reversed()) { round in
+                RoundCard(round: round, opponent: duel.opponentName)
+            }
+        } footer: {
+            if duel.step == .frage {
+                Button("Runde \(duel.round) spielen") { Task { await duels.playRound() } }
+                    .buttonStyle(MainButtonStyle())
+                    .disabled(duels.isBusy)
+            }
+            if duel.step == .ende, duel.state == .beendet, duel.opponent != nil {
+                Button("Revanche") { Task { await duels.rematch() } }
+                    .buttonStyle(MainButtonStyle())
+                    .disabled(duels.isBusy)
+            }
+            if duel.opponent != nil {
+                Button(duel.unread > 0 ? "Chat (\(duel.unread) neu)" : "Chat") {
+                    duels.errorText = nil
+                    duels.isChatOpen = true
+                }
+                .buttonStyle(MainButtonStyle(prominent: false))
+            }
+        }
+        .overlay { if duel.result == .sieg { ConfettiView() } }
+        .confirmationDialog("Duell aufgeben?", isPresented: $confirmsResignation, titleVisibility: .visible) {
+            Button("Ja, aufgeben", role: .destructive) { Task { await duels.resign() } }
+            Button("Weiterspielen", role: .cancel) {}
+        } message: {
+            Text(duel.state == .sucht ? "Die Suche wird beendet." : "Dein Gegner gewinnt dann.")
+        }
+        .task(id: duel.step) {
+            if duel.step == .ende, duel.endReason == .gespielt { model.play(duel.result == .sieg ? .sieg : .runde) }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                if !Task.isCancelled { await duels.refreshOpen() }
+            }
+        }
+    }
+
+    @ViewBuilder private var status: some View {
+        switch duel.step {
+        case .kategorie, .frage:
+            Text("Dir bleiben \(Text(duel.deadlineDate, style: .relative)).").font(.subheadline)
+        case .warten where duel.state == .laeuft:
+            Text("Dein Gegner hat noch \(Text(duel.deadlineDate, style: .relative)).").font(.subheadline)
+        case .warten where duel.kind == .zufall:
+            Text("Wir suchen jemanden. Sobald der Gegner gespielt hat, geht es hier weiter.")
+                .multilineTextAlignment(.center)
+        case .ende:
+            if let reason { Text(reason).multilineTextAlignment(.center) }
+        case .warten: EmptyView()
+        }
+        if let code = duel.code, duel.state == .sucht {
+            VStack(spacing: 12) {
+                Text("Dein Einladungscode")
+                Text(verbatim: code)
+                    .font(.system(.largeTitle, design: .monospaced, weight: .bold))
+                    .accessibilityLabel(code.map(String.init).joined(separator: " "))
+                ShareLink(item: String(localized: "Ich fordere dich zu einem Duell in der App Quizkrake heraus! Dein Code: \(code)")) {
+                    Label("Code verschicken", systemImage: "square.and.arrow.up").frame(minHeight: 44)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(Theme.card, in: .rect(cornerRadius: 20))
+        }
+    }
+
+    private var headline: LocalizedStringKey {
+        switch duel.step {
+        case .kategorie: "Runde \(duel.round): Du wählst"
+        case .frage: "Du bist dran"
+        case .warten: duel.state == .sucht ? "Warten auf Mitspieler" : "Der Gegner ist dran"
+        case .ende:
+            switch duel.result {
+            case .sieg: "Du hast gewonnen!"
+            case .niederlage: "Diesmal verloren"
+            case .remis: "Unentschieden"
+            case nil: "Kein Gegner gefunden"
+            }
+        }
+    }
+
+    private var reason: LocalizedStringKey? {
+        switch (duel.endReason, duel.result) {
+        case (.frist, .sieg): "Dein Gegner hat 48 Stunden nicht gespielt."
+        case (.frist, _): "Deine 48 Stunden sind abgelaufen."
+        case (.aufgabe, .sieg): "Dein Gegner hat aufgegeben."
+        case (.aufgabe, _): "Du hast aufgegeben."
+        case (.konto, _): "Dein Gegner hat sein Konto gelöscht."
+        default: nil
+        }
+    }
+
+    private var mood: KrakeView.Mood {
+        switch duel.step {
+        case .kategorie: .thinking
+        case .frage, .warten: .neutral
+        case .ende: duel.result == .sieg ? .happy : duel.result == .niederlage ? .sad : .neutral
+        }
+    }
+}
+
+struct DuelHeader: View {
+    @Environment(DuelModel.self) private var duels
+    let duel: Duel
+    let question: DuelQuestion
+
+    var body: some View {
+        HStack {
+            Button("Frage verlassen", systemImage: "xmark") { duels.leaveQuestion() }
+                .labelStyle(.iconOnly)
+                .font(.title3.bold())
+                .frame(width: 44, height: 44)
+                .accessibilityHint("Die Zeit läuft dabei weiter.")
+            Spacer()
+            VStack(spacing: 2) {
+                Text("Runde \(question.round) von 5").font(.headline)
+                if question.home { Text("Heimspiel-Runde").font(.subheadline) }
+            }
+            Spacer()
+            Text(verbatim: "\(duel.myScore) : \(duel.theirScore)")
+                .font(.title3.bold())
+                .monospacedDigit()
+                .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
+        }
+    }
+}
+
+struct DuelQuestionView: View {
+    @Environment(GameModel.self) private var model
+    @Environment(DuelModel.self) private var duels
+    @State private var isReporting = false
+    let duel: Duel
+    let play: DuelModel.Play
+
+    var body: some View {
+        QuestionPage(
+            category: play.question.category,
+            position: play.question.position,
+            text: play.question.text,
+            answers: play.question.answers,
+            chosen: play.chosen,
+            solution: play.solution,
+            countdown: play.isWaiting ? nil : play.countdown,
+            isWaiting: play.isWaiting,
+            onReport: { isReporting = true },
+            onTick: { model.tick() },
+            onAnswer: { answer in Task { await duels.answer(answer) } },
+            onNext: { Task { await duels.next() } }
+        ) {
+            DuelHeader(duel: duel, question: play.question)
+        }
+        .onChange(of: play.solution) { _, solution in
+            guard let solution else { return }
+            model.play(play.chosen == nil ? .zeitUm : solution.isCorrect ? .richtig : .falsch)
+        }
+        .reportDialog(isPresented: $isReporting, subject: .question(play.question.id))
+    }
+}

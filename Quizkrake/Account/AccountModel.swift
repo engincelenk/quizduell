@@ -5,48 +5,73 @@ import Observation
 import QuizCore
 import Security
 
+/// Anmeldung, Profil und Sitzung. Alle Anfragen an den Server laufen über `request`.
 @MainActor
 @Observable
 final class AccountModel {
     enum Status: Equatable { case unavailable, signedOut, enterCode(email: String), loading, needsProfile, ready(Profile) }
 
     private(set) var status: Status
+    private(set) var info: AccountInfo?
     private(set) var isBusy = false
     var errorText: String?
 
-    private let service: (any AccountService)?
-    private var token: String?
+    private var api: API?
     private var appleNonce = ""
 
-    init(service: (any AccountService)? = AccountServices.current) {
-        self.service = service
-        let savedToken = service is LiveAccountService ? TokenStore.load() : nil
-        token = savedToken
-        status = service == nil ? .unavailable : savedToken == nil ? .signedOut : .loading
+    private struct ProfileAnswer: Decodable { let profile: Profile?; let account: AccountInfo }
+
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("-frischerStart") { TokenStore.delete() }
+        let api = API.serverURL.map { API(baseURL: $0, token: TokenStore.load()) }
+        self.api = api
+        status = api == nil ? .unavailable : api?.token == nil ? .signedOut : .loading
+    }
+
+    var isReady: Bool { if case .ready = status { true } else { false } }
+
+    /// Führt eine Anfrage aus. Ist die Sitzung abgelaufen, führt der Weg zurück zur Anmeldung.
+    func request<Answer>(_ work: @MainActor (API) async throws -> Answer) async throws -> Answer {
+        guard let api, let token = api.token else { throw ServerError.signedOut }
+        do {
+            return try await work(api)
+        } catch ServerError.signedOut {
+            if self.api?.token == token { forget() }
+            throw ServerError.signedOut
+        }
     }
 
     func refresh() async {
         guard status == .loading else { return }
-        await run { service in try await self.loadProfile(from: service) }
+        await run { _ in try await self.loadProfile() }
+    }
+
+    /// Holt Kontostand und Einstellungen neu, ohne die Ansicht zu wechseln.
+    func refreshInfo() async {
+        guard isReady, let answer: ProfileAnswer = try? await request({ try await $0.get("api/profile") }) else { return }
+        info = answer.account
     }
 
     func requestCode(for email: String) async {
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        await run { service in
-            try await service.requestCode(email: email)
+        await run { api in
+            try await api.perform("POST", "api/auth/email-otp/send-verification-otp", ["email": email, "type": "sign-in"])
             self.status = .enterCode(email: email)
         }
     }
 
     func signIn(code: String) async {
         guard case .enterCode(let email) = status else { return }
-        await run { service in
-            self.keep(try await service.signIn(email: email, code: code.filter(\.isNumber)))
-            try await self.loadProfile(from: service)
+        await run { api in
+            self.keep(try await api.signIn("api/auth/sign-in/email-otp", ["email": email, "otp": code.filter(\.isNumber)]))
+            try await self.loadProfile()
         }
     }
 
-    func changeEmail() { status = .signedOut }
+    func changeEmail() {
+        errorText = nil
+        status = .signedOut
+    }
 
     // MARK: Apple
 
@@ -59,17 +84,21 @@ final class AccountModel {
     func finish(_ result: Result<ASAuthorization, any Error>) async {
         switch result {
         case .failure(let error):
-            if (error as? ASAuthorizationError)?.code != .canceled { errorText = AccountError.server.localizedDescription }
+            if (error as? ASAuthorizationError)?.code != .canceled { errorText = ServerError.failed.localizedDescription }
         case .success(let authorization):
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let idToken = credential.identityToken.flatMap({ String(data: $0, encoding: .utf8) }) else {
-                errorText = AccountError.server.localizedDescription
+                errorText = ServerError.failed.localizedDescription
                 return
             }
-            let nonce = appleNonce
-            await run { service in
-                self.keep(try await service.signInWithApple(idToken: idToken, nonce: nonce))
-                try await self.loadProfile(from: service)
+            struct Body: Encodable { let provider = "apple"; let idToken: [String: String] }
+            let body = Body(idToken: ["token": idToken, "nonce": appleNonce])
+            let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+            await run { api in
+                self.keep(try await api.signIn("api/auth/sign-in/social", body))
+                // Damit trennt der Server beim Löschen des Kontos auch die Verbindung zu Apple.
+                if let code { try? await self.request { try await $0.perform("POST", "api/apple-code", ["code": code]) } }
+                try await self.loadProfile()
             }
         }
     }
@@ -77,60 +106,65 @@ final class AccountModel {
     // MARK: Profil und Konto
 
     func save(_ profile: Profile) async {
-        await run { service in
-            try await service.save(profile, token: self.requireToken())
-            self.status = .ready(profile)
+        await run { _ in
+            try await self.request { try await $0.perform("PUT", "api/profile", profile) }
+            try await self.loadProfile()
         }
+    }
+
+    func setChatEnabled(_ isEnabled: Bool) async {
+        await run { _ in
+            try await self.request { try await $0.perform("PUT", "api/settings", ["chatEnabled": isEnabled]) }
+            await self.refreshInfo()
+        }
+    }
+
+    func unblockAll() async {
+        await run { _ in try await self.request { try await $0.perform("DELETE", "api/blocks") } }
     }
 
     func signOut() async {
         // Auf diesem Gerät abmelden, auch wenn der Server gerade nicht erreichbar ist.
-        if let token { try? await service?.signOut(token: token) }
+        try? await request { try await $0.perform("POST", "api/auth/sign-out") }
         forget()
     }
 
     func deleteAccount() async {
-        await run { service in
-            try await service.deleteAccount(token: self.requireToken())
+        await run { _ in
+            try await self.request { try await $0.perform("POST", "api/auth/delete-user") }
             self.forget()
         }
     }
 
     // MARK: Hilfen
 
-    private func run(_ work: @MainActor (any AccountService) async throws -> Void) async {
-        guard let service, !isBusy else { return }
+    private func run(_ work: @MainActor (API) async throws -> Void) async {
+        guard let api, !isBusy else { return }
         isBusy = true
         errorText = nil
         do {
-            try await work(service)
-        } catch AccountError.signedOut {
-            forget()
-            errorText = AccountError.signedOut.localizedDescription
+            try await work(api)
         } catch {
             errorText = error.localizedDescription
         }
         isBusy = false
     }
 
-    private func loadProfile(from service: any AccountService) async throws {
-        status = .loading
-        status = try await service.loadProfile(token: requireToken()).map(Status.ready) ?? .needsProfile
-    }
-
-    private func requireToken() throws -> String {
-        guard let token else { throw AccountError.signedOut }
-        return token
+    private func loadProfile() async throws {
+        let answer: ProfileAnswer = try await request { try await $0.get("api/profile") }
+        info = answer.account
+        status = answer.profile.map(Status.ready) ?? .needsProfile
     }
 
     private func keep(_ newToken: String) {
-        token = newToken
-        if service is LiveAccountService { TokenStore.save(newToken) }
+        api?.token = newToken
+        TokenStore.save(newToken)
     }
 
     private func forget() {
-        token = nil
-        if service is LiveAccountService { TokenStore.delete() }
+        api?.token = nil
+        TokenStore.delete()
+        info = nil
         status = .signedOut
     }
 }

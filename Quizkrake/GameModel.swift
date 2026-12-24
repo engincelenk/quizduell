@@ -6,7 +6,7 @@ import QuizCore
 @MainActor
 @Observable
 final class GameModel {
-    enum Screen { case home, setup, stats, game, account }
+    enum Screen { case home, setup, stats, game, account, duels, settings }
 
     private struct SavedGame: Codable {
         var game: SoloGame
@@ -28,6 +28,15 @@ final class GameModel {
         }
     }
 
+    var isHapticOn = !UserDefaults.standard.bool(forKey: Key.noHaptics) {
+        didSet { defaults.set(!isHapticOn, forKey: Key.noHaptics) }
+    }
+
+    /// Ohne Zustimmung zu den Regeln gibt es weder Duelle noch Chat.
+    var acceptsRules = UserDefaults.standard.bool(forKey: Key.rules) {
+        didSet { defaults.set(acceptsRules, forKey: Key.rules) }
+    }
+
     private let sounds = SoundPlayer()
     private let bank: QuestionBank
     private var seen: [String] = []
@@ -36,6 +45,7 @@ final class GameModel {
 
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
+        static let noHaptics = "ohneVibration", rules = "regelnAkzeptiert"
     }
 
     init() {
@@ -49,6 +59,7 @@ final class GameModel {
         } catch {
             fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }
+        if arguments.contains("-frischerStart") { acceptsRules = false }
         sounds.isEnabled = isSoundOn
         stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()
         seen = defaults.stringArray(forKey: Key.seen) ?? []
@@ -75,6 +86,8 @@ final class GameModel {
     func showSetup() { screen = .setup }
     func showStats() { screen = .stats }
     func showAccount() { screen = .account }
+    func showDuels() { screen = .duels }
+    func showSettings() { screen = .settings }
 
     func continueGame() {
         guard hasOpenGame else { return }
@@ -128,6 +141,8 @@ final class GameModel {
 
     func tick() { sounds.play(.tick) }
 
+    func play(_ effect: SoundPlayer.Effect) { sounds.play(effect) }
+
     func pauseClock() {
         guard countdown?.isRunning == true else { return }
         countdown?.pause(at: .now)
@@ -145,7 +160,7 @@ final class GameModel {
             seen.append(id)
             defaults.set(seen, forKey: Key.seen)
         }
-        countdown = timeMode.seconds.map(Countdown.init(total:))
+        countdown = timeMode.seconds.map { Countdown(total: $0) }
         countdown?.resume(at: .now)
         save()
     }

@@ -2,7 +2,7 @@
 
 Quiz-App für das iPhone: 5 Runden mit je 3 Fragen aus 8 Kategorien.
 
-**Stand:** Spiel gegen den Computer. Duelle über Game Center, Chat und Kauf folgen.
+**Stand:** Spiel gegen den Computer. Dazu Duelle gegen Menschen mit Chat, Moderation und einmaligem Kauf. Server: `server/README.md`.
 
 ## Aufbau
 

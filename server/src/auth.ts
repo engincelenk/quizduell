@@ -1,7 +1,12 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { bearer, emailOTP } from "better-auth/plugins";
+import { revokeAppleToken } from "./apple.ts";
+import { leaveAllDuels } from "./duel.ts";
 import type { Env } from "./env.ts";
 import { sendLoginCode } from "./mail.ts";
+
+/** Konto der App-Store-Prüfung. Die Endung .invalid kann niemandem gehören. */
+export const reviewEmail = "pruefung@quizkrake.invalid";
 
 export function authOptions(env: Env, baseURL: string, runInBackground: (work: Promise<unknown>) => void) {
   return {
@@ -16,7 +21,15 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
       // Das Konto muss jederzeit löschbar sein, auch lange nach der Anmeldung.
       freshAge: 0,
     },
-    user: { deleteUser: { enabled: true } },
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async ({ id }) => {
+          await leaveAllDuels(env.DB, id);
+          await revokeAppleToken(env, id);
+        },
+      },
+    },
     socialProviders: {
       // Die App schickt nur das ID-Token von Apple. Ein Web-Login gibt es nicht, also auch kein Secret.
       apple: { clientId: env.APPLE_BUNDLE_ID, clientSecret: "", appBundleIdentifier: env.APPLE_BUNDLE_ID },
@@ -28,7 +41,10 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
         expiresIn: 600,
         allowedAttempts: 3,
         storeOTP: "hashed",
+        // Nur das Prüfkonto bekommt einen festen Code, alle anderen einen zufälligen.
+        generateOTP: ({ email }) => (email === reviewEmail ? env.REVIEW_CODE : undefined),
         sendVerificationOTP: async ({ email, otp }) => {
+          if (email === reviewEmail) return;
           // Nicht abwarten: Die Antwortzeit soll nicht verraten, ob es das Konto gibt.
           runInBackground(sendLoginCode(env, email, otp));
         },

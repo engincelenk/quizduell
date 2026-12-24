@@ -1,65 +1,16 @@
-import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import app from "../src/index.ts";
-
-const apple = await generateKeyPair("RS256", { extractable: true });
-let mails: { to: string[]; text: string }[] = [];
-let address = 0;
-
-beforeEach(() => {
-  mails = [];
-  address += 1;
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (url === "https://api.resend.com/emails") {
-      mails.push(JSON.parse(String(init?.body)));
-      return Response.json({ id: "mail" });
-    }
-    if (url === "https://appleid.apple.com/auth/keys") {
-      return Response.json({ keys: [{ ...(await exportJWK(apple.publicKey)), kid: "test", alg: "RS256", use: "sig" }] });
-    }
-    throw new Error(`Unerwarteter Aufruf: ${url}`);
-  });
-});
-
-afterEach(() => vi.restoreAllMocks());
-
-async function call(method: string, path: string, body?: unknown, token?: string) {
-  const context = createExecutionContext();
-  const headers = new Headers({ "cf-connecting-ip": `203.0.113.${address}` });
-  if (body !== undefined) headers.set("content-type", "application/json");
-  if (token) headers.set("authorization", `Bearer ${token}`);
-  const request = new Request(`http://localhost:8787${path}`, { method, headers, body: body === undefined ? null : JSON.stringify(body) });
-  const response = await app.fetch(request, env as never, context);
-  await waitOnExecutionContext(context);
-  return { status: response.status, token: response.headers.get("set-auth-token"), json: (await response.json().catch(() => null)) as any };
-}
-
-const requestCode = (email: string) => call("POST", "/api/auth/email-otp/send-verification-otp", { email, type: "sign-in" });
-const codeFor = (email: string) => mails.findLast((mail) => mail.to[0] === email)!.text.match(/\d{6}/)![0];
-
-async function signIn(email: string): Promise<string> {
-  await requestCode(email);
-  const result = await call("POST", "/api/auth/sign-in/email-otp", { email, otp: codeFor(email) });
-  expect(result.status).toBe(200);
-  return result.token!;
-}
-
-const profile = {
-  nickname: "Tintenfisch", ageGroup: "16+", gender: "divers", job: "gastronomie", interests: ["kochen", "musik"],
-  opponentGender: "egal", shareGender: false, shareJob: true,
-};
+import { generateKeyPair, SignJWT } from "jose";
+import { describe, expect, it } from "vitest";
+import { apple, call, changeAddress, codeFor, db, profile, requestCode, signIn } from "./helpers.ts";
 
 describe("Anmeldung per E-Mail", () => {
   it("registriert und meldet mit einem Code an", async () => {
     const token = await signIn("neu@example.com");
-    expect((await call("GET", "/api/profile", undefined, token)).json).toEqual({ profile: null });
+    expect((await call("GET", "/api/profile", undefined, token)).json).toMatchObject({ profile: null, account: { login: "email", freeDuelsLeft: 3, unlocked: false } });
   });
 
   it("speichert den Code nicht im Klartext", async () => {
     await requestCode("klar@example.com");
-    const { results } = await (env as any).DB.prepare("SELECT value FROM verification").all();
+    const { results } = await db.prepare("SELECT value FROM verification").all();
     expect(results.length).toBeGreaterThan(0);
     expect(JSON.stringify(results)).not.toContain(codeFor("klar@example.com"));
   });
@@ -71,7 +22,7 @@ describe("Anmeldung per E-Mail", () => {
     const wrong = right === "000000" ? "111111" : "000000";
     for (let i = 0; i < 3; i++) {
       expect((await call("POST", "/api/auth/sign-in/email-otp", { email, otp: wrong })).status).toBe(400);
-      address += 50; // Der Versuchszähler muss auch bei wechselnder IP greifen.
+      changeAddress(); // Der Versuchszähler muss auch bei wechselnder IP greifen.
     }
     expect((await call("POST", "/api/auth/sign-in/email-otp", { email, otp: right })).status).not.toBe(200);
   });
@@ -146,7 +97,7 @@ it("löscht das Konto mit allen Daten", async () => {
   await call("PUT", "/api/profile", { ...profile, nickname: "Weg damit" }, token);
   expect((await call("POST", "/api/auth/delete-user", {}, token)).status).toBe(200);
   expect((await call("GET", "/api/profile", undefined, token)).status).toBe(401);
-  const count = (sql: string) => (env as any).DB.prepare(sql).first("n");
+  const count = (sql: string) => db.prepare(sql).first("n");
   expect(await count(`SELECT count(*) n FROM "user" WHERE email = 'weg@example.com'`)).toBe(0);
   expect(await count("SELECT count(*) n FROM profile WHERE nickname = 'Weg damit'")).toBe(0);
 });

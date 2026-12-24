@@ -1,0 +1,169 @@
+import type { Env } from "./env.ts";
+import { areBlocked, other, playerOn, testOpponent, type DuelRow, type Side } from "./duel.ts";
+import { ApiError } from "./errors.ts";
+import { hasContactData, isOffensive } from "./filter.ts";
+import { sendModerationMail } from "./moderation.ts";
+import { loadProfile } from "./profile.ts";
+import { isQuestion, question } from "./questions.ts";
+
+export const quickMessages = ["viel-glueck", "gut-gespielt", "knapp", "schwere-frage", "wusstest-du", "revanche"] as const;
+export const reportReasons = ["beleidigung", "belaestigung", "sexuell", "gewalt", "werbung", "frage-falsch", "sonstiges"] as const;
+
+const keepFor = 30 * 24 * 60 * 60 * 1000;
+const perMinute = 15;
+
+interface MessageRow { id: number; sender: string; quick: number; body: string; question_id: string | null; created_at: number }
+
+const chatEnabled = async (db: D1Database, userId: string) =>
+  (await db.prepare("SELECT chat_enabled FROM settings WHERE user_id = ?").bind(userId).first<number>("chat_enabled")) !== 0;
+
+/** Was in diesem Duell geschrieben werden darf. Freier Text mit Zufallsgegnern braucht zwei Zustimmungen und ab 16. */
+export async function chatState(db: D1Database, duel: DuelRow, side: Side) {
+  const me = playerOn(duel, side)!;
+  const opponent = playerOn(duel, other(side));
+  const closed = { quick: false, free: false, canAllow: false, iAllowed: false, blocked: false, enabled: true };
+  if (!opponent) return closed;
+  const [mine, theirs, blocked, banned, myProfile, theirProfile] = await Promise.all([
+    chatEnabled(db, me),
+    chatEnabled(db, opponent),
+    areBlocked(db, me, opponent),
+    db.prepare("SELECT 1 FROM ban WHERE user_id = ?").bind(me).first(),
+    loadProfile(db, me),
+    loadProfile(db, opponent),
+  ]);
+  const isOpen = duel.state === "laeuft" || (duel.ended_at ?? 0) > Date.now() - keepFor;
+  const quick = isOpen && mine && theirs && !blocked && !banned;
+  const oldEnough = myProfile?.ageGroup === "16+" && theirProfile?.ageGroup === "16+";
+  const iAllowed = (side === "a" ? duel.chat_a : duel.chat_b) === 1;
+  const theyAllowed = (side === "a" ? duel.chat_b : duel.chat_a) === 1;
+  const isFriend = duel.kind === "freund";
+  return {
+    quick,
+    free: quick && (isFriend || (oldEnough && iAllowed && theyAllowed)),
+    canAllow: quick && !isFriend && oldEnough,
+    iAllowed,
+    blocked,
+    enabled: mine,
+  };
+}
+
+export async function allowChat(db: D1Database, duel: DuelRow, side: Side, allow: boolean): Promise<void> {
+  if (allow && !(await chatState(db, duel, side)).canAllow) throw new ApiError(403, "chat-gesperrt");
+  await db.prepare(`UPDATE duel SET chat_${side} = ? WHERE id = ?`).bind(Number(allow), duel.id).run();
+}
+
+export async function listMessages(db: D1Database, duel: DuelRow, side: Side, after: number) {
+  const me = playerOn(duel, side)!;
+  const { results } = await db
+    .prepare("SELECT * FROM (SELECT * FROM message WHERE duel_id = ? AND id > ? ORDER BY id DESC LIMIT 200) ORDER BY id")
+    .bind(duel.id, after)
+    .all<MessageRow>();
+  const last = results.at(-1)?.id;
+  if (last) await db.prepare(`UPDATE duel SET read_${side} = max(read_${side}, ?) WHERE id = ?`).bind(last, duel.id).run();
+  return results.map((row) => ({
+    id: row.id,
+    mine: row.sender === me,
+    quick: row.quick === 1,
+    text: row.body,
+    question: row.question_id && isQuestion(row.question_id) ? question(row.question_id).text : null,
+    sentAt: row.created_at,
+  }));
+}
+
+export async function sendMessage(
+  db: D1Database, duel: DuelRow, side: Side, message: { text?: string; quick?: string; questionId?: string },
+): Promise<void> {
+  const state = await chatState(db, duel, side);
+  const me = playerOn(duel, side)!;
+  if (message.quick ? !state.quick : !state.free) throw new ApiError(403, "chat-gesperrt");
+  const body = message.quick ?? message.text!.trim();
+  if (!message.quick) {
+    if (isOffensive(body)) throw new ApiError(422, "beleidigend");
+    if (hasContactData(body)) throw new ApiError(422, "kontaktdaten");
+  }
+  if (message.questionId) {
+    // Nur über Fragen sprechen, die beide schon gespielt haben. Sonst verrät der Chat die Lösung.
+    const played = await db
+      .prepare(
+        `SELECT count(DISTINCT a.side) n FROM duel_answer a JOIN duel_round r ON r.duel_id = a.duel_id AND r.no = a.round
+         WHERE a.duel_id = ?1 AND a.answered_at IS NOT NULL AND json_extract(r.questions, '$[' || a.position || ']') = ?2`,
+      )
+      .bind(duel.id, message.questionId)
+      .first<number>("n");
+    if (played !== 2) throw new ApiError(409, "frage-offen");
+  }
+  const now = Date.now();
+  const recent = await db
+    .prepare("SELECT count(*) n FROM message WHERE sender = ? AND created_at > ?")
+    .bind(me, now - 60_000)
+    .first<number>("n");
+  if ((recent ?? 0) >= perMinute) throw new ApiError(429, "zu-schnell");
+  const insert = (sender: string, quick: boolean, text: string) =>
+    db
+      .prepare("INSERT INTO message (duel_id, sender, quick, body, question_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(duel.id, sender, Number(quick), text, sender === me ? (message.questionId ?? null) : null, now);
+  const writes = [insert(me, message.quick !== undefined, body)];
+  if (playerOn(duel, other(side)) === testOpponent) {
+    writes.push(insert(testOpponent, false, "Ich bin der Testgegner, also ein Computer. Melden und Blockieren kannst du an mir ausprobieren."));
+  }
+  await db.batch(writes);
+}
+
+export async function block(db: D1Database, duel: DuelRow, side: Side): Promise<void> {
+  const opponent = playerOn(duel, other(side));
+  if (!opponent) throw new ApiError(409, "gegner-weg");
+  await db
+    .prepare("INSERT OR IGNORE INTO block (user_id, blocked, created_at) VALUES (?, ?, ?)")
+    .bind(playerOn(duel, side), opponent, Date.now())
+    .run();
+}
+
+export async function unblockAll(db: D1Database, userId: string): Promise<void> {
+  await db.prepare("DELETE FROM block WHERE user_id = ?").bind(userId).run();
+}
+
+export async function report(
+  env: Env, origin: string, duel: DuelRow, side: Side,
+  input: { messageId?: number; questionId?: string; reason: string },
+): Promise<{ mail: Promise<void> }> {
+  const db = env.DB;
+  const opponent = playerOn(duel, other(side));
+  const me = playerOn(duel, side)!;
+  const isAboutQuestion = input.questionId !== undefined;
+  let excerpt: string;
+  if (isAboutQuestion) {
+    if (!isQuestion(input.questionId!)) throw new ApiError(404, "nicht-gefunden");
+    excerpt = question(input.questionId!).text;
+  } else if (input.messageId !== undefined) {
+    const row = await db
+      .prepare("SELECT body FROM message WHERE id = ? AND duel_id = ? AND sender = ?")
+      .bind(input.messageId, duel.id, opponent)
+      .first<string>("body");
+    if (row === null) throw new ApiError(404, "nicht-gefunden");
+    excerpt = row;
+  } else {
+    excerpt = `Spielername: ${(opponent && (await loadProfile(db, opponent))?.nickname) ?? "unbekannt"}`;
+  }
+  const today = await db
+    .prepare("SELECT count(*) n FROM report WHERE reporter = ? AND created_at > ?")
+    .bind(me, Date.now() - 24 * 60 * 60 * 1000)
+    .first<number>("n");
+  if ((today ?? 0) >= 30) throw new ApiError(429, "zu-schnell");
+  const id = crypto.randomUUID();
+  await db
+    .prepare("INSERT INTO report (id, reporter, reported, message_id, question_id, excerpt, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, me, isAboutQuestion ? null : opponent, input.messageId ?? null, input.questionId ?? null, excerpt, input.reason, Date.now())
+    .run();
+  return { mail: sendModerationMail(env, origin, id, input.reason, excerpt) };
+}
+
+export async function deleteOldData(db: D1Database, now: number): Promise<void> {
+  const old = now - keepFor;
+  await db.batch([
+    db.prepare("DELETE FROM message WHERE duel_id IN (SELECT id FROM duel WHERE ended_at < ?)").bind(old),
+    db.prepare("DELETE FROM duel WHERE state = 'abgebrochen' AND ended_at < ?").bind(old),
+    db.prepare("DELETE FROM duel WHERE player_a IS NULL AND player_b IS NULL"),
+    db.prepare("DELETE FROM report WHERE state != 'offen' AND created_at < ?").bind(now - 6 * keepFor),
+    db.prepare("DELETE FROM verification WHERE expiresAt < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()),
+  ]);
+}

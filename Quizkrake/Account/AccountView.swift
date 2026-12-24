@@ -10,14 +10,7 @@ struct AccountView: View {
     var body: some View {
         Group {
             switch account.status {
-            case .unavailable:
-                Page {
-                    BackHeader(title: "Mein Konto", action: close)
-                    KrakeView().frame(height: 200)
-                    Text("Die Anmeldung kommt bald. Gegen den Kraken spielst du auch ohne Konto.")
-                        .font(.title3)
-                        .multilineTextAlignment(.center)
-                } footer: { EmptyView() }
+            case .unavailable: EmptyView()
             case .signedOut: SignInView(close: close)
             case .enterCode(let email): CodeView(email: email)
             case .loading: LoadingView(close: close)
@@ -36,10 +29,10 @@ struct AccountView: View {
 }
 
 struct ErrorNote: View {
-    @Environment(AccountModel.self) private var account
+    let text: String?
 
     var body: some View {
-        if let text = account.errorText {
+        if let text {
             Label(text, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(Theme.bad)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,7 +49,7 @@ private struct LoadingView: View {
         Page {
             BackHeader(title: "Mein Konto", action: close)
             if account.errorText == nil { ProgressView("Einen Moment …") }
-            ErrorNote()
+            ErrorNote(text: account.errorText)
         } footer: {
             if account.errorText != nil {
                 Button("Noch einmal versuchen") { Task { await account.refresh() } }
@@ -94,7 +87,7 @@ private struct SignInView: View {
                 .submitLabel(.send)
                 .onSubmit(send)
                 .fieldStyle()
-            ErrorNote()
+            ErrorNote(text: account.errorText)
         } footer: {
             Button("Code zusenden", action: send)
                 .buttonStyle(MainButtonStyle())
@@ -129,7 +122,7 @@ private struct CodeView: View {
                 .multilineTextAlignment(.center)
                 .focused($isFocused)
                 .fieldStyle()
-            ErrorNote()
+            ErrorNote(text: account.errorText)
             Button("Neuen Code senden") { Task { await account.requestCode(for: email) } }
                 .disabled(account.isBusy)
         } footer: {
@@ -166,9 +159,12 @@ private struct ProfileSummary: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Theme.card, in: .rect(cornerRadius: 20))
-            Text("Duelle gegen Menschen kommen als Nächstes.")
-                .multilineTextAlignment(.center)
-            ErrorNote()
+            if let info = account.info {
+                Text(info.login == "apple" ? "Angemeldet mit Apple" : "Angemeldet mit \(info.email)")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+            }
+            ErrorNote(text: account.errorText)
             Button("Konto löschen", role: .destructive) { confirmsDeletion = true }
                 .foregroundStyle(Theme.bad)
                 .frame(minHeight: 44)
@@ -180,7 +176,7 @@ private struct ProfileSummary: View {
             Button("Endgültig löschen", role: .destructive) { Task { await account.deleteAccount() } }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Dein Konto und dein Profil werden sofort gelöscht. Das lässt sich nicht rückgängig machen.")
+            Text("Dein Konto, dein Profil und deine Nachrichten werden sofort gelöscht. Offene Duelle gewinnt dein Gegner. Das lässt sich nicht rückgängig machen.")
         }
     }
 
