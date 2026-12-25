@@ -131,6 +131,6 @@ private struct QuestionView: View {
             onNext: { model.advance() }
         ) {
             GameHeader(game: game)
-        } extra: { EmptyView() }
+        } extra: { ReportQuestionButton(question: turn.question) }
     }
 }

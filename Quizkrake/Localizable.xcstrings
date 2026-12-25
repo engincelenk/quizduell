@@ -1,6 +1,74 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "%@ gewinnt!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gewinnt!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wins!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Gana %@!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kazandı!"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفوز من نصيب %@!"
+          }
+        }
+      }
+    },
+    "%@ ist dran": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist dran"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@’s turn"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turno de %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıra: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدور على %@"
+          }
+        }
+      }
+    },
     "%@ will eine Revanche. Du kannst sie oben im Menü ablehnen, ohne zu verlieren.": {
       "localizations": {
         "de": {
@@ -1901,6 +1969,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "شكرًا على بلاغك"
+          }
+        }
+      }
+    },
+    "Danke für deine Meldung! Diese Frage ist korrigiert:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke für deine Meldung! Diese Frage ist korrigiert:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks for your report! This question has been corrected:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Gracias por avisar! Hemos corregido esta pregunta:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimin için teşekkürler! Bu soru düzeltildi:"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا على بلاغك! تم تصحيح هذا السؤال:"
+          }
+        }
+      }
+    },
+    "Danke für deine Meldung! Wir haben diese Frage geprüft, sie stimmt so:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke für deine Meldung! Wir haben diese Frage geprüft, sie stimmt so:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks for your report! We checked this question and it is correct as it stands:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Gracias por avisar! Hemos revisado esta pregunta y es correcta:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimin için teşekkürler! Bu soruyu inceledik, doğru:"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا على بلاغك! راجعنا هذا السؤال وهو صحيح:"
+          }
+        }
+      }
+    },
+    "Danke! Wir prüfen die Frage und sagen dir Bescheid.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke! Wir prüfen die Frage und sagen dir Bescheid."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks! We’ll check the question and let you know."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Gracias! Revisaremos la pregunta y te avisaremos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teşekkürler! Soruyu inceleyip sana haber vereceğiz."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا! سنراجع السؤال ونخبرك."
           }
         }
       }
@@ -4755,6 +4925,74 @@
         }
       }
     },
+    "Familienrunde": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienrunde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ronda en familia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aile turu"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جولة عائلية"
+          }
+        }
+      }
+    },
+    "Familienrunde verlassen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familienrunde verlassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave family round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de la ronda en familia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aile turundan çık"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مغادرة الجولة العائلية"
+          }
+        }
+      }
+    },
     "Fertig": {
       "localizations": {
         "de": {
@@ -5979,6 +6217,40 @@
         }
       }
     },
+    "Gleichstand: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleichstand: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s a tie: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empate: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berabere: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعادل: %@"
+          }
+        }
+      }
+    },
     "Gut gespielt!": {
       "localizations": {
         "de": {
@@ -6247,6 +6519,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "المساعدة والتواصل"
+          }
+        }
+      }
+    },
+    "Ich bin bereit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’m ready"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí estoy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırım"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنا جاهز"
           }
         }
       }
@@ -6859,6 +7165,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا محتوى جنسيًا ولا مضايقات"
+          }
+        }
+      }
+    },
+    "Kind, bekommt leichte Fragen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kind, bekommt leichte Fragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Child, gets easy questions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niño o niña, recibe preguntas fáciles"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çocuk, kolay sorular alır"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طفل، يحصل على أسئلة سهلة"
           }
         }
       }
@@ -7945,6 +8285,40 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        }
+      }
+    },
     "Namen vorschlagen": {
       "localizations": {
         "de": {
@@ -8383,6 +8757,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "المبارزات المجانية المتبقية: %lld من 3"
+          }
+        }
+      }
+    },
+    "Noch eine Runde": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch eine Runde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra ronda"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tur daha"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جولة أخرى"
           }
         }
       }
@@ -8961,6 +9369,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "القواعد"
+          }
+        }
+      }
+    },
+    "Reicht das iPhone herum. Jeder bekommt fünf eigene Fragen, Kinder nur leichte.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reicht das iPhone herum. Jeder bekommt fünf eigene Fragen, Kinder nur leichte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pass the iPhone around. Everyone gets five questions of their own, children only easy ones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasaos el iPhone. Cada persona recibe cinco preguntas propias; los niños, solo fáciles."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’u elden ele dolaştırın. Herkes kendi beş sorusunu alır, çocuklar yalnızca kolay olanları."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرّروا الـ iPhone بينكم. لكل لاعب خمسة أسئلة خاصة به، وللأطفال أسئلة سهلة فقط."
           }
         }
       }
@@ -9917,6 +10359,40 @@
         }
       }
     },
+    "Spieler %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieler %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugador %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyuncu %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللاعب %lld"
+          }
+        }
+      }
+    },
     "Spieler blockieren": {
       "localizations": {
         "de": {
@@ -9981,6 +10457,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "هل تريد حظر اللاعب؟"
+          }
+        }
+      }
+    },
+    "Spieler entfernen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieler entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar jugador"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyuncuyu çıkar"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة اللاعب"
+          }
+        }
+      }
+    },
+    "Spieler hinzufügen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieler hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add player"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir jugador"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyuncu ekle"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة لاعب"
           }
         }
       }
@@ -10185,6 +10729,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "الإحصاءات"
+          }
+        }
+      }
+    },
+    "Stimmt etwas nicht? Frage melden": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmt etwas nicht? Frage melden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something wrong? Report question"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Algo no cuadra? Avísanos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yanlışlık mı var? Soruyu bildir"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل هناك خطأ؟ أبلغ عن السؤال"
           }
         }
       }
@@ -11885,6 +12463,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "زائر"
+          }
+        }
+      }
+    },
+    "Zu mehreren an einem iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu mehreren an einem iPhone"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several players, one iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios jugadores, un solo iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek iPhone’da birlikte"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدة لاعبين على iPhone واحد"
           }
         }
       }

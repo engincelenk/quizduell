@@ -178,6 +178,27 @@ describe("Moderation", () => {
     expect((await get(a, "/api/profile")).json.profile.nickname).toMatch(/^Krakenfreund \d+$/);
   });
 
+  it("nimmt Meldungen zu Fragen ohne Konto an und sagt später, was daraus wurde", async () => {
+    const send = (questionId: string) => call("POST", "/api/fragen/melden", { questionId });
+    const states = async (ids: string[]) => (await call("POST", "/api/fragen/meldungen", { ids })).json.reports;
+    const { id } = (await send("sport-leicht-1")).json;
+    await new Promise((done) => setTimeout(done, 300));
+    const mail = mails.findLast((one) => one.text.includes("sport-leicht-1"))!;
+    expect((await send("sport-leicht-1")).json.id).toBe(id);
+    const second = (await send("tr-1")).json.id;
+    expect(second).not.toBe(id);
+    expect(mails.some((one) => one.text.includes("Frage tr-1,"))).toBe(false);
+    expect(await states([id])).toEqual([{ id, state: "offen" }]);
+    await decide(mail.text.match(/http\S+/)![0], "korrigiert");
+    expect(await states([id])).toEqual([{ id, state: "korrigiert" }]);
+    expect((await send("gibt-es-nicht")).status).toBe(404);
+
+    // Meldungen von Spielern gehen niemanden etwas an.
+    await reported();
+    const other = await db.prepare("SELECT id FROM report WHERE question_id IS NULL").first<string>("id");
+    expect(await states([other!])).toEqual([]);
+  });
+
   it("zeigt offene Meldungen und schaltet Funktionen ab", async () => {
     const { a, b, id, overview } = await reported();
     expect(await (await open(overview)).text()).toContain(a.name);

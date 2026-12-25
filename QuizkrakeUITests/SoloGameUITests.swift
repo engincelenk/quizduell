@@ -78,6 +78,10 @@ final class SoloGameUITests: XCTestCase {
             XCTAssertTrue(answer.waitForExistence(timeout: 60), "Keine Frage \(question)")
             if question == 1 { shoot("65-tagesquiz-frage") }
             answer.tap()
+            if question == 1 {
+                press("frage-melden")
+                XCTAssertTrue(app.staticTexts["Danke! Wir prüfen die Frage und sagen dir Bescheid."].waitForExistence(timeout: 60))
+            }
             tap("Weiter")
         }
         XCTAssertTrue(app.buttons["Ergebnis teilen"].waitForExistence(timeout: 10))
@@ -87,6 +91,23 @@ final class SoloGameUITests: XCTestCase {
         tap("Statistik")
         app.swipeUp()
         shoot("68-kulturpass")
+    }
+
+    @MainActor
+    func testFamilienrunde() {
+        app.launch()
+        press("familienrunde")
+        shoot("70-familie")
+        press("familie-los")
+        for turn in 1...10 {
+            if turn == 3 { shoot("71-familie-uebergabe") }
+            press("bereit")
+            press("antwort-0")
+            if turn == 1 { shoot("72-familie-loesung") }
+            tap("Weiter")
+        }
+        XCTAssertTrue(app.buttons["Noch eine Runde"].waitForExistence(timeout: 10))
+        shoot("73-familie-ergebnis")
     }
 
     /// Türkei wählen und die erste Frage dazu sehen

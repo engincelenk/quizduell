@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(GameModel.self) private var model
     @Environment(AccountModel.self) private var account
     @Environment(DuelModel.self) private var duels
+    @Environment(QuestionReports.self) private var reports
 
     var body: some View {
         Page {
@@ -16,6 +17,7 @@ struct HomeView: View {
                 .font(.title3)
                 .frame(width: 44, height: 44)
             }
+            ForEach(reports.answered) { ReportAnswerCard(report: $0) }
             Text("Quizkrake")
                 .font(.system(.largeTitle, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
@@ -27,6 +29,10 @@ struct HomeView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
             if account.status != .unavailable { DailyCard() }
+            HomeCard(title: "Familienrunde", symbol: "person.3.fill") {
+                Text("Zu mehreren an einem iPhone")
+            } action: { model.showFamily() }
+            .accessibilityIdentifier("familienrunde")
             Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")
                 .font(.headline)
                 .foregroundStyle(Theme.good)
@@ -58,6 +64,7 @@ struct HomeView: View {
         .task {
             await account.refresh()
             await duels.reload()
+            await reports.refresh()
         }
     }
 }

@@ -6,7 +6,7 @@ import QuizCore
 @MainActor
 @Observable
 final class GameModel {
-    enum Screen { case home, setup, stats, game, account, duels, settings, daily }
+    enum Screen { case home, setup, stats, game, account, duels, settings, daily, family }
 
     private struct SavedGame: Codable {
         var game: SoloGame
@@ -124,6 +124,7 @@ final class GameModel {
     func showAccount() { screen = .account }
     func showDuels() { screen = .duels }
     func showDaily() { screen = .daily }
+    func showFamily() { screen = .family }
     func showSettings() { screen = .settings }
 
     func continueGame() {
@@ -143,14 +144,22 @@ final class GameModel {
 
     func choose(_ category: QuizCategory) {
         guard var game else { return }
-        if bankLand != game.land {
-            bank = Self.loadBank(game.land)
-            bankLand = game.land
-        }
+        useBank(for: game.land)
         guard game.start(category, from: bank, seen: seen, using: &rng) else { return }
         sounds.play(.auswahl)
         self.game = game
         beginQuestion()
+    }
+
+    private func useBank(for land: Land?) {
+        guard bankLand != land else { return }
+        bank = Self.loadBank(land)
+        bankLand = land
+    }
+
+    func familyGame(_ players: [FamilyGame.Player]) -> FamilyGame {
+        useBank(for: land)
+        return FamilyGame(players: players, from: bank, seen: seen, using: &rng)
     }
 
     func answer(_ answer: String?) {

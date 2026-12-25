@@ -38,7 +38,7 @@ export async function sendModerationMail(
 }
 
 interface ReportRow {
-  id: string; reporter: string | null; reported: string | null; message_id: number | null; excerpt: string; reason: string;
+  id: string; reporter: string | null; reported: string | null; message_id: number | null; excerpt: string; reason: string; question_id: string | null;
   state: string; note: string | null; created_at: number;
 }
 
@@ -81,6 +81,7 @@ moderation.get("/:id", async (c) => {
         ${player ? button("chat", "Löschen und vom Chat ausschließen") : ""}
         ${player ? button("alles", "Spieler ganz sperren") : ""}
         ${player?.scope ? button("aufheben", "Sperre aufheben") : ""}
+        ${row.question_id ? button("korrigiert", "Frage ist korrigiert") : ""}
         ${button("erledigt", "In Ordnung, nichts tun")}
       </form>
       <p>Melder und Betroffene bekommen über die Entscheidung eine E-Mail.</p>`),
@@ -91,7 +92,7 @@ const reactions = ["loeschen", "name", "chat", "alles", "aufheben"] as const;
 type Reaction = (typeof reactions)[number];
 const isReaction = (action: string): action is Reaction => (reactions as readonly string[]).includes(action);
 
-async function tellBothSides(env: Env, row: ReportRow, action: Reaction | "erledigt"): Promise<void> {
+async function tellBothSides(env: Env, row: ReportRow, action: Reaction | "erledigt" | "korrigiert"): Promise<void> {
   const receiver = async (id: string | null) => {
     const email = id && (await env.DB.prepare(`SELECT email FROM "user" WHERE id = ?`).bind(id).first<string>("email"));
     return email && !email.endsWith(".invalid") ? { email, text: texts[await loadLanguage(env.DB, id)].moderation } : null;
@@ -101,7 +102,7 @@ async function tellBothSides(env: Env, row: ReportRow, action: Reaction | "erled
     const { text, email } = reporter;
     await sendMail(env, email, text.reporterSubject, `${text.thanks} ${action === "erledigt" ? text.noViolation : text.acted}\n\n${text.appeal(env.CONTACT_EMAIL)}`);
   }
-  if (reported && action !== "erledigt") {
+  if (reported && action !== "erledigt" && action !== "korrigiert") {
     const { text, email } = reported;
     const cause = action === "aufheben"
       ? ""
@@ -115,7 +116,8 @@ moderation.post("/:id", async (c) => {
   const action = String((await c.req.parseBody())["aktion"]);
   const row = await c.env.DB.prepare("SELECT * FROM report WHERE id = ?").bind(id).first<ReportRow>();
   if (!row) return c.text("Die Meldung gibt es nicht mehr.", 404);
-  if (action !== "erledigt" && !isReaction(action)) return c.text("Unbekannte Aktion", 400);
+  const isFixed = action === "korrigiert" && row.question_id !== null;
+  if (action !== "erledigt" && !isFixed && !isReaction(action)) return c.text("Unbekannte Aktion", 400);
   if (["name", "chat", "alles", "aufheben"].includes(action) && !row.reported) return c.text("Den Spieler gibt es nicht mehr.", 409);
   const db = c.env.DB;
   const writes = [db.prepare("UPDATE report SET state = ? WHERE id = ?").bind(action, id)];
@@ -129,7 +131,7 @@ moderation.post("/:id", async (c) => {
   if (action === "chat" || action === "alles") writes.push(banStatement(db, row.reported!, action));
   await db.batch(writes);
   if (action === "aufheben") await liftBan(c.env, row.reported!);
-  if (action !== row.state) c.executionCtx.waitUntil(tellBothSides(c.env, row, action).catch((error) => console.error(error)));
+  if (action !== row.state) c.executionCtx.waitUntil(tellBothSides(c.env, row, action as Reaction | "erledigt" | "korrigiert").catch((error) => console.error(error)));
   return c.html(page("Erledigt", html`<p>Gespeichert: ${action}. Du kannst die Seite schließen.</p>`));
 });
 

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { keepAppleToken } from "./apple.ts";
 import { createAuth, reviewEmail } from "./auth.ts";
 import { restoreBan } from "./ban.ts";
-import { allowChat, block, chatState, deleteOldData, listMessages, quickMessages, report, reportReasons, sendMessage, unblockAll } from "./chat.ts";
+import { allowChat, block, chatState, deleteOldData, listMessages, questionReports, quickMessages, report, reportQuestion, reportReasons, sendMessage, unblockAll } from "./chat.ts";
 import {
   choose, describeDuel, duelsUsed, expireDuels, findDuel, freeDuels, joinFriend, listDuels, playTestOpponent, recordAnswer,
   rematch, resign, showQuestion, spillInk, startRandom, startTest, startWithFriend, type DuelRow, type Side,
@@ -101,6 +101,18 @@ app.get("/api/tagesquiz", async (c) => {
     questions: questions.map(({ id, category, difficulty, text, correctAnswer, wrongAnswers, explanation }) =>
       ({ id, category, difficulty, text, correctAnswer, wrongAnswers, explanation })),
   });
+});
+
+// Auch Fragen melden geht ohne Konto.
+app.post("/api/fragen/melden", async (c) => {
+  const { questionId } = await body(c, z.strictObject({ questionId: z.string().max(60) }));
+  const { id, mail } = await reportQuestion(c.env, new URL(c.req.url).origin, questionId, languageOf(c));
+  if (mail) inBackground(c, mail);
+  return c.json({ id });
+});
+app.post("/api/fragen/meldungen", async (c) => {
+  const { ids } = await body(c, z.strictObject({ ids: z.array(z.uuid()).max(50) }));
+  return c.json({ reports: await questionReports(c.env.DB, ids) });
 });
 
 app.use("/api/*", async (c, next) => {

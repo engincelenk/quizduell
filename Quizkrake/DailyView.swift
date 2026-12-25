@@ -184,7 +184,7 @@ private struct DailyQuestionView: View {
                 Color.clear.frame(width: 44, height: 44)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        } extra: { EmptyView() }
+        } extra: { ReportQuestionButton(question: question) }
     }
 }
 
@@ -236,16 +236,30 @@ struct DailyCard: View {
     @Environment(DailyModel.self) private var daily
 
     var body: some View {
-        Button { model.showDaily() } label: {
+        HomeCard(title: "Tagesquiz", symbol: "calendar") {
+            if let quiz = daily.todaysQuiz, quiz.isFinished {
+                Text("Heute \(quiz.score) von \(quiz.questions.count) richtig")
+            } else {
+                Text("Fünf Fragen, für alle dieselben")
+            }
+        } action: { model.showDaily() }
+        .accessibilityIdentifier("tagesquiz")
+    }
+}
+
+struct HomeCard<Subtitle: View>: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    @ViewBuilder let subtitle: Subtitle
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: "calendar").font(.title2).foregroundStyle(Theme.coral).accessibilityHidden(true)
+                Image(systemName: symbol).font(.title2).foregroundStyle(Theme.coral).frame(width: 32).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Tagesquiz").font(.title3.bold())
-                    if let quiz = daily.todaysQuiz, quiz.isFinished {
-                        Text("Heute \(quiz.score) von \(quiz.questions.count) richtig").font(.subheadline)
-                    } else {
-                        Text("Fünf Fragen, für alle dieselben").font(.subheadline)
-                    }
+                    Text(title).font(.title3.bold())
+                    subtitle.font(.subheadline)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -256,7 +270,6 @@ struct DailyCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonStyle())
-        .accessibilityIdentifier("tagesquiz")
     }
 }
 

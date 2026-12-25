@@ -169,6 +169,41 @@ export async function report(
   return { mail: sendModerationMail(env, origin, id, input.reason, excerpt, input.note) };
 }
 
+/**
+ * Eine Frage melden, ohne Konto. Je Frage gibt es höchstens eine offene Meldung, weitere hängen sich an.
+ * Die Nummer der Meldung merkt sich die App und fragt damit später nach dem Ergebnis.
+ */
+export async function reportQuestion(
+  env: Env, origin: string, questionId: string, language: Language,
+): Promise<{ id: string; mail: Promise<void> | null }> {
+  const { DB: db } = env;
+  const open = await db
+    .prepare("SELECT id FROM report WHERE question_id = ? AND reporter IS NULL AND state = 'offen'").bind(questionId).first<string>("id");
+  if (open) return { id: open, mail: null };
+  const question = await loadTexts([questionId], language);
+  if (!question.has(questionId)) throw new ApiError(404, "nicht-gefunden");
+  const { text, correctAnswer } = question.localized(questionId);
+  const now = Date.now();
+  const recent = await db
+    .prepare("SELECT 1 FROM report WHERE reporter IS NULL AND question_id IS NOT NULL AND created_at > ?").bind(now - 24 * 60 * 60 * 1000).first();
+  const id = crypto.randomUUID();
+  const excerpt = `${text} (Lösung: ${correctAnswer}, Frage ${questionId}, Sprache ${language})`;
+  await db
+    .prepare("INSERT INTO report (id, question_id, excerpt, reason, created_at) VALUES (?, ?, ?, 'frage-falsch', ?)")
+    .bind(id, questionId, excerpt, now)
+    .run();
+  // Höchstens eine Mail am Tag. Die übrigen Fragen stehen in der Verwaltung.
+  return { id, mail: recent ? null : sendModerationMail(env, origin, id, "frage-falsch", excerpt) };
+}
+
+export async function questionReports(db: D1Database, ids: string[]): Promise<{ id: string; state: string }[]> {
+  const { results } = await db
+    .prepare("SELECT id, state FROM report WHERE reporter IS NULL AND question_id IS NOT NULL AND id IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(ids))
+    .all<{ id: string; state: string }>();
+  return results;
+}
+
 export async function deleteOldData(db: D1Database, now: number): Promise<void> {
   const day = 24 * 60 * 60 * 1000;
   const old = now - keepFor;
