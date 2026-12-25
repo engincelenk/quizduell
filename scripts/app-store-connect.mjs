@@ -1,4 +1,4 @@
-// Richtet bei Apple ein, was ein Upload braucht. Aufruf: node app-store-connect.mjs signieren|aufraeumen|kauf
+// Richtet bei Apple ein, was ein Upload braucht. Aufruf: node app-store-connect.mjs pruefen|signieren|aufraeumen|kauf
 // Gibt nichts aus, was Rückschlüsse auf das Konto zulässt: Das Protokoll ist öffentlich.
 import { createPrivateKey, sign } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,20 +18,29 @@ function token() {
   return `${text}.${signature.toString("base64url")}`;
 }
 
-async function api(method, path, data) {
+async function api(method, path, data, included) {
   const response = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
     method,
     headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
-    body: data && JSON.stringify({ data }),
+    body: data && JSON.stringify({ data, included }),
   });
   if (response.status === 204) return null;
   const answer = await response.json().catch(() => null);
   if (!response.ok) {
-    const reasons = answer?.errors?.map((error) => `${error.code}: ${error.title}`).join("; ");
-    throw new Error(`${method} ${path.split("?")[0].replace(/\/[\w-]{10,}(?=\/|$)/g, "/…")}: ${response.status} ${reasons ?? ""}`);
+    // `source` nennt das betroffene Feld, `detail` könnte Kontodaten enthalten und bleibt deshalb weg.
+    const reasons = answer?.errors?.map((error) => `${error.code}: ${error.title} ${error.source?.pointer ?? ""}`).join("; ");
+    const error = new Error(`${method} ${path.split("?")[0].replace(/\/[\w-]{10,}(?=\/|$)/g, "/…")}: ${response.status} ${reasons ?? ""}`);
+    throw Object.assign(error, { status: response.status });
   }
   return answer.data;
 }
+
+/** Wie `api`, aber `null` für etwas, das es noch nicht gibt. */
+const find = (path) =>
+  api("GET", path).catch((error) => {
+    if (error.status === 404) return null;
+    throw error;
+  });
 
 const to = (type, id) => ({ data: { type, id } });
 
@@ -39,6 +48,17 @@ async function bundleId() {
   const found = (await api("GET", `/v1/bundleIds?filter[identifier]=${bundle}`)).find((item) => item.attributes.identifier === bundle);
   if (found) return found;
   return api("POST", "/v1/bundleIds", { type: "bundleIds", attributes: { identifier: bundle, name: "Quizkrake", platform: "IOS" } });
+}
+
+const findApp = async () =>
+  (await api("GET", `/v1/apps?filter[bundleId]=${bundle}`)).find((item) => item.attributes.bundleId === bundle);
+
+/** Vor dem langen Bauen: Kennung anlegen und nachsehen, ob es den App-Eintrag gibt. Den kann nur ein Mensch anlegen. */
+async function check() {
+  await bundleId();
+  if (await findApp()) return console.log("Der App-Eintrag ist da");
+  console.log(`::error::Der App-Eintrag fehlt. App Store Connect > Apps > + > Neue App: iOS, Name Quizkrake, Deutsch, Paket-ID ${bundle}, SKU quizkrake`);
+  process.exitCode = 1;
 }
 
 /** Legt ein Zertifikat und ein Profil nur für diesen Lauf an. */
@@ -84,54 +104,74 @@ async function prepareSigning() {
 async function cleanUp() {
   if (!existsSync(stateFile)) return;
   const { certificate, profile } = JSON.parse(readFileSync(stateFile, "utf8"));
-  if (profile) await api("DELETE", `/v1/profiles/${profile}`);
-  if (certificate) await api("DELETE", `/v1/certificates/${certificate}`);
+  // Scheitert ein Schritt, soll der andere trotzdem laufen. Zertifikate sind bei Apple knapp.
+  const results = await Promise.allSettled([
+    profile && api("DELETE", `/v1/profiles/${profile}`),
+    certificate && api("DELETE", `/v1/certificates/${certificate}`),
+  ]);
+  for (const { reason } of results) if (reason) console.log(`::warning::${reason.message}`);
 }
 
+const reviewNote =
+  "Anmelden mit dem Prüfkonto, dann Einstellungen > Vollversion ansehen. Der Kauf schaltet unbegrenzte Duelle gegen Menschen frei. " +
+  "Vorher sind 3 Duelle kostenlos, das Spiel gegen den Computer immer.";
+
+/** Holt bei jedem Lauf nach, was am Kauf noch fehlt. */
 async function createPurchase() {
-  const app = (await api("GET", `/v1/apps?filter[bundleId]=${bundle}`)).find((item) => item.attributes.bundleId === bundle);
+  const app = await findApp();
   if (!app) throw new Error("Den App-Eintrag in App Store Connect gibt es noch nicht");
   const known = await api("GET", `/v1/apps/${app.id}/inAppPurchasesV2?filter[productId]=${product}`);
-  if (known.length > 0) return console.log("Der Kauf ist schon angelegt");
-  const purchase = await api("POST", "/v2/inAppPurchases", {
+  const purchase = known[0] ?? await api("POST", "/v2/inAppPurchases", {
     type: "inAppPurchases",
-    attributes: { name: "Vollversion", productId: product, inAppPurchaseType: "NON_CONSUMABLE", familySharable: false },
+    attributes: { name: "Vollversion", productId: product, inAppPurchaseType: "NON_CONSUMABLE", familySharable: false, reviewNote },
     relationships: { app: to("apps", app.id) },
   });
+  const path = `/v2/inAppPurchases/${purchase.id}`;
   const relation = { inAppPurchaseV2: to("inAppPurchases", purchase.id) };
-  await api("POST", "/v1/inAppPurchaseLocalizations", {
-    type: "inAppPurchaseLocalizations",
-    attributes: { locale: "de-DE", name: "Vollversion", description: "Unbegrenzt Duelle gegen Menschen" },
-    relationships: relation,
-  });
-  const points = await api("GET", `/v2/inAppPurchases/${purchase.id}/pricePoints?filter[territory]=DEU&limit=200`);
-  const priced = (price) => points.find((point) => Number(point.attributes.customerPrice) === price);
-  const point = priced(0.99);
-  if (!point) throw new Error("Preisstufe für 0,99 Euro nicht gefunden");
-  const response = await fetch("https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules", {
-    method: "POST",
-    headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      data: {
-        type: "inAppPurchasePriceSchedules",
-        relationships: {
-          inAppPurchase: to("inAppPurchases", purchase.id),
-          baseTerritory: to("territories", "DEU"),
-          manualPrices: { data: [{ type: "inAppPurchasePrices", id: "${preis}" }] },
-        },
+
+  const texts = await api("GET", `${path}/inAppPurchaseLocalizations`);
+  if (!texts.some((item) => item.attributes.locale === "de-DE")) {
+    await api("POST", "/v1/inAppPurchaseLocalizations", {
+      type: "inAppPurchaseLocalizations",
+      attributes: { locale: "de-DE", name: "Vollversion", description: "Unbegrenzt Duelle gegen Menschen" },
+      relationships: relation,
+    });
+  }
+
+  if (!(await find(`${path}/inAppPurchaseAvailability`))) {
+    await api("POST", "/v1/inAppPurchaseAvailabilities", {
+      type: "inAppPurchaseAvailabilities",
+      attributes: { availableInNewTerritories: false },
+      relationships: {
+        inAppPurchase: to("inAppPurchases", purchase.id),
+        availableTerritories: { data: ["DEU", "AUT", "CHE"].map((id) => ({ type: "territories", id })) },
       },
-      included: [{
-        type: "inAppPurchasePrices",
-        id: "${preis}",
-        attributes: { startDate: null },
-        relationships: { ...relation, inAppPurchasePricePoint: to("inAppPurchasePricePoints", point.id) },
-      }],
-    }),
-  });
-  if (!response.ok) throw new Error(`Preis: ${response.status}`);
-  console.log(`Kauf angelegt für ${point.attributes.customerPrice} Euro`);
+    });
+  }
+
+  // Einen bestehenden Preis ändern wir nie, er könnte absichtlich in App Store Connect gesetzt worden sein.
+  const prices = await find(`/v1/inAppPurchasePriceSchedules/${purchase.id}/manualPrices`);
+  if (!prices?.length) {
+    const points = await api("GET", `${path}/pricePoints?filter[territory]=DEU&limit=8000`);
+    const point = points.find((item) => Number(item.attributes.customerPrice) === 0.99);
+    if (!point) throw new Error("Preisstufe für 0,99 Euro nicht gefunden");
+    await api("POST", "/v1/inAppPurchasePriceSchedules", {
+      type: "inAppPurchasePriceSchedules",
+      relationships: {
+        inAppPurchase: to("inAppPurchases", purchase.id),
+        baseTerritory: to("territories", "DEU"),
+        manualPrices: { data: [{ type: "inAppPurchasePrices", id: "${preis}" }] },
+      },
+    }, [{
+      type: "inAppPurchasePrices",
+      id: "${preis}",
+      attributes: { startDate: null },
+      relationships: { ...relation, inAppPurchasePricePoint: to("inAppPurchasePricePoints", point.id) },
+    }]);
+  }
+  console.log("Der Kauf ist vollständig angelegt. Es fehlt nur noch das Bild der Kaufseite für die Prüfung.");
 }
 
-const task = { signieren: prepareSigning, aufraeumen: cleanUp, kauf: createPurchase }[process.argv[2]];
+const task = { pruefen: check, signieren: prepareSigning, aufraeumen: cleanUp, kauf: createPurchase }[process.argv[2]];
 if (!task) throw new Error("Unbekannter Aufruf");
 await task();

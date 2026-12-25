@@ -38,6 +38,11 @@ jobs:
           done
           exit $missing
 
+      - name: App-Eintrag vorhanden?
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: node scripts/app-store-connect.mjs pruefen
+
       - name: Serveradresse ermitteln
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
