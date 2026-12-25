@@ -7,13 +7,17 @@ struct Solution: Equatable {
     let isCorrect: Bool
     /// Wie viel Prozent aller Spieler richtig lagen, falls bekannt
     var share: Int?
+    /// Die Antwort kam erst nach Ablauf der Zeit beim Server an.
+    var isLate = false
 }
 
 /// Eine Frage mit Uhr, Antworten und Lösung. Für das Spiel gegen den Kraken und für Duelle.
-struct QuestionPage<Header: View>: View {
+struct QuestionPage<Header: View, Extra: View>: View {
     @Environment(GameModel.self) private var model
     @AccessibilityFocusState private var questionFocused: Bool
     @State private var isInkGone = false
+    /// Hält den Platz der Uhr frei, damit nach der Antwort nichts springt.
+    @State private var firstCountdown: Countdown?
 
     let category: QuizCategory
     let position: Int
@@ -30,6 +34,8 @@ struct QuestionPage<Header: View>: View {
     let onAnswer: (String?) -> Void
     let onNext: () -> Void
     @ViewBuilder let header: Header
+    /// Steht unter der Erklärung
+    @ViewBuilder let extra: Extra
 
     var body: some View {
         Page {
@@ -37,7 +43,10 @@ struct QuestionPage<Header: View>: View {
             CategoryLabel(category: category)
                 .font(.headline)
                 .foregroundStyle(category.color)
-            if solution == nil, let countdown { TimerBar(countdown: countdown) }
+            if let shown = countdown ?? firstCountdown {
+                let isRunning = solution == nil && countdown != nil && !isWaiting
+                TimerBar(countdown: shown).opacity(isRunning ? 1 : 0).accessibilityHidden(!isRunning)
+            }
             Text(text)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
@@ -45,7 +54,7 @@ struct QuestionPage<Header: View>: View {
                 .padding(.vertical, 8)
                 .accessibilityFocused($questionFocused)
                 .accessibilityLabel("Frage \(position + 1) von 3. \(text)")
-            VStack(spacing: 20) {
+            VStack(spacing: 14) {
                 ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
                     AnswerButton(text: answer, state: state(of: answer)) { onAnswer(answer) }
                         .disabled(solution != nil || isWaiting || isInked)
@@ -68,6 +77,7 @@ struct QuestionPage<Header: View>: View {
                 }
                 .padding(.top, 4)
                 .accessibilityElement(children: .combine)
+                extra
                 if let onReport {
                     Button("Frage melden", systemImage: "flag", action: onReport)
                         .font(.subheadline)
@@ -79,9 +89,15 @@ struct QuestionPage<Header: View>: View {
                 Button("Weiter", action: onNext).buttonStyle(MainButtonStyle())
             }
         }
-        .task(id: Clock(countdown: countdown, isSolved: solution != nil)) { await watchClock() }
+        .task(id: Clock(countdown: countdown, isStopped: isWaiting, isSolved: solution != nil)) { await watchClock() }
         .task { await waitForInk() }
-        .onAppear { questionFocused = true }
+        .onAppear {
+            questionFocused = true
+            firstCountdown = countdown
+            if isInked, let inkedBy {
+                AccessibilityNotification.Announcement(String(localized: "Tinte von \(inkedBy)! Die Antworten erscheinen gleich.")).post()
+            }
+        }
         .sensoryFeedback(trigger: solution) { _, solution in
             guard let solution, model.isHapticOn else { return nil }
             return solution.isCorrect ? .success : .error
@@ -98,10 +114,10 @@ struct QuestionPage<Header: View>: View {
         withAnimation(.easeOut(duration: 0.4)) { isInkGone = true }
     }
 
-    private struct Clock: Equatable { let countdown: Countdown?; let isSolved: Bool }
+    private struct Clock: Equatable { let countdown: Countdown?; let isStopped: Bool; let isSolved: Bool }
 
     private func headline(_ solution: Solution) -> LocalizedStringKey {
-        if chosen == nil { return "Zeit abgelaufen" }
+        if chosen == nil || solution.isLate { return "Zeit abgelaufen" }
         return solution.isCorrect ? "Richtig!" : "Leider falsch"
     }
 
@@ -117,7 +133,7 @@ struct QuestionPage<Header: View>: View {
             AccessibilityNotification.Announcement(announcement(solution)).post()
             return
         }
-        guard let countdown, countdown.isRunning else { return }
+        guard let countdown, countdown.isRunning, !isWaiting else { return }
         var announced: Set<Int> = []
         while !Task.isCancelled {
             let remaining = countdown.remaining(at: .now)
@@ -137,7 +153,7 @@ struct QuestionPage<Header: View>: View {
     }
 
     private func announcement(_ solution: Solution) -> String {
-        if chosen == nil { return String(localized: "Zeit abgelaufen. Richtig ist \(solution.correctAnswer).") }
+        if chosen == nil || solution.isLate { return String(localized: "Zeit abgelaufen. Richtig ist \(solution.correctAnswer).") }
         return solution.isCorrect
             ? String(localized: "Richtig!")
             : String(localized: "Leider falsch. Richtig ist \(solution.correctAnswer).")

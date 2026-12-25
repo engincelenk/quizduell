@@ -41,6 +41,7 @@ struct GameHeader: View {
                 .animation(.snappy, value: game.playerScore)
                 .accessibilityLabel("Du \(game.playerScore), Krake \(game.computerScore)")
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -129,6 +130,6 @@ private struct QuestionView: View {
             onNext: { model.advance() }
         ) {
             GameHeader(game: game)
-        }
+        } extra: { EmptyView() }
     }
 }

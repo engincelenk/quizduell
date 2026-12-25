@@ -18,8 +18,14 @@ final class GameModel {
     private(set) var game: SoloGame?
     private(set) var countdown: Countdown?
     private(set) var stats = PlayerStats()
-    var level: OpponentLevel = .mittel
-    var timeMode: TimeMode = .normal
+
+    var level = UserDefaults.standard.string(forKey: Key.level).flatMap(OpponentLevel.init(rawValue:)) ?? .mittel {
+        didSet { defaults.set(level.rawValue, forKey: Key.level) }
+    }
+
+    var timeMode = UserDefaults.standard.string(forKey: Key.timeMode).flatMap(TimeMode.init(rawValue:)) ?? .normal {
+        didSet { defaults.set(timeMode.rawValue, forKey: Key.timeMode) }
+    }
 
     var isSoundOn = !UserDefaults.standard.bool(forKey: Key.muted) {
         didSet {
@@ -37,10 +43,18 @@ final class GameModel {
         didSet { defaults.set(favorites.map(\.rawValue), forKey: Key.favorites) }
     }
 
-    /// Ohne Zustimmung zu den Regeln gibt es weder Duelle noch Chat.
-    var acceptsRules = UserDefaults.standard.bool(forKey: Key.rules) {
-        didSet { defaults.set(acceptsRules, forKey: Key.rules) }
+    /// Fassung der Nutzungsbedingungen auf dem Server, siehe `termsVersion` in `server/src/pages.ts`.
+    static let currentTerms = "2026-12-25"
+
+    /// Zuletzt angenommene Fassung
+    private(set) var acceptedTerms = UserDefaults.standard.string(forKey: Key.terms) {
+        didSet { defaults.set(acceptedTerms, forKey: Key.terms) }
     }
+
+    /// Ohne Zustimmung zu Regeln und Nutzungsbedingungen gibt es weder Duelle noch Chat.
+    var acceptsRules: Bool { acceptedTerms == Self.currentTerms }
+
+    func acceptRules() { acceptedTerms = Self.currentTerms }
 
     private let sounds = SoundPlayer()
     private let bank: QuestionBank
@@ -50,7 +64,8 @@ final class GameModel {
 
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
-        static let noHaptics = "ohneVibration", rules = "regelnAkzeptiert", favorites = "lieblingsgebiete"
+        static let noHaptics = "ohneVibration", terms = "nutzungsbedingungen", favorites = "lieblingsgebiete"
+        static let level = "staerke", timeMode = "bedenkzeit"
     }
 
     init() {
@@ -65,8 +80,10 @@ final class GameModel {
             fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }
         if arguments.contains("-frischerStart") {
-            acceptsRules = false
+            acceptedTerms = nil
             favorites = []
+            level = .mittel
+            timeMode = .normal
         }
         sounds.isEnabled = isSoundOn
         stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()

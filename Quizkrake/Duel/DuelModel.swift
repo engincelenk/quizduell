@@ -50,6 +50,7 @@ final class DuelModel {
         do {
             let answer: ListAnswer = try await account.request { try await $0.get("api/duels") }
             duels = answer.duels
+            if !hasLoaded { errorText = nil }
             hasLoaded = true
         } catch {
             if !hasLoaded { errorText = error.localizedDescription }
@@ -84,21 +85,17 @@ final class DuelModel {
 
     private func begin(_ path: String, _ body: [String: String]) async {
         await run {
-            do {
-                let duel: Duel = try await self.account.request { try await $0.post(path, body) }
-                self.close()
-                self.show(duel)
-                await self.account.refreshInfo()
-            } catch let error as ServerError where error == .needsPurchase {
-                self.needsPurchase = true
-            }
+            let duel: Duel = try await self.account.request { try await $0.post(path, body) }
+            self.close()
+            self.show(duel)
+            await self.account.refreshInfo()
         }
     }
 
     // MARK: Spielen
 
     private struct QuestionAnswer: Decodable { let question: DuelQuestion?; let duel: Duel }
-    private struct SolutionAnswer: Decodable { let correct: Bool; let correctAnswer: String; let explanation: String; let share: Int?; let canInk: Bool; let duel: Duel }
+    private struct SolutionAnswer: Decodable { let correct: Bool; let correctAnswer: String; let explanation: String; let share: Int?; let canInk: Bool; let late: Bool; let duel: Duel }
     private struct AnswerBody: Encodable {
         let questionId: String
         let answer: String?
@@ -122,7 +119,9 @@ final class DuelModel {
     func choose(_ category: QuizCategory) async {
         guard let id = open?.id else { return }
         await run {
-            self.open = try await self.account.request { try await $0.post("api/duels/\(id)/category", ["category": category.rawValue]) }
+            let duel: Duel = try await self.account.request { try await $0.post("api/duels/\(id)/category", ["category": category.rawValue]) }
+            guard self.open?.id == id else { return }
+            self.open = duel
             try await self.loadQuestion(id)
         }
     }
@@ -140,12 +139,12 @@ final class DuelModel {
         await run {
             do {
                 let result: SolutionAnswer = try await self.account.request { try await $0.post("api/duels/\(id)/answer", body) }
+                guard self.open?.id == id else { return }
                 self.play?.solution = Solution(
-                    correctAnswer: result.correctAnswer, explanation: result.explanation, isCorrect: result.correct, share: result.share
+                    correctAnswer: result.correctAnswer, explanation: result.explanation, isCorrect: result.correct, share: result.share, isLate: result.late
                 )
                 self.play?.ink = result.canInk ? .available : .none
                 self.open = result.duel
-                if result.duel.step == .warten { PushCenter.shared.askForPermission() }
             } catch {
                 // Der Server kennt den Stand. Zurück zur Übersicht, dort geht es weiter.
                 self.play = nil
@@ -176,8 +175,9 @@ final class DuelModel {
         }
     }
 
-    /// Öffnet ein Duell aus einer Mitteilung.
+    /// Öffnet ein Duell aus einer Mitteilung. Eine laufende Frage geht vor, ihre Zeit läuft schließlich.
     func openFromNotification(_ id: String) async {
+        guard play == nil || play?.solution != nil else { return }
         await reload()
         close()
         if let duel = duels.first(where: { $0.id == id }) { show(duel) }
@@ -190,7 +190,10 @@ final class DuelModel {
 
     func resign() async {
         guard let id = open?.id else { return }
-        await run { self.open = try await self.account.request { try await $0.post("api/duels/\(id)/resign") } }
+        await run {
+            let duel: Duel = try await self.account.request { try await $0.post("api/duels/\(id)/resign") }
+            if self.open?.id == id { self.open = duel }
+        }
     }
 
     private func loadQuestion(_ id: String) async throws {
@@ -207,7 +210,7 @@ final class DuelModel {
     // MARK: Chat und Schutz
 
     private struct MessagesAnswer: Decodable { let messages: [ChatMessage]; let chat: ChatState }
-    private struct ReportBody: Encodable { var messageId: Int?; var questionId: String?; let reason: String }
+    private struct ReportBody: Encodable { var messageId: Int?; var questionId: String?; let reason: String; let note: String? }
 
     func loadMessages() async {
         guard let id = open?.id else { return }
@@ -248,9 +251,9 @@ final class DuelModel {
         return isBlocked
     }
 
-    func report(_ subject: ReportSubject, reason: String) async -> Bool {
+    func report(_ subject: ReportSubject, reason: String, note: String? = nil) async -> Bool {
         guard let id = open?.id else { return false }
-        var body = ReportBody(reason: reason)
+        var body = ReportBody(reason: reason, note: note)
         switch subject {
         case .player: break
         case .message(let messageId): body.messageId = messageId
@@ -269,6 +272,9 @@ final class DuelModel {
         do {
             try await work()
             return true
+        } catch let error as ServerError where error == .needsPurchase {
+            needsPurchase = true
+            return false
         } catch {
             errorText = error.localizedDescription
             return false

@@ -40,6 +40,7 @@ struct DuelsRootView: View {
 
 private struct RulesView: View {
     @Environment(GameModel.self) private var model
+    @Environment(AccountModel.self) private var account
 
     var body: some View {
         Page {
@@ -53,11 +54,16 @@ private struct RulesView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Theme.card, in: .rect(cornerRadius: 20))
-            Text("Beleidigende Inhalte und Belästigung dulden wir nicht. Du kannst jeden Spieler melden und blockieren. Wir prüfen Meldungen innerhalb von 24 Stunden und sperren bei Verstößen.")
+            Text("Beleidigende Inhalte und Belästigung dulden wir nicht. Du kannst jeden Spieler melden und blockieren. Ein Mensch prüft Meldungen, in der Regel innerhalb von 24 Stunden, und sperrt bei Verstößen.")
+            Text("Mit „Einverstanden“ nimmst du die Regeln und die Nutzungsbedingungen an.")
             ServerLink("Alle Regeln lesen", path: "regeln")
+            ServerLink("Nutzungsbedingungen", path: "nutzungsbedingungen")
             ServerLink("Datenschutz", path: "datenschutz")
         } footer: {
-            Button("Ich halte mich daran") { model.acceptsRules = true }
+            Button("Einverstanden") {
+                model.acceptRules()
+                Task { await account.sync(terms: GameModel.currentTerms) }
+            }
                 .buttonStyle(MainButtonStyle())
         }
     }
@@ -89,11 +95,18 @@ struct ServerLink: View {
 
 private struct DuelListView: View {
     @Environment(GameModel.self) private var model
+    @Environment(AccountModel.self) private var account
     @Environment(DuelModel.self) private var duels
 
     var body: some View {
         Page {
             BackHeader(title: "Duelle") { model.showHome() }
+            if let notice = account.info?.notice {
+                Label { Text(verbatim: notice) } icon: { Image(systemName: "info.circle.fill") }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Theme.card, in: .rect(cornerRadius: 18))
+            }
             ErrorNote(text: duels.errorText)
             if !duels.hasLoaded {
                 if duels.errorText == nil { ProgressView("Einen Moment …") }
@@ -162,6 +175,7 @@ private struct DuelRow: View {
 
     private var note: Text {
         switch duel.step {
+        case .frage where duel.isInvitation: Text("Will eine Revanche")
         case .kategorie, .frage: Text("Noch \(Text(duel.deadlineDate, style: .relative))")
         case .warten: duel.state == .sucht ? Text("Wartet auf Mitspieler") : Text("Runde \(duel.round) von 5")
         case .ende: Text(duel.outcomeTitle)
@@ -186,6 +200,7 @@ extension Duel {
 }
 
 private struct NewDuelView: View {
+    @Environment(Store.self) private var store
     @Environment(AccountModel.self) private var account
     @Environment(DuelModel.self) private var duels
     @State private var code = ""
@@ -199,20 +214,26 @@ private struct NewDuelView: View {
                 duels.isCreating = false
             }
             if let info = account.info, !info.unlocked {
-                Text(info.freeDuelsLeft > 0
-                     ? "Du hast noch \(info.freeDuelsLeft) von 3 Gratis-Duellen."
-                     : "Deine 3 Gratis-Duelle sind gespielt. Für weitere brauchst du die Vollversion.")
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(info.freeDuelsLeft > 0
+                         ? "Du hast noch \(info.freeDuelsLeft) von 3 Gratis-Duellen."
+                         : "Deine 3 Gratis-Duelle sind gespielt. Für weitere brauchst du die Vollversion.")
+                    if let price = store.product?.displayPrice {
+                        Text("Danach einmalig \(price), kein Abo.").font(.subheadline)
+                    }
+                    Button("Vollversion ansehen") { duels.needsPurchase = true }.bold().frame(minHeight: 44)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             ErrorNote(text: duels.errorText)
             choice("Zufallsgegner", "Du spielst sofort los, der Gegner kommt dazu.", "shuffle", .zufall)
             choice("Freund einladen", "Du bekommst einen Code zum Verschicken.", "person.2.fill", .freund)
             if account.info?.testDuels == true {
-                choice("Testgegner (Computer)", "Antwortet sofort. Zum Ausprobieren in der Testphase.", "cpu", .test)
+                choice("Testgegner (Computer)", "Antwortet sofort. Nur zum Testen.", "cpu", .test)
             }
             VStack(alignment: .leading, spacing: 10) {
                 Text("Du hast einen Code?").font(.headline)
-                TextField("Code eingeben", text: $code)
+                TextField("Code eingeben", text: $code, prompt: placeholder("Code eingeben"))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .submitLabel(.go)
@@ -223,6 +244,7 @@ private struct NewDuelView: View {
                     .disabled(!hasCode || duels.isBusy)
             }
         } footer: { EmptyView() }
+        .task { await store.load(isQuiet: true) }
         .scrollDismissesKeyboard(.interactively)
     }
 

@@ -21,12 +21,12 @@ struct PaywallView: View {
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text("Ohne Werbung. Für immer.")
+                Text("Einmal zahlen. Kein Abo.")
                     .font(.title3.bold())
                     .foregroundStyle(Theme.good)
                 VStack(alignment: .leading, spacing: 14) {
                     Label("So viele Duelle gegen Menschen, wie du willst", systemImage: "infinity")
-                    Label("Einmal zahlen, kein Abo", systemImage: "checkmark.seal.fill")
+                    Label("Gilt auf allen iPhones mit deinem Apple-Account", systemImage: "checkmark.seal.fill")
                     Label("Deine Zahlung hält die App werbefrei", systemImage: "heart.fill")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,10 +38,16 @@ struct PaywallView: View {
             } footer: {
                 if let product = store.product {
                     Button("Für \(product.displayPrice) freischalten") { Task { await store.buy() } }
-                        .buttonStyle(MainButtonStyle())
+                        .buttonStyle(MainButtonStyle(isWorking: store.isBusy))
                         .disabled(store.isBusy)
                 } else if store.errorText == nil {
                     ProgressView()
+                } else {
+                    Button("Noch einmal versuchen") {
+                        store.errorText = nil
+                        Task { await store.load() }
+                    }
+                    .buttonStyle(MainButtonStyle())
                 }
                 Button("Kauf wiederherstellen") { Task { await store.restore() } }
                     .buttonStyle(MainButtonStyle(prominent: false))

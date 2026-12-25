@@ -126,7 +126,7 @@ struct ChatView: View {
                         .frame(width: 44, height: 56)
                 }
             }
-            TextField("Nachricht", text: $text, axis: .vertical)
+            TextField("Nachricht", text: $text, prompt: placeholder("Nachricht"), axis: .vertical)
                 .lineLimit(1...4)
                 .fieldStyle()
                 .onChange(of: text) { if text.count > 300 { text = String(text.prefix(300)) } }
@@ -263,6 +263,8 @@ private struct ReportDialog: ViewModifier {
     @Environment(DuelModel.self) private var duels
     @Binding var isPresented: Bool
     @State private var isThanking = false
+    @State private var asksNote = false
+    @State private var note = ""
     let subject: DuelModel.ReportSubject
 
     private var isQuestion: Bool { if case .question = subject { true } else { false } }
@@ -272,27 +274,36 @@ private struct ReportDialog: ViewModifier {
             .confirmationDialog("Was stimmt nicht?", isPresented: $isPresented, titleVisibility: .visible) {
                 if isQuestion {
                     reason("Frage oder Antwort ist falsch", "frage-falsch")
-                    reason("Etwas anderes", "sonstiges")
+                    Button("Etwas anderes") { asksNote = true }
                 } else {
                     reason("Beleidigung oder Hetze", "beleidigung")
                     reason("Belästigung", "belaestigung")
                     reason("Sexuelle Inhalte", "sexuell")
                     reason("Drohung oder Gewalt", "gewalt")
                     reason("Werbung", "werbung")
-                    reason("Etwas anderes", "sonstiges")
+                    Button("Etwas anderes") { asksNote = true }
                 }
+                Button("Abbrechen", role: .cancel) {}
+            }
+            .alert("Was ist passiert?", isPresented: $asksNote) {
+                TextField("Kurze Beschreibung", text: $note)
+                Button("Melden") { send("sonstiges", note: String(note.prefix(500))) }
                 Button("Abbrechen", role: .cancel) {}
             }
             .alert("Danke für deine Meldung", isPresented: $isThanking) {
                 if !isQuestion { Button("Spieler blockieren", role: .destructive) { Task { _ = await duels.block() } } }
                 Button("Fertig", role: .cancel) {}
             } message: {
-                Text(isQuestion ? "Wir prüfen die Frage." : "Wir prüfen sie innerhalb von 24 Stunden.")
+                Text(isQuestion ? "Wir prüfen die Frage." : "Ein Mensch prüft sie, in der Regel innerhalb von 24 Stunden. Das Ergebnis bekommst du per E-Mail.")
             }
     }
 
     private func reason(_ title: LocalizedStringKey, _ code: String) -> some View {
-        Button(title) { Task { isThanking = await duels.report(subject, reason: code) } }
+        Button(title) { send(code) }
+    }
+
+    private func send(_ code: String, note: String? = nil) {
+        Task { isThanking = await duels.report(subject, reason: code, note: note) }
     }
 }
 

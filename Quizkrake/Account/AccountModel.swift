@@ -15,6 +15,9 @@ final class AccountModel {
     private(set) var info: AccountInfo?
     private(set) var isBusy = false
     var errorText: String?
+    /// Nach „Neuen Code senden“
+    private(set) var hasResentCode = false
+    private(set) var isCodeWrong = false
 
     private var api: API?
     private var appleNonce = ""
@@ -54,16 +57,28 @@ final class AccountModel {
 
     func requestCode(for email: String) async {
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let isAgain = status == .enterCode(email: email)
+        hasResentCode = false
         await run { api in
             try await api.perform("POST", "api/auth/email-otp/send-verification-otp", ["email": email, "type": "sign-in"])
             self.status = .enterCode(email: email)
+            self.hasResentCode = isAgain
         }
     }
 
     func signIn(code: String) async {
         guard case .enterCode(let email) = status else { return }
+        isCodeWrong = false
+        hasResentCode = false
         await run { api in
-            self.keep(try await api.signIn("api/auth/sign-in/email-otp", ["email": email, "otp": code.filter(\.isNumber)]))
+            do {
+                self.keep(try await api.signIn("api/auth/sign-in/email-otp", ["email": email, "otp": code.filter(\.isNumber)]))
+            } catch let error as ServerError where error == .wrongCode {
+                self.isCodeWrong = true
+                throw error
+            }
+            // Der Code ist verbraucht. Klappt das Laden nicht, geht es dort mit „Noch einmal versuchen“ weiter.
+            self.status = .loading
             try await self.loadProfile()
         }
     }
@@ -96,6 +111,7 @@ final class AccountModel {
             let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
             await run { api in
                 self.keep(try await api.signIn("api/auth/sign-in/social", body))
+                self.status = .loading
                 // Damit trennt der Server beim Löschen des Kontos auch die Verbindung zu Apple.
                 if let code { try? await self.request { try await $0.perform("POST", "api/apple-code", ["code": code]) } }
                 try await self.loadProfile()
@@ -129,6 +145,12 @@ final class AccountModel {
         guard isReady else { return }
         let body = ["favorites": favorites.map(\.rawValue).sorted()]
         try? await request { try await $0.perform("PUT", "api/settings", body) }
+    }
+
+    /// Hält auf dem Server fest, welcher Fassung der Nutzungsbedingungen das Konto zugestimmt hat.
+    func sync(terms: String) async {
+        guard isReady else { return }
+        try? await request { try await $0.perform("PUT", "api/settings", ["terms": terms]) }
     }
 
     func unblockAll() async {
@@ -179,6 +201,7 @@ final class AccountModel {
 
     private func forget() {
         api?.token = nil
+        PushCenter.shared.stop()
         TokenStore.delete()
         info = nil
         status = .signedOut

@@ -10,6 +10,8 @@ struct AccountInfo: Decodable, Equatable, Sendable {
     let freeDuelsLeft: Int
     let unlocked: Bool
     let testDuels: Bool
+    /// Hinweis des Betreibers, zum Beispiel auf eine Wartung
+    let notice: String?
 }
 
 struct Duel: Decodable, Identifiable, Equatable, Sendable {
@@ -59,6 +61,8 @@ struct Duel: Decodable, Identifiable, Equatable, Sendable {
     let deadline: Double
     let result: Result?
     let endReason: EndReason?
+    /// Eine Revanche, die ich noch ablehnen kann, ohne zu verlieren
+    let isInvitation: Bool
     let unread: Int
     let rounds: [Round]
 

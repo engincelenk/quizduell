@@ -78,17 +78,32 @@ extension TimeMode {
 
 struct MainButtonStyle: ButtonStyle {
     var prominent = true
+    /// Zeigt statt der Schrift, dass die App auf den Server wartet.
+    var isWorking = false
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.title3.bold())
-            .multilineTextAlignment(.center)
-            .foregroundStyle(prominent ? Theme.deep : .white)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(prominent ? Theme.coral : Theme.card, in: .rect(cornerRadius: 20))
-            .opacity(configuration.isPressed ? 0.75 : 1)
+        Face(configuration: configuration, prominent: prominent, isWorking: isWorking)
+    }
+
+    private struct Face: View {
+        @Environment(\.isEnabled) private var isEnabled
+        let configuration: Configuration
+        let prominent: Bool
+        let isWorking: Bool
+
+        var body: some View {
+            configuration.label
+                .opacity(isWorking ? 0 : 1)
+                .overlay { if isWorking { ProgressView().tint(prominent ? Theme.deep : .white) } }
+                .font(.title3.bold())
+                .multilineTextAlignment(.center)
+                .foregroundStyle(prominent ? Theme.deep : .white)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(prominent ? Theme.coral : Theme.card, in: .rect(cornerRadius: 20))
+                .opacity(configuration.isPressed ? 0.75 : isEnabled || isWorking ? 1 : 0.5)
+        }
     }
 }
 
@@ -146,5 +161,8 @@ struct BackHeader: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
         }
+        // Größer würde die Überschrift den halben Bildschirm füllen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityAction(.escape, action)
     }
 }

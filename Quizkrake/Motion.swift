@@ -6,7 +6,7 @@ struct BubblesView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if !reduceMotion {
+        if !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled {
             TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
                 Canvas { context, size in
                     let time = timeline.date.timeIntervalSinceReferenceDate

@@ -14,8 +14,9 @@ struct KrakeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+        let isStill = reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill)) { timeline in
+            let time = isStill ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Image(decorative: "krake-\(mood.rawValue)")
                 .resizable()
                 .scaledToFit()

@@ -2,6 +2,7 @@ import QuizCore
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(GameModel.self) private var model
     @Environment(AccountModel.self) private var account
     @Environment(DuelModel.self) private var duels
@@ -19,8 +20,10 @@ struct HomeView: View {
                 .font(.system(.largeTitle, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
             KrakeView(mood: .happy)
-                .frame(height: 230)
-            Text("Acht Arme, acht Kategorien. Bist du schlauer als der Krake?")
+                .frame(height: typeSize.isAccessibilitySize ? 120 : 230)
+            Text(model.stats.armCount == 0
+                 ? "Acht Arme, acht Kategorien. Bist du schlauer als der Krake?"
+                 : "Du hast \(model.stats.armCount) von 8 Armen gesammelt.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
             Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")

@@ -20,7 +20,9 @@ struct DuelView: View {
                 if duel.step != .ende || duel.opponent != nil {
                     SafetyMenu(duel: duel) {
                         if duel.step != .ende {
-                            Button("Aufgeben", systemImage: "flag.fill", role: .destructive) { confirmsResignation = true }
+                            Button(duel.isInvitation ? "Revanche ablehnen" : "Aufgeben", systemImage: "flag.fill", role: .destructive) {
+                                confirmsResignation = true
+                            }
                         }
                     }
                 }
@@ -58,12 +60,19 @@ struct DuelView: View {
         } footer: {
             if duel.step == .frage {
                 Button("Runde \(duel.round) spielen") { Task { await duels.playRound() } }
-                    .buttonStyle(MainButtonStyle())
+                    .buttonStyle(MainButtonStyle(isWorking: duels.isBusy))
                     .disabled(duels.isBusy)
+            }
+            if duel.step == .warten {
+                Button("Solange gegen den Kraken spielen") {
+                    duels.close()
+                    model.showSetup()
+                }
+                .buttonStyle(MainButtonStyle())
             }
             if duel.step == .ende, duel.state == .beendet, duel.opponent != nil {
                 Button("Revanche") { Task { await duels.rematch() } }
-                    .buttonStyle(MainButtonStyle())
+                    .buttonStyle(MainButtonStyle(isWorking: duels.isBusy))
                     .disabled(duels.isBusy)
             }
             if duel.opponent != nil {
@@ -75,13 +84,14 @@ struct DuelView: View {
             }
         }
         .overlay { if duel.result == .sieg { ConfettiView() } }
-        .confirmationDialog("Duell aufgeben?", isPresented: $confirmsResignation, titleVisibility: .visible) {
-            Button("Ja, aufgeben", role: .destructive) { Task { await duels.resign() } }
-            Button("Weiterspielen", role: .cancel) {}
+        .confirmationDialog(duel.isInvitation ? "Revanche ablehnen?" : "Duell aufgeben?", isPresented: $confirmsResignation, titleVisibility: .visible) {
+            Button(duel.isInvitation ? "Ja, ablehnen" : "Ja, aufgeben", role: .destructive) { Task { await duels.resign() } }
+            Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text(duel.state == .sucht ? "Die Suche wird beendet." : "Dein Gegner gewinnt dann.")
+            Text(duel.state == .sucht ? "Die Suche wird beendet." : duel.isInvitation ? "Niemand verliert, und dein Gratis-Duell bleibt dir." : "Dein Gegner gewinnt dann.")
         }
         .task(id: duel.step) {
+            if duel.step == .warten { await PushCenter.shared.checkPermission() }
             if duel.step == .ende, duel.endReason == .gespielt { model.play(duel.result == .sieg ? .sieg : .runde) }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
@@ -107,6 +117,19 @@ struct DuelView: View {
         case .ende:
             if let reason { Text(reason).multilineTextAlignment(.center) }
         case .warten: EmptyView()
+        }
+        if duel.isInvitation {
+            Text("\(duel.opponentName) will eine Revanche. Du kannst sie oben im Menü ablehnen, ohne zu verlieren.")
+                .multilineTextAlignment(.center)
+        }
+        if duel.step == .warten, PushCenter.shared.canAsk {
+            VStack(spacing: 12) {
+                Text("Sollen wir dir Bescheid geben, wenn du wieder dran bist?").multilineTextAlignment(.center)
+                Button("Ja, bitte") { Task { await PushCenter.shared.askForPermission() } }.bold().frame(minHeight: 44)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(Theme.card, in: .rect(cornerRadius: 20))
         }
         if let code = duel.code, duel.state == .sucht {
             VStack(spacing: 12) {
@@ -134,13 +157,15 @@ struct DuelView: View {
             case .sieg: "Du hast gewonnen!"
             case .niederlage: "Diesmal verloren"
             case .remis: "Unentschieden"
-            case nil: "Kein Gegner gefunden"
+            case nil: duel.opponent == nil ? "Kein Gegner gefunden" : "Keine Revanche"
             }
         }
     }
 
     private var reason: LocalizedStringKey? {
         switch (duel.endReason, duel.result) {
+        case (.frist, nil): "Niemand hat verloren. Die Revanche blieb 48 Stunden liegen."
+        case (.aufgabe, nil): duel.opponent == nil ? nil : "Niemand hat verloren. Die Revanche wurde abgelehnt."
         case (.frist, .sieg): "Dein Gegner hat 48 Stunden nicht gespielt."
         case (.frist, _): "Deine 48 Stunden sind abgelaufen."
         case (.aufgabe, .sieg): "Dein Gegner hat aufgegeben."
@@ -161,12 +186,15 @@ struct DuelView: View {
 
 struct DuelHeader: View {
     @Environment(DuelModel.self) private var duels
+    @State private var confirmsLeaving = false
     let duel: Duel
     let question: DuelQuestion
 
     var body: some View {
         HStack {
-            Button("Frage verlassen", systemImage: "xmark") { duels.leaveQuestion() }
+            Button("Frage verlassen", systemImage: "xmark") {
+                if duels.play?.solution == nil { confirmsLeaving = true } else { duels.leaveQuestion() }
+            }
                 .labelStyle(.iconOnly)
                 .font(.title3.bold())
                 .frame(width: 44, height: 44)
@@ -181,6 +209,13 @@ struct DuelHeader: View {
                 .font(.title3.bold())
                 .monospacedDigit()
                 .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .confirmationDialog("Frage verlassen?", isPresented: $confirmsLeaving, titleVisibility: .visible) {
+            Button("Verlassen", role: .destructive) { duels.leaveQuestion() }
+            Button("Weiterspielen", role: .cancel) {}
+        } message: {
+            Text("Die Zeit läuft weiter. Ohne Antwort zählt die Frage als falsch.")
         }
     }
 }
@@ -200,7 +235,7 @@ struct DuelQuestionView: View {
             answers: play.question.answers,
             chosen: play.chosen,
             solution: play.solution,
-            countdown: play.isWaiting ? nil : play.countdown,
+            countdown: play.countdown,
             isWaiting: play.isWaiting,
             inkedBy: play.question.inked ? duel.opponentName : nil,
             onReport: { isReporting = true },
@@ -209,24 +244,31 @@ struct DuelQuestionView: View {
             onNext: { Task { await duels.next() } }
         ) {
             DuelHeader(duel: duel, question: play.question)
+            ErrorNote(text: duels.errorText)
+        } extra: {
             switch play.ink {
             case .none: EmptyView()
             case .available:
-                Button { Task { await duels.spillInk() } } label: {
-                    Label("Tinte auf diese Frage spritzen", systemImage: "drop.fill")
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(Theme.card, in: .capsule)
+                VStack(spacing: 8) {
+                    Button { Task { await duels.spillInk() } } label: {
+                        Label("Tinte auf diese Frage spritzen", systemImage: "drop.fill")
+                            .bold()
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(Theme.card, in: .capsule)
+                    }
+                    .disabled(duels.isBusy)
+                    Text("Verdeckt deinem Gegner 5 Sekunden lang die Antworten. Einmal je Duell.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
                 }
-                .disabled(duels.isBusy)
-                .accessibilityHint("Verdeckt deinem Gegner 5 Sekunden lang die Antworten. Geht einmal je Duell.")
             case .spilled:
                 Label("Die Tinte sitzt!", systemImage: "drop.fill").font(.headline)
             }
         }
         .onChange(of: play.solution) { _, solution in
             guard let solution else { return }
-            model.play(play.chosen == nil ? .zeitUm : solution.isCorrect ? .richtig : .falsch)
+            model.play(play.chosen == nil || solution.isLate ? .zeitUm : solution.isCorrect ? .richtig : .falsch)
         }
         .reportDialog(isPresented: $isReporting, subject: .question(play.question.id))
     }

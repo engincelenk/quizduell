@@ -24,17 +24,29 @@ final class Store {
         }
     }
 
-    func load() async {
+    /// `isQuiet`: Wo der Preis nur nebenbei steht, stört eine Fehlermeldung.
+    func load(isQuiet: Bool = false) async {
         guard product == nil else { return }
         product = try? await Product.products(for: [Self.productID]).first
+        guard !isQuiet else { return }
         errorText = product == nil ? String(localized: "Der App Store antwortet gerade nicht. Bitte versuche es später noch einmal.") : nil
+    }
+
+    /// Holt Käufe nach, die bezahlt, aber noch nicht freigeschaltet sind, etwa weil das Netz ausfiel.
+    func redeemOpenPurchases() async {
+        for await result in Transaction.unfinished { try? await redeem(result) }
     }
 
     func buy() async {
         guard let product else { return }
         await run {
             switch try await product.purchase() {
-            case .success(let result): try await self.redeem(result)
+            case .success(let result):
+                do {
+                    try await self.redeem(result)
+                } catch ServerError.offline {
+                    self.errorText = String(localized: "Bezahlt. Wir schalten frei, sobald du wieder Internet hast.")
+                }
             case .pending: self.isPending = true
             case .userCancelled: break
             @unknown default: break

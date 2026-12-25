@@ -79,7 +79,7 @@ private struct SignInView: View {
             .frame(height: 56)
             .clipShape(.rect(cornerRadius: 20))
             Text("oder mit E-Mail").foregroundStyle(.white.opacity(0.8))
-            TextField("E-Mail-Adresse", text: $email)
+            TextField("E-Mail-Adresse", text: $email, prompt: placeholder("E-Mail-Adresse"))
                 .textContentType(.emailAddress)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -88,11 +88,12 @@ private struct SignInView: View {
                 .onSubmit(send)
                 .fieldStyle()
             ErrorNote(text: account.errorText)
+            ServerLink("Nutzungsbedingungen", path: "nutzungsbedingungen")
+            ServerLink("Datenschutz", path: "datenschutz")
         } footer: {
             Button("Code zusenden", action: send)
-                .buttonStyle(MainButtonStyle())
+                .buttonStyle(MainButtonStyle(isWorking: account.isBusy))
                 .disabled(!isPlausible || account.isBusy)
-                .opacity(isPlausible ? 1 : 0.5)
         }
     }
 
@@ -115,7 +116,7 @@ private struct CodeView: View {
             BackHeader(title: "Code eingeben") { account.changeEmail() }
             Text("Wir haben einen Code mit 6 Ziffern an \(email) geschickt. Er gilt 10 Minuten.")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            TextField("Code", text: $code)
+            TextField("Code", text: $code, prompt: placeholder("Code"))
                 .textContentType(.oneTimeCode)
                 .keyboardType(.numberPad)
                 .font(.title.monospacedDigit().bold())
@@ -123,18 +124,23 @@ private struct CodeView: View {
                 .focused($isFocused)
                 .fieldStyle()
             ErrorNote(text: account.errorText)
+            if account.hasResentCode {
+                Label("Ein neuer Code ist unterwegs. Der alte gilt nicht mehr.", systemImage: "paperplane.fill")
+                    .foregroundStyle(Theme.good)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Text("Nichts angekommen? Schau auch im Spam-Ordner nach.").font(.subheadline)
             Button("Neuen Code senden") { Task { await account.requestCode(for: email) } }
                 .disabled(account.isBusy)
         } footer: {
             Button("Anmelden") {
                 Task {
                     await account.signIn(code: code)
-                    if account.errorText != nil { code = "" }
+                    if account.isCodeWrong { code = "" }
                 }
             }
-                .buttonStyle(MainButtonStyle())
+                .buttonStyle(MainButtonStyle(isWorking: account.isBusy))
                 .disabled(!isComplete || account.isBusy)
-                .opacity(isComplete ? 1 : 0.5)
         }
         .onAppear { isFocused = true }
     }
@@ -152,13 +158,13 @@ private struct ProfileSummary: View {
             BackHeader(title: "Mein Konto", action: close)
             KrakeView(mood: .happy).frame(height: 160)
             Text(profile.nickname).font(.title.bold())
-            VStack(alignment: .leading, spacing: 12) {
+            if profile.ageGroup == .from16 { VStack(alignment: .leading, spacing: 12) {
                 line("Beruf", Text(profile.job.title), isShared: profile.shareJob)
                 line("Geschlecht", Text(profile.gender.title), isShared: profile.shareGender)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .background(Theme.card, in: .rect(cornerRadius: 20)) }
             if let info = account.info {
                 Text(info.login == "apple" ? "Angemeldet mit Apple" : "Angemeldet mit \(info.email)")
                     .font(.subheadline)
@@ -189,6 +195,9 @@ private struct ProfileSummary: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Der Platzhalter von iOS ist auf dunklem Grund kaum zu lesen.
+func placeholder(_ text: LocalizedStringKey) -> Text { Text(text).foregroundStyle(.white.opacity(0.75)) }
 
 extension View {
     func fieldStyle() -> some View {

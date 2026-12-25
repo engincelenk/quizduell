@@ -27,23 +27,35 @@ struct QuizkrakeApp: App {
                 .fontDesign(.rounded)
                 .tint(Theme.coral)
                 .onChange(of: model.favorites) { Task { await account.sync(favorites: model.favorites) } }
-                .onChange(of: account.isReady) { Task { await account.sync(favorites: model.favorites) } }
+                .onChange(of: account.isReady) { _, isReady in
+                    guard isReady else { return }
+                    Task {
+                        await account.sync(favorites: model.favorites)
+                        if model.acceptsRules { await account.sync(terms: GameModel.currentTerms) }
+                        await store.redeemOpenPurchases()
+                    }
+                    openWaitingDuel()
+                }
                 .onChange(of: PushCenter.shared.deviceToken) { _, token in
                     if let token { Task { await account.register(device: token) } }
                 }
                 .onChange(of: PushCenter.shared.openedDuel, initial: true) { _, id in
-                    guard let id else { return }
-                    PushCenter.shared.openedDuel = nil
+                    guard id != nil else { return }
                     model.showDuels()
-                    Task {
-                        await account.refresh()
-                        await duels.openFromNotification(id)
-                    }
+                    openWaitingDuel()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.resumeClock() } else { model.pauseClock() }
+            if phase == .active, account.isReady { Task { await store.redeemOpenPurchases() } }
         }
+    }
+
+    /// Beim Kaltstart ist das Konto noch nicht geladen. Die Mitteilung bleibt gemerkt, bis es so weit ist.
+    private func openWaitingDuel() {
+        guard account.isReady, let id = PushCenter.shared.openedDuel else { return }
+        PushCenter.shared.openedDuel = nil
+        Task { await duels.openFromNotification(id) }
     }
 }
 

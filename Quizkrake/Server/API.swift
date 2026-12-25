@@ -24,6 +24,12 @@ enum ServerError: LocalizedError, Equatable {
             case "zu-viele-duelle": String(localized: "Du hast schon 10 offene Duelle. Spiel erst eins davon zu Ende.")
             case "gesperrt": String(localized: "Dein Konto ist für Duelle gesperrt. Bei Fragen hilft dir die Seite „Hilfe“ in den Einstellungen.")
             case "gegner-weg": String(localized: "Dieser Gegner ist nicht mehr verfügbar.")
+            case "alter-gesperrt": String(localized: "Dein Alter kannst du hier nicht hochsetzen. Schreib uns über „Hilfe“ in den Einstellungen.")
+            case "name-zeichen": String(localized: "Bitte nimm für den Namen nur lateinische Buchstaben und Ziffern.")
+            case "name-vergeben": String(localized: "Dieser Name ist für uns reserviert. Bitte nimm einen anderen.")
+            case "mail-grenze": String(localized: "Heute wollen sehr viele mitspielen, wir können gerade keine Codes mehr verschicken. Nimm „Mit Apple anmelden“ oder versuche es morgen noch einmal.")
+            case "pause": String(localized: "Neue Duelle machen gerade Pause. Gegen den Kraken kannst du weiterspielen.")
+            case "update-noetig": String(localized: "Für Duelle brauchst du die neue Version. Bitte aktualisiere Quizkrake im App Store.")
             case "beleg-ungueltig": String(localized: "Der Kauf ließ sich nicht bestätigen. Tippe auf „Kauf wiederherstellen“.")
             default: String(localized: "Das hat nicht geklappt. Bitte versuche es später noch einmal.")
             }
@@ -42,6 +48,9 @@ struct API: Sendable {
     /// Kommt beim Bauen aus der Einstellung `SERVER_URL`. Ohne sie gibt es weder Anmeldung noch Duelle.
     static let serverURL: URL? = (Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String)
         .flatMap { $0.isEmpty ? nil : URL(string: $0) }
+
+    /// Damit der Server sehr alte Versionen um ein Update bitten kann.
+    private static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
 
     /// Ohne Cookies und Zwischenspeicher: Die Sitzung liegt nur im Schlüsselbund.
     private static let session: URLSession = {
@@ -84,6 +93,7 @@ struct API: Sendable {
             request.httpBody = try JSONEncoder().encode(body)
             request.setValue("application/json", forHTTPHeaderField: "content-type")
         }
+        request.setValue(Self.build, forHTTPHeaderField: "x-app-build")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
 
         let data: Data, response: URLResponse
