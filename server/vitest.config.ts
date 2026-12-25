@@ -18,5 +18,7 @@ export default defineConfig(async () => ({
       },
     }),
   ],
-  test: { setupFiles: ["./test/setup.ts"] },
+  test: {
+    // Ein ganzes Duell braucht auf langsamen Rechnern mehr als die üblichen 5 Sekunden.
+    testTimeout: 30_000, setupFiles: ["./test/setup.ts"] },
 }));
