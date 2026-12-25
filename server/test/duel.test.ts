@@ -3,49 +3,8 @@ import { exportPKCS8, generateKeyPair } from "jose";
 import { describe, expect, it } from "vitest";
 import app from "../src/index.ts";
 import { question } from "../src/questions.ts";
-import { call, changeAddress, db, mails, profile, pushes, signIn } from "./helpers.ts";
-
-let count = 0;
-interface Player { token: string; email: string; name: string }
-
-async function player(changes: Partial<Record<keyof typeof profile, unknown>> = {}): Promise<Player> {
-  const name = `Spieler ${++count}`;
-  const email = `spieler${count}@example.com`;
-  changeAddress();
-  const token = await signIn(email);
-  expect((await call("PUT", "/api/profile", { ...profile, nickname: name, ...changes }, token)).status).toBe(200);
-  return { token, email, name };
-}
-
-const post = (who: Player, path: string, body: unknown = {}) => call("POST", path, body, who.token);
-const get = (who: Player, path: string) => call("GET", path, undefined, who.token);
-const start = async (who: Player, body: unknown) => (await post(who, "/api/duels", body)).json;
-
-/** Spielt, bis der andere dran oder das Duell vorbei ist. */
-async function playTurn(who: Player, id: string, right = true) {
-  let duel = (await get(who, `/api/duels/${id}`)).json;
-  while (duel.step === "kategorie" || duel.step === "frage") {
-    if (duel.step === "kategorie") {
-      expect(duel.options).toHaveLength(3);
-      duel = (await post(who, `/api/duels/${id}/category`, { category: duel.options[0] })).json;
-    } else {
-      const shown = (await post(who, `/api/duels/${id}/question`)).json.question;
-      const { correctAnswer, wrongAnswers } = question(shown.id);
-      expect(shown.answers.toSorted()).toEqual([correctAnswer, ...wrongAnswers].toSorted());
-      const answer = right ? correctAnswer : wrongAnswers[0];
-      const result = (await post(who, `/api/duels/${id}/answer`, { questionId: shown.id, answer })).json;
-      expect(result.correct).toBe(right);
-      duel = result.duel;
-    }
-  }
-  return duel;
-}
-
-async function friends(a: Player, b: Player): Promise<string> {
-  const { id, code } = await start(a, { kind: "freund" });
-  expect((await post(b, "/api/duels/join", { code: code.toLowerCase() })).json.id).toBe(id);
-  return id;
-}
+import { call, db, mails, profile, pushes, signIn } from "./helpers.ts";
+import { friends, get, player, playTurn, post, start, type Player } from "./play.ts";
 
 describe("Duell", () => {
   it("läuft über fünf Runden mit Heimspielen und endet mit einem Ergebnis", async () => {
@@ -137,7 +96,10 @@ describe("Gegnersuche", () => {
     expect((await start(girl, { kind: "zufall" })).id).not.toBe(id);
     const other = await player({ gender: "weiblich", opponentGender: "divers" });
     expect((await start(other, { kind: "zufall" })).id).not.toBe(id);
-    const woman = await player({ gender: "weiblich" });
+    // Wer sein Geschlecht nicht zeigt, wird auch nicht gezielt zugelost. Sonst wäre es verraten.
+    const hidden = await player({ gender: "weiblich" });
+    expect((await start(hidden, { kind: "zufall" })).id).not.toBe(id);
+    const woman = await player({ gender: "weiblich", shareGender: true });
     expect((await start(woman, { kind: "zufall" })).id).toBe(id);
   });
 

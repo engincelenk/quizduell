@@ -1,6 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { bearer, emailOTP } from "better-auth/plugins";
 import { revokeAppleToken } from "./apple.ts";
+import { rememberBan } from "./ban.ts";
 import { leaveAllDuels } from "./duel.ts";
 import type { Env } from "./env.ts";
 import { sendLoginCode } from "./mail.ts";
@@ -25,6 +26,7 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
       deleteUser: {
         enabled: true,
         beforeDelete: async ({ id }) => {
+          await rememberBan(env, id);
           await leaveAllDuels(env.DB, id);
           await revokeAppleToken(env, id);
         },
@@ -51,7 +53,12 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
       }),
     ],
     rateLimit: { enabled: true, storage: "database", window: 60, max: 60 },
-    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] }, backgroundTasks: { handler: runInBackground } },
+    advanced: {
+      // Unsere Migrationen legen das Schema an. Die Prüfung bei jeder Anfrage kostet über 20 Abfragen.
+      database: { validateSchema: false },
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      backgroundTasks: { handler: runInBackground },
+    },
     telemetry: { enabled: false },
   } satisfies BetterAuthOptions;
 }

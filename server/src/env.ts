@@ -1,5 +1,8 @@
 export interface Env {
   DB: D1Database;
+  /** Bremsen je Anmeldung, siehe wrangler.jsonc */
+  API_LIMIT: RateLimit;
+  CODE_LIMIT: RateLimit;
   APPLE_BUNDLE_ID: string;
   /** Geheimnisse, nur per `wrangler secret put` oder lokal in `.dev.vars`. */
   AUTH_SECRET: string;
@@ -13,6 +16,8 @@ export interface Env {
   TEST_DUELS?: string;
   /** Fester Code für das Konto der App-Store-Prüfung. Ohne ihn gibt es dieses Konto nicht. */
   REVIEW_CODE?: string;
+  /** Höchstzahl der Codemails am Tag, passend zum Tarif von Resend. */
+  DAILY_LOGIN_MAILS?: string;
   /** Schlüssel für "Mit Apple anmelden", nötig zum Widerrufen beim Kontolöschen. */
   APPLE_TEAM_ID?: string;
   APPLE_KEY_ID?: string;

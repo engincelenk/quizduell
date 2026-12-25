@@ -12,10 +12,19 @@ const harmless = ["mongolei", "mongolisch", "mongole", "vergaser", "schwarzenegg
 const lookalikes: Record<string, string> = {
   "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i", "€": "e",
 };
+/** Kyrillische und griechische Zeichen, die wie lateinische aussehen */
+const foreign: Record<string, string> = {
+  а: "a", в: "b", с: "c", е: "e", н: "h", і: "i", ј: "j", к: "k", м: "m", о: "o", р: "p", ѕ: "s", т: "t", у: "y", х: "x",
+  α: "a", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+};
+
+/** Bringt Sonderformen wie Vollbreite auf normale Zeichen und entfernt unsichtbare. */
+export const normalized = (text: string) => text.normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, (char) => (char === "\n" ? char : ""));
+
+const latin = (text: string) => normalized(text).toLowerCase().replace(/[\u0370-\u04ff]/g, (char) => foreign[char] ?? char);
 
 const flatten = (text: string) =>
-  text
-    .toLowerCase()
+  latin(text)
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .normalize("NFKD")
     .replace(/[013457@$!€]/g, (char) => lookalikes[char]!)
@@ -28,7 +37,26 @@ export function isOffensive(text: string): boolean {
   return stems.some((stem) => flat.includes(stem) || squeezed.includes(stem.replace(/(.)\1+/g, "$1")));
 }
 
+const endings = "de|com|net|org|at|ch|io|me|app|info|eu|tv|gg|ly|xyz|online|shop|site|link|club|live|fun|top|biz|ru|pl|nl|fr|it|uk|us|cc|to|dev|page|chat";
+
 /** Links, E-Mail-Adressen und Telefonnummern führen aus der App heraus und sind deshalb gesperrt. */
-export const hasContactData = (text: string) =>
-  /https?:|www\.|\b[a-z0-9-]{2,}\.(de|com|net|org|at|ch|io|me|app|info|eu|tv|gg|ly)\b|\S+@\S+\.\S+/i.test(text) ||
-  /(?:\d[\s/().-]*){7,}/.test(text);
+export function hasContactData(text: string): boolean {
+  const plain = latin(text);
+  return (
+    /https?:|www\.|\S+@\S+\.\S+/.test(plain) ||
+    new RegExp(`\\b[a-z0-9-]{2,}\\.(${endings})\\b`).test(plain) ||
+    /\b[a-z0-9-]{2,}\.[a-z]{2,}\/\w/.test(plain) ||
+    /(?:\d[\s/().-]*){7,}/.test(plain)
+  );
+}
+
+const reserved = ["quizkrake", "support", "admin", "moderator", "moderation", "testgegner", "betreiber", "system", "offiziell"];
+
+/** Kürzel des Grundes, aus dem ein Spielername nicht geht. */
+export function nameProblem(name: string): string | null {
+  if (isOffensive(name)) return "beleidigend";
+  if (hasContactData(name)) return "kontaktdaten";
+  if (/[^\p{Script=Latin}\p{N} _.-]/u.test(name)) return "name-zeichen";
+  const flat = flatten(name);
+  return reserved.some((word) => flat.includes(word)) ? "name-vergeben" : null;
+}

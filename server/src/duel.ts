@@ -1,8 +1,8 @@
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
-import { isUnlocked } from "./purchase.ts";
-import { loadProfile, type Profile } from "./profile.ts";
-import { categories, homeCategory, pickQuestions, question, shuffled, type Category } from "./questions.ts";
+import { loadProfile, profileOf, type Profile, type ProfileRow } from "./profile.ts";
+import { categories, homeCategories, pickQuestions, question, shuffled, type Category } from "./questions.ts";
+import { loadSwitches } from "./switches.ts";
 
 export type Side = "a" | "b";
 export type Kind = "zufall" | "freund" | "test";
@@ -35,10 +35,12 @@ export interface DuelRow {
   ended_at: number | null;
   ink_a: string | null;
   ink_b: string | null;
+  rematch_of: string | null;
 }
 
-interface RoundRow { no: number; category: Category; home: number; questions: string }
+interface RoundRow { duel_id: string; no: number; category: Category; home: number; questions: string }
 interface AnswerRow {
+  duel_id: string;
   round: number; position: number; side: Side; shown_at: number; answered_at: number | null; answer: string | null; correct: number;
 }
 
@@ -59,18 +61,27 @@ export async function findDuel(db: D1Database, id: string, userId: string): Prom
   return { duel, side: sideOf(duel, userId) };
 }
 
-/** Beendet alles, dessen Frist abgelaufen ist. Mit `userId` nur die Duelle dieses Spielers. */
-export async function expireDuels(db: D1Database, now: number, userId?: string): Promise<void> {
+/** Eine Revanche, in der der Herausgeforderte noch keine Frage gesehen hat. Sie zählt für ihn nicht. */
+const isUnaccepted = "rematch_of IS NOT NULL AND NOT EXISTS (SELECT 1 FROM duel_answer x WHERE x.duel_id = duel.id AND x.side = 'b')";
+
+/**
+ * Beendet alles, dessen Frist abgelaufen ist, und liefert die beendeten laufenden Duelle.
+ * Mit `userId` nur die Duelle dieses Spielers.
+ */
+export async function expireDuels(db: D1Database, now: number, userId?: string): Promise<DuelRow[]> {
   const mine = userId ? "AND (player_a = ?2 OR player_b = ?2)" : "AND ?2 IS NULL";
-  await db.batch([
+  const [, ended] = await db.batch<DuelRow>([
     db.prepare(`UPDATE duel SET state = 'abgebrochen', ended_at = ?1 WHERE state = 'sucht' AND deadline < ?1 ${mine}`).bind(now, userId ?? null),
     db
       .prepare(
-        `UPDATE duel SET state = 'beendet', end_reason = 'frist', ended_at = ?1, winner = CASE turn WHEN 'a' THEN 'b' ELSE 'a' END
-         WHERE state = 'laeuft' AND deadline < ?1 ${mine}`,
+        `UPDATE duel SET end_reason = 'frist', ended_at = ?1,
+           state = CASE WHEN ${isUnaccepted} THEN 'abgebrochen' ELSE 'beendet' END,
+           winner = CASE WHEN ${isUnaccepted} THEN NULL WHEN turn = 'a' THEN 'b' ELSE 'a' END
+         WHERE state = 'laeuft' AND deadline < ?1 ${mine} RETURNING *`,
       )
       .bind(now, userId ?? null),
   ]);
+  return ended!.results;
 }
 
 /** Vor dem Löschen eines Kontos: Der Gegner gewinnt laufende Duelle, offene Suchen enden. */
@@ -89,27 +100,36 @@ export async function leaveAllDuels(db: D1Database, userId: string): Promise<voi
 
 // MARK: Beginnen
 
-export async function duelsUsed(db: D1Database, userId: string): Promise<number> {
-  const used = await db
-    .prepare("SELECT count(*) n FROM duel WHERE (player_a = ?1 OR player_b = ?1) AND state != 'abgebrochen' AND kind != 'test'")
+/**
+ * Duelle, die für einen Spieler zählen: alle selbst begonnenen oder angenommenen. Eine Revanche des Gegners erst,
+ * wenn er darin gespielt hat. So kann niemand die Gratis-Duelle eines anderen verbrauchen.
+ */
+const isMine = `(player_a = ?1 OR (player_b = ?1 AND NOT (${isUnaccepted})))`;
+const used = `(SELECT count(*) FROM duel WHERE ${isMine} AND state != 'abgebrochen' AND kind != 'test')`;
+const open = `(SELECT count(*) FROM duel WHERE ${isMine} AND state IN ('sucht', 'laeuft'))`;
+const hasPaid = "EXISTS (SELECT 1 FROM purchase WHERE user_id = ?1 AND revoked_at IS NULL)";
+/** Steht in jeder schreibenden Anweisung, damit gleichzeitige Anfragen die Grenzen nicht unterlaufen. ?1 ist der Spieler. */
+const hasRoom = `${open} < ${openLimit} AND (${used} < ${freeDuels} OR ${hasPaid})`;
+
+export const duelsUsed = async (db: D1Database, userId: string): Promise<number> =>
+  (await db.prepare(`SELECT ${used} n`).bind(userId).first<number>("n")) ?? 0;
+
+async function assertRoom(db: D1Database, userId: string, kind: Kind): Promise<void> {
+  const row = await db
+    .prepare(`SELECT ${open} open, ${used} used, ${hasPaid} paid`)
     .bind(userId)
-    .first<number>("n");
-  return used ?? 0;
+    .first<{ open: number; used: number; paid: number }>();
+  if (row!.open >= openLimit) throw new ApiError(409, "zu-viele-duelle");
+  if (kind !== "test" && row!.used >= freeDuels && !row!.paid) throw new ApiError(402, "kauf-noetig");
 }
 
 async function assertMayStart(env: Env, userId: string, kind: Kind): Promise<Profile> {
   const profile = await loadProfile(env.DB, userId);
   if (!profile) throw new ApiError(409, "profil-fehlt");
+  if ((await loadSwitches(env.DB)).off.has("duelle")) throw new ApiError(503, "pause");
   const banned = await env.DB.prepare("SELECT 1 FROM ban WHERE user_id = ? AND scope = 'alles'").bind(userId).first();
   if (banned) throw new ApiError(403, "gesperrt");
-  const open = await env.DB
-    .prepare("SELECT count(*) n FROM duel WHERE (player_a = ?1 OR player_b = ?1) AND state IN ('sucht', 'laeuft')")
-    .bind(userId)
-    .first<number>("n");
-  if ((open ?? 0) >= openLimit) throw new ApiError(409, "zu-viele-duelle");
-  if (kind !== "test" && (await duelsUsed(env.DB, userId)) >= freeDuels && !(await isUnlocked(env.DB, userId))) {
-    throw new ApiError(402, "kauf-noetig");
-  }
+  await assertRoom(env.DB, userId, kind);
   return profile;
 }
 
@@ -117,20 +137,24 @@ const isBlocked = "SELECT 1 FROM block WHERE (user_id = ?1 AND blocked = ?2) OR 
 export const areBlocked = async (db: D1Database, one: string, two: string) =>
   (await db.prepare(isBlocked).bind(one, two).first()) !== null;
 
-async function insertDuel(db: D1Database, duel: Pick<DuelRow, "kind" | "state" | "player_a"> & Partial<DuelRow>): Promise<string> {
+async function insertDuel(db: D1Database, duel: Pick<DuelRow, "kind" | "state"> & Partial<DuelRow> & { player_a: string }): Promise<string> {
   const id = crypto.randomUUID();
   const now = Date.now();
-  await db
+  const { meta } = await db
     .prepare(
-      `INSERT INTO duel (id, kind, state, code, player_a, player_b, chat_a, chat_b, deadline, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO duel (player_a, id, kind, state, code, player_b, chat_b, rematch_of, deadline, created_at)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+       WHERE ${duel.kind === "test" ? `${open} < ${openLimit}` : hasRoom}
+         AND NOT EXISTS (SELECT 1 FROM duel WHERE rematch_of = ?8 AND state = 'laeuft')`,
     )
     .bind(
-      id, duel.kind, duel.state, duel.code ?? null, duel.player_a, duel.player_b ?? null,
-      duel.chat_a ?? 0, duel.chat_b ?? 0, now + turnTime, now,
+      duel.player_a, id, duel.kind, duel.state, duel.code ?? null, duel.player_b ?? null, duel.chat_b ?? 0,
+      duel.rematch_of ?? null, now + turnTime, now,
     )
     .run();
-  return id;
+  if (meta.changes === 1) return id;
+  await assertRoom(db, duel.player_a, duel.kind);
+  throw new ApiError(409, "nicht-dran");
 }
 
 /** Sechs Zeichen ohne leicht verwechselbare. */
@@ -142,18 +166,19 @@ function inviteCode(): string {
 export async function startRandom(env: Env, userId: string): Promise<string> {
   const me = await assertMayStart(env, userId, "zufall");
   const now = Date.now();
-  // Wünsche müssen für beide passen. Unter 16 geht es nur mit Gegnern ohne Geschlechterwunsch.
+  // Wünsche müssen für beide passen. Gezielt suchen lassen sich nur Spieler, die ihr Geschlecht zeigen,
+  // sonst würde der Treffer es verraten. Unter 16 geht es nur mit Gegnern ohne Geschlechterwunsch.
   const candidate = await env.DB
     .prepare(
       `SELECT d.id FROM duel d JOIN profile p ON p.user_id = d.player_a
        WHERE d.kind = 'zufall' AND d.state = 'sucht' AND d.turn = 'b' AND d.deadline > ?1 AND d.player_a != ?2
-         AND (p.opponent_gender = 'egal' OR (p.opponent_gender = ?3 AND ?5 = '16+'))
-         AND (?4 = 'egal' OR (p.gender = ?4 AND p.age_group = '16+'))
+         AND (p.opponent_gender = 'egal' OR (p.opponent_gender = ?3 AND ?5 = '16+' AND ?6 = 1))
+         AND (?4 = 'egal' OR (p.gender = ?4 AND p.age_group = '16+' AND p.share_gender = 1))
          AND NOT EXISTS (SELECT 1 FROM block WHERE (user_id = ?2 AND blocked = d.player_a) OR (user_id = d.player_a AND blocked = ?2))
          AND NOT EXISTS (SELECT 1 FROM ban WHERE user_id = d.player_a AND scope = 'alles')
        ORDER BY d.created_at LIMIT 5`,
     )
-    .bind(now, userId, me.gender, me.opponentGender, me.ageGroup)
+    .bind(now, userId, me.gender, me.opponentGender, me.ageGroup, Number(me.shareGender))
     .all<{ id: string }>();
   for (const { id } of candidate.results) if (await join(env.DB, id, userId)) return id;
   return insertDuel(env.DB, { kind: "zufall", state: "sucht", player_a: userId });
@@ -161,7 +186,10 @@ export async function startRandom(env: Env, userId: string): Promise<string> {
 
 async function join(db: D1Database, id: string, userId: string): Promise<boolean> {
   const { meta } = await db
-    .prepare("UPDATE duel SET player_b = ?1, state = 'laeuft', code = NULL, deadline = ?2 WHERE id = ?3 AND state = 'sucht' AND player_b IS NULL")
+    .prepare(
+      `UPDATE duel SET player_b = ?1, state = 'laeuft', code = NULL, deadline = ?2
+       WHERE id = ?3 AND state = 'sucht' AND player_b IS NULL AND ${hasRoom}`,
+    )
     .bind(userId, Date.now() + turnTime, id)
     .run();
   return meta.changes === 1;
@@ -180,20 +208,32 @@ export async function joinFriend(env: Env, userId: string, code: string): Promis
     .first<DuelRow>();
   if (!duel?.player_a || (await areBlocked(env.DB, duel.player_a, userId))) throw new ApiError(404, "code-falsch");
   if (duel.player_a === userId) throw new ApiError(409, "eigener-code");
-  if (!(await join(env.DB, duel.id, userId))) throw new ApiError(404, "code-falsch");
+  if (!(await join(env.DB, duel.id, userId))) {
+    await assertRoom(env.DB, userId, "freund");
+    throw new ApiError(404, "code-falsch");
+  }
   return duel.id;
 }
 
+/** Je Duell läuft nur eine Revanche. Wer als Zweiter auf den Knopf tippt, landet in derselben. */
 export async function rematch(env: Env, userId: string, duelId: string): Promise<string> {
   const { duel, side } = await findDuel(env.DB, duelId, userId);
   if (duel.kind === "test") return startTest(env, userId);
+  const running = () =>
+    env.DB.prepare("SELECT id FROM duel WHERE rematch_of = ? AND state = 'laeuft'").bind(duelId).first<string>("id");
+  const existing = await running();
+  if (existing) return existing;
   await assertMayStart(env, userId, duel.kind);
   const opponent = playerOn(duel, other(side));
   if (duel.state !== "beendet" || !opponent || (await areBlocked(env.DB, userId, opponent))) throw new ApiError(409, "gegner-weg");
-  return insertDuel(env.DB, {
-    kind: duel.kind, state: "laeuft", player_a: userId, player_b: opponent,
-    chat_a: side === "a" ? duel.chat_a : duel.chat_b, chat_b: side === "a" ? duel.chat_b : duel.chat_a,
-  });
+  // Den freien Chat erlaubt jeder in jedem Duell neu.
+  try {
+    return await insertDuel(env.DB, { kind: duel.kind, state: "laeuft", player_a: userId, player_b: opponent, rematch_of: duelId });
+  } catch (error) {
+    const theirs = await running();
+    if (theirs) return theirs;
+    throw error;
+  }
 }
 
 /** Duell gegen einen offen als Computer benannten Testgegner, für Tests und die App-Store-Prüfung. */
@@ -206,7 +246,8 @@ export async function startTest(env: Env, userId: string): Promise<string> {
       .bind(testOpponent, "testgegner@quizkrake.invalid", new Date(now).toISOString()),
     env.DB
       .prepare(
-        `INSERT OR IGNORE INTO profile VALUES (?, 'Testgegner Computer', '16+', 'keine-angabe', 'gastronomie', '["kochen"]', 'egal', 0, 1, ?)`,
+        `INSERT OR IGNORE INTO profile
+           (user_id, nickname, age_group, gender, job, interests, opponent_gender, share_gender, share_job, updated_at) VALUES (?, 'Testgegner Computer', '16+', 'keine-angabe', 'gastronomie', '["kochen"]', 'egal', 0, 1, ?)`,
       )
       .bind(testOpponent, now),
   ]);
@@ -215,16 +256,22 @@ export async function startTest(env: Env, userId: string): Promise<string> {
 
 // MARK: Spielen
 
-async function loadBoard(db: D1Database, duelId: string) {
+async function loadBoards(db: D1Database, duelIds: string[]): Promise<Map<string, Board>> {
+  const ids = JSON.stringify(duelIds);
   const [rounds, answers] = await db.batch<RoundRow | AnswerRow>([
-    db.prepare("SELECT no, category, home, questions FROM duel_round WHERE duel_id = ? ORDER BY no").bind(duelId),
-    db.prepare("SELECT * FROM duel_answer WHERE duel_id = ? ORDER BY round, position").bind(duelId),
+    db.prepare("SELECT * FROM duel_round WHERE duel_id IN (SELECT value FROM json_each(?)) ORDER BY no").bind(ids),
+    db.prepare("SELECT * FROM duel_answer WHERE duel_id IN (SELECT value FROM json_each(?)) ORDER BY round, position").bind(ids),
   ]);
-  return new Board(
-    (rounds!.results as RoundRow[]).map((row) => ({ ...row, questions: JSON.parse(row.questions) as string[] })),
-    answers!.results as AnswerRow[],
-  );
+  return new Map(duelIds.map((id) => [
+    id,
+    new Board(
+      (rounds!.results as RoundRow[]).filter((row) => row.duel_id === id).map((row) => ({ ...row, questions: JSON.parse(row.questions) as string[] })),
+      (answers!.results as AnswerRow[]).filter((row) => row.duel_id === id),
+    ),
+  ]));
 }
+
+const loadBoard = async (db: D1Database, duelId: string) => (await loadBoards(db, [duelId])).get(duelId)!;
 
 class Board {
   readonly rounds: (Omit<RoundRow, "questions"> & { questions: string[] })[];
@@ -260,7 +307,7 @@ class Board {
   }
 }
 
-export async function loadFavorites(db: D1Database, userId: string | null): Promise<Category[]> {
+async function loadFavorites(db: D1Database, userId: string | null): Promise<Category[]> {
   const text = await db.prepare("SELECT favorites FROM settings WHERE user_id = ?").bind(userId).first<string>("favorites");
   return text ? (JSON.parse(text) as Category[]) : [];
 }
@@ -273,7 +320,7 @@ async function addRound(db: D1Database, duel: DuelRow, no: number, category: Cat
     )
     .bind(duel.player_a, duel.player_b ?? duel.player_a)
     .all<{ questions: string }>();
-  const seen = new Set(results.flatMap((row) => JSON.parse(row.questions) as string[]));
+  const seen = results.flatMap((row) => JSON.parse(row.questions) as string[]);
   await db
     .prepare("INSERT OR IGNORE INTO duel_round (duel_id, no, category, home, questions) VALUES (?, ?, ?, ?, ?)")
     .bind(duel.id, no, category, Number(home), JSON.stringify(pickQuestions(category, seen)))
@@ -284,8 +331,13 @@ export async function choose(db: D1Database, duel: DuelRow, side: Side, category
   const board = await loadBoard(db, duel.id);
   const { step, round } = board.step(duel, side);
   const picked = board.options(duel.id, await loadFavorites(db, playerOn(duel, side))).find((option) => option === category);
-  if (step !== "kategorie" || !picked) throw new ApiError(409, "nicht-dran");
+  if (step !== "kategorie" || !picked || round > roundCount) throw new ApiError(409, "nicht-dran");
   await addRound(db, duel, round, picked, false);
+}
+
+/** Wer eine Revanche annimmt, braucht dafür selbst ein freies Duell oder die Vollversion. */
+async function assertAccepts(db: D1Database, duel: DuelRow, side: Side, board: Board): Promise<void> {
+  if (duel.rematch_of && side === "b" && !board.answers.some((a) => a.side === "b")) await assertRoom(db, duel.player_b!, duel.kind);
 }
 
 /** Zeigt die nächste Frage. Ab dem ersten Zeigen läuft die Zeit, auch wenn die App geschlossen wird. */
@@ -294,6 +346,7 @@ export async function showQuestion(db: D1Database, duel: DuelRow, side: Side) {
     const board = await loadBoard(db, duel.id);
     const { step, round } = board.step(duel, side);
     if (step !== "frage") return null;
+    await assertAccepts(db, duel, side, board);
     const current = board.rounds.find((r) => r.no === round)!;
     const position = board.answered(side, round).length;
     const shown = board.answers.find((a) => a.side === side && a.round === round && a.position === position);
@@ -360,72 +413,91 @@ export async function recordAnswer(db: D1Database, duel: DuelRow, side: Side, an
   const inTime = now - shown.shown_at <= (answerSeconds + graceSeconds) * 1000;
   const counted = inTime ? answer : null;
   const correct = counted === correctAnswer;
-  const { meta } = await db
-    .prepare(
-      `UPDATE duel_answer SET answered_at = ?, answer = ?, correct = ?
-       WHERE duel_id = ? AND round = ? AND position = ? AND side = ? AND answered_at IS NULL`,
-    )
-    .bind(now, counted, Number(correct), duel.id, round, position, side)
-    .run();
-  const share = meta.changes === 1 && duel.kind !== "test" ? await countAnswer(db, id, correct) : null;
-  if (meta.changes === 1 && position === 2) await endRound(db, duel, side, round);
+  const [written] = await db.batch([
+    db
+      .prepare(
+        `UPDATE duel_answer SET answered_at = ?, answer = ?, correct = ?
+         WHERE duel_id = ? AND round = ? AND position = ? AND side = ? AND answered_at IS NULL`,
+      )
+      .bind(now, counted, Number(correct), duel.id, round, position, side),
+    ...(position === 2 ? [endRound(db, duel.id, side, round, now)] : []),
+  ]);
+  const isNew = written!.meta.changes === 1;
+  const share = isNew && duel.kind !== "test" ? await countAnswer(db, id, correct) : null;
+  if (isNew && position === 2) await addHomeRound(db, duel, side, round);
   const fresh = (await db.prepare("SELECT * FROM duel WHERE id = ?").bind(duel.id).first<DuelRow>())!;
-  return { correct, correctAnswer, explanation, share, canInk: mayInk(fresh, side, round), duel: fresh };
+  return { correct, correctAnswer, explanation, share, late: answer !== null && !inTime, canInk: mayInk(fresh, side, round), duel: fresh };
 }
 
-async function endRound(db: D1Database, duel: DuelRow, side: Side, no: number): Promise<void> {
-  const now = Date.now();
+/** Gibt nach der dritten Antwort den Zug ab oder beendet das Duell. Läuft im selben Schritt wie die Antwort. */
+function endRound(db: D1Database, duelId: string, side: Side, no: number, now: number): D1PreparedStatement {
+  const isComplete = `(SELECT count(*) FROM duel_answer WHERE duel_id = ?1 AND round = ?2 AND side = ?3 AND answered_at IS NOT NULL) = 3`;
   if (chooser(no) === side) {
-    await db
-      .prepare("UPDATE duel SET turn = ?, deadline = ? WHERE id = ? AND turn = ?")
-      .bind(other(side), now + turnTime, duel.id, side)
-      .run();
-    return;
+    return db
+      .prepare(`UPDATE duel SET turn = ?4, deadline = ?5 WHERE id = ?1 AND turn = ?3 AND state IN ('sucht', 'laeuft') AND ${isComplete}`)
+      .bind(duelId, no, side, other(side), now + turnTime);
   }
-  if (no === roundCount) {
-    const board = await loadBoard(db, duel.id);
-    const [a, b] = [board.score("a"), board.score("b")];
-    await db
-      .prepare("UPDATE duel SET state = 'beendet', end_reason = 'gespielt', ended_at = ?, winner = ? WHERE id = ? AND state = 'laeuft'")
-      .bind(now, a === b ? "remis" : a > b ? "a" : "b", duel.id)
-      .run();
-    return;
-  }
-  // Heimspiel: Runde 3 kommt aus dem Berufsfeld von B, Runde 4 aus dem von A.
+  const lead = `(SELECT sum(CASE side WHEN 'a' THEN correct ELSE -correct END) FROM duel_answer WHERE duel_id = ?1)`;
+  return db
+    .prepare(
+      `UPDATE duel SET state = 'beendet', end_reason = 'gespielt', ended_at = ?4,
+         winner = CASE sign(${lead}) WHEN 1 THEN 'a' WHEN -1 THEN 'b' ELSE 'remis' END
+       WHERE id = ?1 AND state = 'laeuft' AND ?2 = ${roundCount} AND ${isComplete}`,
+    )
+    .bind(duelId, no, side, now);
+}
+
+/** Heimspiel: Runde 3 kommt aus dem Gebiet von B, Runde 4 aus dem von A. Schon gespielte Kategorien fallen weg. */
+async function addHomeRound(db: D1Database, duel: DuelRow, side: Side, no: number): Promise<void> {
+  if (chooser(no) === side) return;
   const host = no + 1 === 3 ? duel.player_b : no + 1 === 4 ? duel.player_a : null;
   const profile = host ? await loadProfile(db, host) : null;
-  const category = profile ? homeCategory(profile) : undefined;
-  if (!category) return;
+  if (!profile) return;
   const board = await loadBoard(db, duel.id);
-  if (!board.rounds.some((round) => round.category === category)) await addRound(db, duel, no + 1, category, true);
+  const category = homeCategories(profile).find((wish) => !board.rounds.some((round) => round.category === wish));
+  if (category) await addRound(db, duel, no + 1, category, true);
 }
 
 export async function resign(db: D1Database, duel: DuelRow, side: Side): Promise<void> {
   await db
     .prepare(
       `UPDATE duel SET ended_at = ?1, code = NULL,
-         winner = CASE state WHEN 'laeuft' THEN ?2 END, end_reason = CASE state WHEN 'laeuft' THEN 'aufgabe' END,
-         state = CASE state WHEN 'laeuft' THEN 'beendet' ELSE 'abgebrochen' END
+         winner = CASE WHEN state = 'laeuft' AND NOT (${isUnaccepted}) THEN ?2 END,
+         end_reason = CASE state WHEN 'laeuft' THEN 'aufgabe' END,
+         state = CASE WHEN state = 'laeuft' AND NOT (${isUnaccepted}) THEN 'beendet' ELSE 'abgebrochen' END
        WHERE id = ?3 AND state IN ('sucht', 'laeuft')`,
     )
     .bind(Date.now(), other(side), duel.id)
     .run();
 }
 
-/** Der Testgegner spielt sofort, sobald er dran ist. */
+/** Der Testgegner spielt sofort, sobald er dran ist. Eine ganze Runde kostet ihn nur wenige Abfragen. */
 export async function playTestOpponent(db: D1Database, duelId: string): Promise<void> {
   for (;;) {
     const duel = await db.prepare("SELECT * FROM duel WHERE id = ?").bind(duelId).first<DuelRow>();
     if (duel?.kind !== "test") return;
     const board = await loadBoard(db, duelId);
-    const { step } = board.step(duel, "b");
+    const { step, round } = board.step(duel, "b");
     if (step === "kategorie") {
       await choose(db, duel, "b", board.options(duelId, [])[0]!);
     } else if (step === "frage") {
-      const shown = (await showQuestion(db, duel, "b"))!;
-      const { correctAnswer, wrongAnswers } = question(shown.id);
-      await recordAnswer(db, duel, "b", crypto.getRandomValues(new Uint8Array(1))[0]! < 150 ? correctAnswer : wrongAnswers[0]!);
-      if (mayInk(duel, "b", shown.round)) await spillInk(db, duel, "b", shown.id);
+      const now = Date.now();
+      const ids = board.rounds.find((r) => r.no === round)!.questions;
+      await db.batch([
+        ...ids.map((id, position) => {
+          const { correctAnswer, wrongAnswers } = question(id);
+          const correct = crypto.getRandomValues(new Uint8Array(1))[0]! < 150;
+          return db
+            .prepare(
+              `INSERT OR IGNORE INTO duel_answer (duel_id, round, position, side, shown_at, answered_at, answer, correct)
+               VALUES (?1, ?2, ?3, 'b', ?4, ?4, ?5, ?6)`,
+            )
+            .bind(duelId, round, position, now, correct ? correctAnswer : wrongAnswers[0]!, Number(correct));
+        }),
+        endRound(db, duelId, "b", round, now),
+      ]);
+      if (mayInk(duel, "b", round)) await spillInk(db, duel, "b", ids[0]!);
+      await addHomeRound(db, duel, "b", round);
     } else {
       return;
     }
@@ -434,38 +506,66 @@ export async function playTestOpponent(db: D1Database, duelId: string): Promise<
 
 // MARK: Ausgabe
 
-export async function describeDuel(db: D1Database, duel: DuelRow, side: Side) {
-  const board = await loadBoard(db, duel.id);
-  const opponentId = playerOn(duel, other(side));
-  const opponent = opponentId ? await loadProfile(db, opponentId) : null;
+export const describeDuel = async (db: D1Database, duel: DuelRow, side: Side) => (await describe(db, [{ duel, side }]))[0]!;
+
+/** Beschreibt beliebig viele Duelle mit gleich vielen Abfragen. Cloudflare begrenzt sie je Anfrage. */
+async function describe(db: D1Database, duels: { duel: DuelRow; side: Side }[]) {
+  if (duels.length === 0) return [];
+  const list = <T>(values: T[]) => JSON.stringify(values);
+  const me = playerOn(duels[0]!.duel, duels[0]!.side);
+  const [boards, [profiles, unread, settings]] = await Promise.all([
+    loadBoards(db, duels.map(({ duel }) => duel.id)),
+    db.batch<any>([
+      db
+        .prepare("SELECT * FROM profile WHERE user_id IN (SELECT value FROM json_each(?))")
+        .bind(list(duels.map(({ duel, side }) => playerOn(duel, other(side))).filter((id) => id !== null))),
+      db
+        .prepare(
+          `SELECT m.duel_id, count(*) n FROM message m JOIN duel d ON d.id = m.duel_id
+           WHERE m.duel_id IN (SELECT value FROM json_each(?1)) AND m.sender != ?2
+             AND m.id > CASE d.player_a WHEN ?2 THEN d.read_a ELSE d.read_b END GROUP BY m.duel_id`,
+        )
+        .bind(list(duels.map(({ duel }) => duel.id)), me),
+      db.prepare("SELECT favorites FROM settings WHERE user_id = ?").bind(me),
+    ]),
+  ]);
+  const profileById = new Map((profiles!.results as ProfileRow[]).map((row) => [row.user_id, profileOf(row)]));
+  const unreadById = new Map((unread!.results as { duel_id: string; n: number }[]).map((row) => [row.duel_id, row.n]));
+  const favorites = JSON.parse(settings!.results[0]?.favorites ?? "[]") as Category[];
+  return duels.map(({ duel, side }) =>
+    describeOne(duel, side, boards.get(duel.id)!, profileById.get(playerOn(duel, other(side)) ?? ""), unreadById.get(duel.id) ?? 0, favorites),
+  );
+}
+
+function describeOne(duel: DuelRow, side: Side, board: Board, opponent: Profile | undefined, unread: number, favorites: Category[]) {
   const { step, round } = board.step(duel, side);
   const isOver = step === "ende";
   // Gegnerantworten gibt es erst nach der eigenen Runde.
   const visible = board.rounds.filter((r) => isOver || board.isDone(side, r.no)).map((r) => r.no);
-  const unread = await db
-    .prepare("SELECT count(*) n FROM message WHERE duel_id = ? AND id > ? AND sender = ?")
-    .bind(duel.id, side === "a" ? duel.read_a : duel.read_b, opponentId ?? "")
-    .first<number>("n");
 
   return {
     id: duel.id,
     kind: duel.kind,
     state: duel.state,
     code: duel.code,
-    opponent: opponent && {
-      nickname: opponent.nickname,
-      job: opponent.shareJob ? opponent.job : null,
-      gender: opponent.shareGender ? opponent.gender : null,
-    },
+    opponent: opponent
+      ? {
+          nickname: opponent.nickname,
+          job: opponent.shareJob ? opponent.job : null,
+          gender: opponent.shareGender ? opponent.gender : null,
+        }
+      : null,
+    // Der Herausgeforderte kann eine Revanche ablehnen, ohne zu verlieren.
+    isInvitation: duel.rematch_of !== null && side === "b" && duel.state === "laeuft" && !board.answers.some((a) => a.side === "b"),
     step,
     round,
-    options: step === "kategorie" ? board.options(duel.id, await loadFavorites(db, playerOn(duel, side))) : [],
+    options: step === "kategorie" ? board.options(duel.id, favorites) : [],
     myScore: board.score(side),
     theirScore: board.score(other(side), visible),
     deadline: duel.deadline,
     result: duel.winner === null ? null : duel.winner === "remis" ? "remis" : duel.winner === side ? "sieg" : "niederlage",
     endReason: duel.end_reason,
-    unread: unread ?? 0,
+    unread,
     rounds: board.rounds.map((r) => ({
       no: r.no,
       category: r.category,
@@ -495,5 +595,5 @@ export async function listDuels(db: D1Database, userId: string) {
     )
     .bind(userId, Date.now() - 30 * 24 * 60 * 60 * 1000)
     .all<DuelRow>();
-  return Promise.all(results.map((duel) => describeDuel(db, duel, sideOf(duel, userId))));
+  return describe(db, results.map((duel) => ({ duel, side: sideOf(duel, userId) })));
 }

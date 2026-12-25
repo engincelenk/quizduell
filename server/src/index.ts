@@ -3,6 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { keepAppleToken } from "./apple.ts";
 import { createAuth, reviewEmail } from "./auth.ts";
+import { restoreBan } from "./ban.ts";
 import { allowChat, block, chatState, deleteOldData, listMessages, quickMessages, report, reportReasons, sendMessage, unblockAll } from "./chat.ts";
 import {
   choose, describeDuel, duelsUsed, expireDuels, findDuel, freeDuels, joinFriend, listDuels, playTestOpponent, recordAnswer,
@@ -10,13 +11,15 @@ import {
 } from "./duel.ts";
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
-import { isOffensive } from "./filter.ts";
-import { moderation } from "./moderation.ts";
+import { nameProblem } from "./filter.ts";
+import { reserveLoginMail } from "./mail.ts";
+import { administration, moderation } from "./moderation.ts";
 import { pages } from "./pages.ts";
-import { loadProfile, profileSchema, saveProfile } from "./profile.ts";
-import { pushMessage, pushProgress, remindPlayers } from "./push.ts";
+import { loadProfile, profileSchema, saveProfile, withoutSensitive } from "./profile.ts";
+import { pushExpired, pushJoined, pushMessage, pushProgress, remindPlayers } from "./push.ts";
 import { categories } from "./questions.ts";
 import { isUnlocked, savePurchase } from "./purchase.ts";
+import { loadSwitches } from "./switches.ts";
 
 type App = { Bindings: Env; Variables: { userId: string; email: string } };
 type C = Context<App>;
@@ -32,12 +35,58 @@ async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
   return parsed.data;
 }
 
-app.get("/health", (c) => c.json({ ok: true }));
+app.get("/health", async (c) => {
+  await c.env.DB.prepare("SELECT 1").first();
+  return c.json({ ok: true });
+});
 app.route("/meldung", moderation);
+app.route("/verwaltung", administration);
 app.route("/", pages);
 
 app.use("/api/*", bodyLimit({ maxSize: 64 * 1024 }));
-app.on(["GET", "POST"], "/api/auth/*", (c) => authFor(c).handler(c.req.raw));
+
+// Alte Versionen der App bitten wir um ein Update, statt sie mit unverständlichen Fehlern stehen zu lassen.
+app.use("/api/*", async (c, next) => {
+  const build = Number(c.req.header("x-app-build"));
+  if (build && build < (await loadSwitches(c.env.DB)).minBuild) throw new ApiError(426, "update-noetig");
+  await next();
+});
+
+const authHandler = (c: C) => authFor(c).handler(c.req.raw);
+
+/** Vor jeder Prüfung ist alles wie neu: keine Blockierungen, Käufe oder alten Duelle der letzten Prüfer. */
+const resetReviewAccount = (db: D1Database) => {
+  const id = `(SELECT id FROM "user" WHERE email = ?1)`;
+  return db.batch([
+    `DELETE FROM block WHERE user_id = ${id}`, `DELETE FROM purchase WHERE user_id = ${id}`, `DELETE FROM ban WHERE user_id = ${id}`,
+    `DELETE FROM duel WHERE player_a = ${id} OR player_b = ${id}`,
+  ].map((sql) => db.prepare(sql).bind(reviewEmail)));
+};
+
+// Nur diese Wege der Anmeldung nutzt die App. Alles andere aus der Bibliothek bleibt zu.
+app.post("/api/auth/email-otp/send-verification-otp", async (c) => {
+  const schema = z.strictObject({ email: z.email().max(254), type: z.literal("sign-in") });
+  const parsed = schema.safeParse(await c.req.raw.clone().json().catch(() => null));
+  if (!parsed.success) throw new ApiError(400, "ungueltig");
+  if (parsed.data.email.toLowerCase() !== reviewEmail) await reserveLoginMail(c.env, parsed.data.email);
+  return authHandler(c);
+});
+app.post("/api/auth/sign-in/email-otp", async (c) => {
+  const input = (await c.req.raw.clone().json().catch(() => null)) as { email?: unknown } | null;
+  const response = await authHandler(c);
+  if (response.ok && String(input?.email).toLowerCase() === reviewEmail) await resetReviewAccount(c.env.DB);
+  return response;
+});
+app.post("/api/auth/sign-in/social", authHandler);
+app.post("/api/auth/sign-out", authHandler);
+app.post("/api/auth/delete-user", authHandler);
+app.all("/api/auth/*", (c) => c.json({ error: "nicht-gefunden" }, 404));
+
+app.use("/api/*", async (c, next) => {
+  const key = c.req.header("authorization") ?? c.req.header("cf-connecting-ip") ?? "";
+  if (!(await c.env.API_LIMIT.limit({ key })).success) throw new ApiError(429, "zu-schnell");
+  await next();
+});
 
 app.use("/api/*", async (c, next) => {
   const session = await authFor(c).api.getSession({ headers: c.req.raw.headers });
@@ -53,18 +102,19 @@ const mayTest = (c: C) => c.env.TEST_DUELS === "1" || (c.env.REVIEW_CODE !== und
 
 app.get("/api/profile", async (c) => {
   const [db, userId] = [c.env.DB, c.get("userId")];
-  const [profile, apple, chatEnabled, used, unlocked] = await Promise.all([
+  const [profile, apple, chatEnabled, used, unlocked, { notice }] = await Promise.all([
     loadProfile(db, userId),
     db.prepare("SELECT 1 FROM account WHERE userId = ? AND providerId = 'apple'").bind(userId).first(),
     db.prepare("SELECT chat_enabled FROM settings WHERE user_id = ?").bind(userId).first<number>("chat_enabled"),
     duelsUsed(db, userId),
     isUnlocked(db, userId),
+    loadSwitches(db),
   ]);
   return c.json({
     profile,
     account: {
       login: apple ? "apple" : "email", email: c.get("email"), chatEnabled: chatEnabled !== 0,
-      freeDuelsLeft: Math.max(0, freeDuels - used), unlocked, testDuels: mayTest(c),
+      freeDuelsLeft: Math.max(0, freeDuels - used), unlocked, testDuels: mayTest(c), notice,
     },
   });
 });
@@ -74,21 +124,37 @@ app.put("/api/profile", async (c) => {
   if (!parsed.success) {
     return c.json({ error: "ungueltig", fields: [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))] }, 400);
   }
-  if (isOffensive(parsed.data.nickname)) throw new ApiError(422, "beleidigend");
-  await saveProfile(c.env.DB, c.get("userId"), parsed.data);
-  return c.json({ profile: parsed.data });
+  const [profile, userId] = [withoutSensitive(parsed.data), c.get("userId")];
+  const before = await loadProfile(c.env.DB, userId);
+  const problem = before?.nickname === profile.nickname ? null : nameProblem(profile.nickname);
+  if (problem) throw new ApiError(422, problem);
+  // Sonst könnte sich jeder unter 16 den Chat mit Fremden selbst freischalten.
+  if (before?.ageGroup === "13-15" && profile.ageGroup === "16+") throw new ApiError(403, "alter-gesperrt");
+  await saveProfile(c.env.DB, userId, profile);
+  if (!before) await restoreBan(c.env, userId);
+  return c.json({ profile });
 });
 
 app.put("/api/settings", async (c) => {
-  const { chatEnabled, favorites } = await body(
-    c, z.strictObject({ chatEnabled: z.boolean().optional(), favorites: z.array(z.enum(categories)).max(categories.length).optional() }),
+  const { chatEnabled, favorites, terms } = await body(
+    c,
+    z.strictObject({
+      chatEnabled: z.boolean().optional(),
+      favorites: z.array(z.enum(categories)).max(categories.length).optional(),
+      terms: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    }),
   );
   await c.env.DB
     .prepare(
-      `INSERT INTO settings (user_id, chat_enabled, favorites) VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'))
-       ON CONFLICT (user_id) DO UPDATE SET chat_enabled = coalesce(?2, chat_enabled), favorites = coalesce(?3, favorites)`,
+      `INSERT INTO settings (user_id, chat_enabled, favorites, terms_version, terms_at)
+       VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'), ?4, CASE WHEN ?4 IS NOT NULL THEN ?5 END)
+       ON CONFLICT (user_id) DO UPDATE SET chat_enabled = coalesce(?2, chat_enabled), favorites = coalesce(?3, favorites),
+         terms_at = CASE WHEN ?4 IS NULL OR ?4 = terms_version THEN terms_at ELSE ?5 END, terms_version = coalesce(?4, terms_version)`,
     )
-    .bind(c.get("userId"), chatEnabled === undefined ? null : Number(chatEnabled), favorites ? JSON.stringify(favorites) : null)
+    .bind(
+      c.get("userId"), chatEnabled === undefined ? null : Number(chatEnabled), favorites ? JSON.stringify(favorites) : null,
+      terms ?? null, Date.now(),
+    )
     .run();
   return c.json({ ok: true });
 });
@@ -111,10 +177,16 @@ app.delete("/api/blocks", async (c) => {
 
 app.post("/api/device", async (c) => {
   const { token } = await body(c, z.strictObject({ token: z.string().regex(/^[0-9a-f]{64,200}$/) }));
-  await c.env.DB
-    .prepare("INSERT INTO device VALUES (?1, ?2, ?3) ON CONFLICT (token) DO UPDATE SET user_id = ?2")
-    .bind(token, c.get("userId"), Date.now())
-    .run();
+  const [db, userId] = [c.env.DB, c.get("userId")];
+  await db.batch([
+    db
+      .prepare("INSERT INTO device VALUES (?1, ?2, ?3) ON CONFLICT (token) DO UPDATE SET user_id = ?2, created_at = ?3")
+      .bind(token, userId, Date.now()),
+    // Höchstens fünf Geräte je Konto
+    db
+      .prepare("DELETE FROM device WHERE user_id = ?1 AND token NOT IN (SELECT token FROM device WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 5)")
+      .bind(userId),
+  ]);
   return c.json({ ok: true });
 });
 
@@ -134,13 +206,19 @@ async function answerWithDuel(c: C, id: string) {
   return { ...(await describeDuel(c.env.DB, duel, side)), chat: await chatState(c.env.DB, duel, side) };
 }
 
+/** Beendet abgelaufene Duelle des Spielers und sagt den Gegnern Bescheid. */
+async function expireMine(c: C): Promise<void> {
+  const ended = await expireDuels(c.env.DB, Date.now(), c.get("userId"));
+  if (ended.length > 0) inBackground(c, pushExpired(c.env, ended));
+}
+
 async function current(c: C): Promise<{ duel: DuelRow; side: Side }> {
-  await expireDuels(c.env.DB, Date.now(), c.get("userId"));
+  await expireMine(c);
   return findDuel(c.env.DB, c.req.param("id")!, c.get("userId"));
 }
 
 app.get("/api/duels", async (c) => {
-  await expireDuels(c.env.DB, Date.now(), c.get("userId"));
+  await expireMine(c);
   return c.json({ duels: await listDuels(c.env.DB, c.get("userId")) });
 });
 
@@ -149,7 +227,7 @@ app.post("/api/duels", async (c) => {
     c, z.strictObject({ kind: z.enum(["zufall", "freund", "test", "revanche"]), duelId: z.string().optional() }),
   );
   const [env, userId] = [c.env, c.get("userId")];
-  await expireDuels(env.DB, Date.now(), userId);
+  await expireMine(c);
   if (kind === "test" && !mayTest(c)) throw new ApiError(403, "nicht-erlaubt");
   if (kind === "revanche" && !duelId) throw new ApiError(400, "ungueltig");
   const id =
@@ -157,12 +235,23 @@ app.post("/api/duels", async (c) => {
     : kind === "freund" ? await startWithFriend(env, userId)
     : kind === "test" ? await startTest(env, userId)
     : await rematch(env, userId, duelId!);
+  if (kind === "zufall") inBackground(c, announceJoin(c, id));
   return c.json(await answerWithDuel(c, id));
 });
 
+/** Meldet dem Eröffner, dass jemand dazugekommen ist. */
+async function announceJoin(c: C, id: string): Promise<void> {
+  const { duel, side } = await findDuel(c.env.DB, id, c.get("userId"));
+  if (side === "b") await pushJoined(c.env, duel);
+}
+
 app.post("/api/duels/join", async (c) => {
+  // Codes haben sechs Zeichen. Ohne Bremse ließen sie sich durchprobieren.
+  if (!(await c.env.CODE_LIMIT.limit({ key: c.get("userId") })).success) throw new ApiError(429, "zu-schnell");
   const { code } = await body(c, z.strictObject({ code: z.string().max(20) }));
-  return c.json(await answerWithDuel(c, await joinFriend(c.env, c.get("userId"), code)));
+  const id = await joinFriend(c.env, c.get("userId"), code);
+  inBackground(c, announceJoin(c, id));
+  return c.json(await answerWithDuel(c, id));
 });
 
 app.get("/api/duels/:id", async (c) => {
@@ -180,6 +269,8 @@ app.post("/api/duels/:id/category", async (c) => {
 app.post("/api/duels/:id/question", async (c) => {
   const { duel, side } = await current(c);
   const question = await showQuestion(c.env.DB, duel, side);
+  // War die Zeit der letzten Frage abgelaufen, ist jetzt vielleicht der Gegner dran.
+  if (!question) inBackground(c, findDuel(c.env.DB, duel.id, c.get("userId")).then((after) => pushProgress(c.env, duel, after.duel, side)));
   return c.json({ question, duel: await answerWithDuel(c, duel.id) });
 });
 
@@ -243,7 +334,7 @@ app.post("/api/duels/:id/block", async (c) => {
 app.post("/api/duels/:id/report", async (c) => {
   const { duel, side } = await current(c);
   const input = await body(
-    c, z.strictObject({ messageId: z.number().int().optional(), questionId: z.string().optional(), reason: z.enum(reportReasons) }),
+    c, z.strictObject({ messageId: z.number().int().optional(), questionId: z.string().optional(), reason: z.enum(reportReasons), note: z.string().trim().max(500).optional() }),
   );
   const { mail } = await report(c.env, new URL(c.req.url).origin, duel, side, input);
   inBackground(c, mail);
@@ -261,8 +352,11 @@ app.onError((error, c) => {
 export default {
   fetch: app.fetch,
   async scheduled(controller, env) {
-    await expireDuels(env.DB, controller.scheduledTime);
-    await remindPlayers(env, controller.scheduledTime);
-    await deleteOldData(env.DB, controller.scheduledTime);
+    const now = controller.scheduledTime;
+    // Erst das Pflichtprogramm. Scheitert eine Mitteilung, ist trotzdem alles gelöscht.
+    await deleteOldData(env.DB, now);
+    const ended = await expireDuels(env.DB, now);
+    await pushExpired(env, ended);
+    await remindPlayers(env, now);
   },
 } satisfies ExportedHandler<Env>;

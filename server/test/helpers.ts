@@ -8,6 +8,8 @@ export const apple = await generateKeyPair("RS256", { extractable: true });
 export let mails: { to: string[]; subject: string; text: string }[] = [];
 export let pushes: { aps: { alert: { body: string } } }[] = [];
 let address = 0;
+export let build: string | undefined;
+export const setBuild = (value: string | undefined) => void (build = value);
 
 beforeEach(() => {
   mails = [];
@@ -37,6 +39,7 @@ export async function call(method: string, path: string, body?: unknown, token?:
   const context = createExecutionContext();
   const headers = new Headers({ "cf-connecting-ip": `203.0.${address >> 8}.${address & 255}` });
   if (body !== undefined) headers.set("content-type", "application/json");
+  if (build) headers.set("x-app-build", build);
   if (token) headers.set("authorization", `Bearer ${token}`);
   const request = new Request(`http://localhost:8787${path}`, { method, headers, body: body === undefined ? null : JSON.stringify(body) });
   const response = await app.fetch(request, env as never, context);

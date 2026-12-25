@@ -20,30 +20,38 @@ async function accessKey(env: Env): Promise<string> {
   return cachedKey.text;
 }
 
-/** Schickt eine Mitteilung an alle Geräte. Eine neuere mit demselben `topic` ersetzt die alte. */
-async function push(env: Env, userId: string, text: string, duelId: string, topic: string): Promise<void> {
-  if (!isAppleConfigured(env)) return;
-  const { results } = await env.DB.prepare("SELECT token FROM device WHERE user_id = ?").bind(userId).all<{ token: string }>();
-  for (const { token } of results) {
+async function deliver(env: Env, token: string, text: string, duelId: string, topic: string): Promise<void> {
+  try {
     const response = await fetch(`https://api.push.apple.com/3/device/${token}`, {
       method: "POST",
       headers: {
         authorization: `bearer ${await accessKey(env)}`,
         "apns-topic": env.APPLE_BUNDLE_ID,
         "apns-push-type": "alert",
+        // Eine neuere Mitteilung mit derselben Kennung ersetzt die alte.
         "apns-collapse-id": `${topic}-${duelId}`,
         "apns-expiration": String(Math.floor(Date.now() / 1000) + 24 * 60 * 60),
       },
       body: JSON.stringify({ aps: { alert: { title: "Quizkrake", body: text }, sound: "default", "thread-id": duelId }, duelId }),
     });
-    if (response.ok) continue;
+    if (response.ok) return;
     const { reason } = await response.json<{ reason?: string }>().catch(() => ({ reason: undefined }));
     if (response.status === 410 || reason === "BadDeviceToken") {
       await env.DB.prepare("DELETE FROM device WHERE token = ?").bind(token).run();
     } else {
       console.error(`Mitteilung: ${response.status} ${reason}`);
     }
+  } catch (error) {
+    // Ein Gerät darf die anderen nicht aufhalten.
+    console.error("Mitteilung:", error);
   }
+}
+
+/** Schickt eine Mitteilung an alle Geräte eines Spielers. */
+async function push(env: Env, userId: string, text: string, duelId: string, topic: string): Promise<void> {
+  if (!isAppleConfigured(env)) return;
+  const { results } = await env.DB.prepare("SELECT token FROM device WHERE user_id = ?").bind(userId).all<{ token: string }>();
+  await Promise.all(results.map(({ token }) => deliver(env, token, text, duelId, topic)));
 }
 
 const nameOf = async (env: Env, duel: DuelRow, side: Side) => {
@@ -70,19 +78,41 @@ export async function pushMessage(env: Env, duel: DuelRow, side: Side): Promise<
   if (receiver && duel.kind !== "test") await push(env, receiver, `${await nameOf(env, duel, side)} hat dir geschrieben.`, duel.id, "chat");
 }
 
+/** Jemand hat die Einladung angenommen oder sich zur offenen Suche gesellt. */
+export async function pushJoined(env: Env, duel: DuelRow): Promise<void> {
+  if (duel.player_a) await push(env, duel.player_a, `${await nameOf(env, duel, "b")} spielt jetzt gegen dich.`, duel.id, "zug");
+}
+
+/** Sagt dem Sieger Bescheid, dass die Frist des Gegners abgelaufen ist. */
+export async function pushExpired(env: Env, duels: DuelRow[]): Promise<void> {
+  // Cloudflare begrenzt die Aufrufe je Durchlauf. Ohne Mitteilung steht das Ergebnis trotzdem in der App.
+  for (const duel of duels.filter((ended) => ended.state === "beendet" && ended.kind !== "test").slice(0, 5)) {
+    const side: Side = duel.winner === "a" ? "a" : "b";
+    const receiver = playerOn(duel, side);
+    if (receiver) await push(env, receiver, `${await nameOf(env, duel, other(side))} hat nicht gespielt. Du hast gewonnen!`, duel.id, "zug");
+  }
+}
+
 /** Erinnert einmal je Zug, zwölf Stunden vor Ablauf der Frist. */
 export async function remindPlayers(env: Env, now: number): Promise<void> {
+  if (!isAppleConfigured(env)) return;
+  // Alles in einer Abfrage, denn Abfragen und Aufrufe sind je Durchlauf begrenzt. Der Rest folgt eine Stunde später.
   const { results } = await env.DB
     .prepare(
-      `UPDATE duel SET reminded = deadline
-       WHERE id IN (SELECT id FROM duel WHERE state = 'laeuft' AND kind != 'test' AND deadline BETWEEN ?1 AND ?2
-         AND (reminded IS NULL OR reminded != deadline) LIMIT 200)
-       RETURNING *`,
+      `SELECT d.id, v.token, p.nickname FROM duel d
+       JOIN device v ON v.user_id = CASE d.turn WHEN 'a' THEN d.player_a ELSE d.player_b END
+       LEFT JOIN profile p ON p.user_id = CASE d.turn WHEN 'a' THEN d.player_b ELSE d.player_a END
+       WHERE d.state = 'laeuft' AND d.kind != 'test' AND d.deadline BETWEEN ?1 AND ?2 AND (d.reminded IS NULL OR d.reminded != d.deadline)
+       ORDER BY d.deadline LIMIT 30`,
     )
     .bind(now, now + 12 * 60 * 60 * 1000)
-    .all<DuelRow>();
-  for (const duel of results) {
-    const receiver = playerOn(duel, duel.turn);
-    if (receiver) await push(env, receiver, `Deine Zeit gegen ${await nameOf(env, duel, other(duel.turn))} läuft bald ab.`, duel.id, "zug");
-  }
+    .all<{ id: string; token: string; nickname: string | null }>();
+  if (results.length === 0) return;
+  await env.DB
+    .prepare("UPDATE duel SET reminded = deadline WHERE id IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(results.map((row) => row.id)))
+    .run();
+  await Promise.all(
+    results.map((row) => deliver(env, row.token, `Deine Zeit gegen ${row.nickname ?? "deinen Gegner"} läuft bald ab.`, row.id, "zug")),
+  );
 }

@@ -11,13 +11,14 @@ const leafMark = "060a2a864886f76364060b01";
 const intermediateMark = "060a2a864886f76364060201";
 
 export const isUnlocked = async (db: D1Database, userId: string) =>
-  (await db.prepare("SELECT 1 FROM purchase WHERE user_id = ?").bind(userId).first()) !== null;
+  (await db.prepare("SELECT 1 FROM purchase WHERE user_id = ? AND revoked_at IS NULL").bind(userId).first()) !== null;
 
 interface Transaction {
   bundleId: string;
   productId: string;
   originalTransactionId: string;
   environment: string;
+  purchaseDate?: number;
   revocationDate?: number;
 }
 
@@ -50,16 +51,17 @@ export async function verifyTransaction(jws: string, env: Env): Promise<Transact
 /** Ein Kauf gehört immer dem Konto, das ihn zuletzt vorgelegt hat. So klappt das Wiederherstellen. */
 export async function savePurchase(env: Env, userId: string, jws: string): Promise<boolean> {
   const transaction = await verifyTransaction(jws, env);
-  if (transaction.revocationDate) {
-    await env.DB.prepare("DELETE FROM purchase WHERE transaction_id = ?").bind(transaction.originalTransactionId).run();
-  } else {
-    await env.DB
-      .prepare(
-        `INSERT INTO purchase (transaction_id, user_id, environment, created_at) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (transaction_id) DO UPDATE SET user_id = ?2`,
-      )
-      .bind(transaction.originalTransactionId, userId, transaction.environment, Date.now())
-      .run();
-  }
+  await env.DB
+    .prepare(
+      // Ein alter Beleg hebt eine Erstattung nicht auf, ein neuer Kauf danach schon.
+      `INSERT INTO purchase (transaction_id, user_id, environment, created_at, revoked_at) VALUES (?1, ?2, ?3, ?4, ?5)
+       ON CONFLICT (transaction_id) DO UPDATE SET user_id = ?2,
+         revoked_at = CASE WHEN ?5 IS NOT NULL THEN ?5 WHEN revoked_at < ?6 THEN NULL ELSE revoked_at END`,
+    )
+    .bind(
+      transaction.originalTransactionId, userId, transaction.environment, Date.now(),
+      transaction.revocationDate ?? null, transaction.purchaseDate ?? 0,
+    )
+    .run();
   return isUnlocked(env.DB, userId);
 }

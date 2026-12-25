@@ -5,6 +5,7 @@ import { hasContactData, isOffensive } from "./filter.ts";
 import { sendModerationMail } from "./moderation.ts";
 import { loadProfile } from "./profile.ts";
 import { isQuestion, question } from "./questions.ts";
+import { loadSwitches } from "./switches.ts";
 
 export const quickMessages = ["viel-glueck", "gut-gespielt", "knapp", "schwere-frage", "wusstest-du", "revanche"] as const;
 export const reportReasons = ["beleidigung", "belaestigung", "sexuell", "gewalt", "werbung", "frage-falsch", "sonstiges"] as const;
@@ -23,24 +24,25 @@ export async function chatState(db: D1Database, duel: DuelRow, side: Side) {
   const opponent = playerOn(duel, other(side));
   const closed = { quick: false, free: false, canAllow: false, iAllowed: false, blocked: false, enabled: true };
   if (!opponent) return closed;
-  const [mine, theirs, blocked, banned, myProfile, theirProfile] = await Promise.all([
+  const [mine, theirs, blocked, banned, myProfile, theirProfile, { off }] = await Promise.all([
     chatEnabled(db, me),
     chatEnabled(db, opponent),
     areBlocked(db, me, opponent),
     db.prepare("SELECT 1 FROM ban WHERE user_id = ?").bind(me).first(),
     loadProfile(db, me),
     loadProfile(db, opponent),
+    loadSwitches(db),
   ]);
   const isOpen = duel.state === "laeuft" || (duel.ended_at ?? 0) > Date.now() - keepFor;
-  const quick = isOpen && mine && theirs && !blocked && !banned;
+  const quick = isOpen && !off.has("chat") && mine && theirs && !blocked && !banned;
   const oldEnough = myProfile?.ageGroup === "16+" && theirProfile?.ageGroup === "16+";
   const iAllowed = (side === "a" ? duel.chat_a : duel.chat_b) === 1;
   const theyAllowed = (side === "a" ? duel.chat_b : duel.chat_a) === 1;
   const isFriend = duel.kind === "freund";
   return {
     quick,
-    free: quick && (isFriend || (oldEnough && iAllowed && theyAllowed)),
-    canAllow: quick && !isFriend && oldEnough,
+    free: quick && (isFriend || (oldEnough && !off.has("freitext-zufall") && iAllowed && theyAllowed)),
+    canAllow: quick && !isFriend && oldEnough && !off.has("freitext-zufall"),
     iAllowed,
     blocked,
     enabled: mine,
@@ -124,7 +126,7 @@ export async function unblockAll(db: D1Database, userId: string): Promise<void> 
 
 export async function report(
   env: Env, origin: string, duel: DuelRow, side: Side,
-  input: { messageId?: number; questionId?: string; reason: string },
+  input: { messageId?: number; questionId?: string; reason: string; note?: string },
 ): Promise<{ mail: Promise<void> }> {
   const db = env.DB;
   const opponent = playerOn(duel, other(side));
@@ -151,19 +153,24 @@ export async function report(
   if ((today ?? 0) >= 30) throw new ApiError(429, "zu-schnell");
   const id = crypto.randomUUID();
   await db
-    .prepare("INSERT INTO report (id, reporter, reported, message_id, question_id, excerpt, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, me, isAboutQuestion ? null : opponent, input.messageId ?? null, input.questionId ?? null, excerpt, input.reason, Date.now())
+    .prepare("INSERT INTO report (id, reporter, reported, message_id, question_id, excerpt, reason, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, me, isAboutQuestion ? null : opponent, input.messageId ?? null, input.questionId ?? null, excerpt, input.reason, input.note || null, Date.now())
     .run();
-  return { mail: sendModerationMail(env, origin, id, input.reason, excerpt) };
+  return { mail: sendModerationMail(env, origin, id, input.reason, excerpt, input.note) };
 }
 
 export async function deleteOldData(db: D1Database, now: number): Promise<void> {
+  const day = 24 * 60 * 60 * 1000;
   const old = now - keepFor;
   await db.batch([
     db.prepare("DELETE FROM message WHERE duel_id IN (SELECT id FROM duel WHERE ended_at < ?)").bind(old),
     db.prepare("DELETE FROM duel WHERE state = 'abgebrochen' AND ended_at < ?").bind(old),
     db.prepare("DELETE FROM duel WHERE player_a IS NULL AND player_b IS NULL"),
-    db.prepare("DELETE FROM report WHERE state != 'offen' AND created_at < ?").bind(now - 6 * keepFor),
-    db.prepare("DELETE FROM verification WHERE expiresAt < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()),
+    db.prepare("DELETE FROM report WHERE created_at < ?").bind(now - 6 * keepFor),
+    db.prepare("DELETE FROM verification WHERE expiresAt < ?").bind(new Date(now - day).toISOString()),
+    db.prepare("DELETE FROM session WHERE expiresAt < ?").bind(new Date(now).toISOString()),
+    db.prepare("DELETE FROM rateLimit WHERE lastRequest < ?").bind(now - day),
+    db.prepare("DELETE FROM mail_log WHERE sent_at < ?").bind(now - day),
+    db.prepare("DELETE FROM ban_key WHERE expires_at < ?").bind(now),
   ]);
 }

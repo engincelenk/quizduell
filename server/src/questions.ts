@@ -9,6 +9,8 @@ export interface Question {
   correctAnswer: string;
   wrongAnswers: string[];
   explanation: string;
+  /** Kommt nicht mehr dran. Löschen darf man Fragen nie, alte Duelle verweisen auf sie. */
+  retired?: boolean;
 }
 
 export const categories = [
@@ -19,11 +21,12 @@ export type Category = (typeof categories)[number];
 const questions: Question[] = all;
 const byId = new Map(questions.map((question) => [question.id, question]));
 
-export function question(id: string): Question {
-  const found = byId.get(id);
-  if (!found) throw new Error(`Unbekannte Frage: ${id}`);
-  return found;
-}
+/** Eine unbekannte Frage darf keine Duell-Liste unbrauchbar machen. */
+export const question = (id: string): Question =>
+  byId.get(id) ?? {
+    id, category: "alltag", difficulty: "leicht", text: "Diese Frage gibt es nicht mehr.",
+    correctAnswer: "Richtig", wrongAnswers: ["Weiter", "Nächste", "Egal"], explanation: "Wir haben sie entfernt.",
+  };
 
 export const isQuestion = (id: string) => byId.has(id);
 
@@ -36,23 +39,36 @@ export function shuffled<T>(list: readonly T[]): T[] {
   return copy;
 }
 
-/** Eine leichte, eine mittlere und eine schwere Frage. Ungesehene kommen zuerst. */
-export function pickQuestions(category: Category, seen: Set<string>): string[] {
+/**
+ * Eine leichte, eine mittlere und eine schwere Frage. Ungesehene kommen zuerst, danach die am längsten zurückliegenden.
+ * `seen` beginnt mit den zuletzt gespielten Fragen.
+ */
+export function pickQuestions(category: Category, seen: string[]): string[] {
+  const age = new Map<string, number>();
+  seen.forEach((id, index) => age.has(id) || age.set(id, index));
   return ["leicht", "mittel", "schwer"].map((difficulty) => {
-    const pool = shuffled(questions.filter((q) => q.category === category && q.difficulty === difficulty));
-    const pick = pool.find((q) => !seen.has(q.id)) ?? pool[0];
+    const pool = shuffled(questions.filter((q) => q.category === category && q.difficulty === difficulty && !q.retired));
+    const pick = pool.toSorted((one, two) => (age.get(two.id) ?? Infinity) - (age.get(one.id) ?? Infinity) || 0)[0];
     if (!pick) throw new Error(`Keine Frage für ${category}, ${difficulty}`);
     return pick.id;
   });
 }
 
-const homeCategories: Partial<Record<Profile["job"], Category>> = {
+const jobCategories: Partial<Record<Profile["job"], Category>> = {
   "handwerk": "alltag", "technik-it": "wissenschaft", "gesundheit": "wissenschaft", "bildung": "kunstLiteratur",
   "gastronomie": "alltag", "handel": "alltag", "buero-recht": "geschichte", "kreativ-medien": "filmMusik",
   "verkehr-logistik": "erdkunde", "oeffentlicher-dienst": "geschichte", "landwirtschaft": "natur",
   "schule-studium": "wissenschaft",
 };
 
-/** Kategorie der Heimspiel-Runde. Ohne Freigabe des Berufs gibt es keine, denn sie würde ihn verraten. */
-export const homeCategory = (profile: Profile): Category | undefined =>
-  profile.shareJob ? homeCategories[profile.job] : undefined;
+const interestCategories: Record<Profile["interests"][number], Category> = {
+  "fussball": "sport", "fitness": "sport", "gaming": "wissenschaft", "kochen": "alltag", "reisen": "erdkunde", "musik": "filmMusik",
+  "filme-serien": "filmMusik", "buecher": "kunstLiteratur", "autos": "wissenschaft", "tiere-garten": "natur",
+  "technik": "wissenschaft", "mode": "kunstLiteratur",
+};
+
+/** Mögliche Kategorien der Heimspiel-Runde: erst der Beruf, aber nur mit Freigabe, weil sie ihn verraten würde. Dann Interessen. */
+export function homeCategories(profile: Profile): Category[] {
+  const job = profile.shareJob ? jobCategories[profile.job] : undefined;
+  return [...(job ? [job] : []), ...profile.interests.map((interest) => interestCategories[interest])];
+}
