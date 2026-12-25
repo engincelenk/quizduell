@@ -63,11 +63,14 @@ public struct SoloGame: Codable, Equatable, Sendable {
         return rounds.last?.turns[turnIndex]
     }
 
-    /// Punkte aus bereits beantworteten Fragen. Der Computer verrät sein Ergebnis erst am Rundenende.
+    /// Punkte aus bereits beantworteten Fragen. Der Computer deckt seine Antwort nach jeder Frage auf.
     public var playerScore: Int { rounds.reduce(0) { $0 + $1.playerScore } }
     public var computerScore: Int {
-        let visible = phase == .question || phase == .solution ? rounds.dropLast() : rounds[...]
-        return visible.reduce(0) { $0 + $1.computerScore }
+        var hidden = 0
+        if let round = rounds.last, phase == .question || phase == .solution {
+            hidden = round.turns.dropFirst(phase == .solution ? turnIndex + 1 : turnIndex).filter(\.computerIsCorrect).count
+        }
+        return rounds.reduce(0) { $0 + $1.computerScore } - hidden
     }
 
     public var outcome: Outcome? {

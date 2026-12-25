@@ -117,6 +117,6 @@ struct ReportAnswerCard: View {
                 .frame(width: 44, height: 44)
         }
         .padding(16)
-        .background(Theme.card, in: .rect(cornerRadius: 20))
+        .card()
     }
 }

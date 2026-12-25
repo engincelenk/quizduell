@@ -1,3 +1,4 @@
+import Foundation
 import QuizCore
 import Testing
 
@@ -29,5 +30,21 @@ import Testing
         var game = FamilyGame(players: [.init(name: "A", isChild: true), .init(name: "B")], from: bank, seen: seen, using: &rng)
         game.begin()
         #expect(game.question.category == .sport)
+    }
+
+    @Test func spielstandUeberlebtSpeichern() throws {
+        var rng = SeededGenerator(3)
+        let players = [FamilyGame.Player(name: "A"), FamilyGame.Player(name: "B")]
+        var game = FamilyGame(players: players, from: try QuestionBank.bundled(), seen: [], using: &rng)
+        game.begin()
+        game.submit(game.question.correctAnswer)
+        game.advance()
+        var copy = try JSONDecoder().decode(FamilyGame.self, from: JSONEncoder().encode(game))
+        #expect(copy.results(of: players[0]) == [true])
+        #expect(copy.results(of: players[1]).isEmpty)
+        #expect(copy.player == players[1])
+        #expect(copy.question == game.question)
+        copy.begin()
+        #expect(copy.phase == .question)
     }
 }

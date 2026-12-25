@@ -25,6 +25,8 @@ final class GameModel {
     private(set) var game: SoloGame?
     private(set) var countdown: Countdown?
     private(set) var stats = PlayerStats()
+    /// Gerade gewonnen, wird groß gefeiert
+    private(set) var newPearl: QuizCategory?
 
     var level = UserDefaults.standard.string(forKey: Key.level).flatMap(OpponentLevel.init(rawValue:)) ?? .mittel {
         didSet { defaults.set(level.rawValue, forKey: Key.level) }
@@ -74,6 +76,7 @@ final class GameModel {
     private var correctInARow = 0
     private var bank: QuestionBank
     private var bankLand: Land?
+    private var celebration: Task<Void, Never>?
     private var seen: [String] = []
     private var rng = SystemRandomNumberGenerator()
     private let defaults: UserDefaults
@@ -81,14 +84,14 @@ final class GameModel {
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
         static let noHaptics = "ohneVibration", terms = "nutzungsbedingungen", favorites = "lieblingsgebiete"
-        static let level = "staerke", timeMode = "bedenkzeit", land = "land", heard = "gehoerteDuelle"
+        static let level = "staerke", timeMode = "bedenkzeit", land = "land", family = "familienrunde", heard = "gehoerteDuelle"
     }
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
         defaults = .standard
         if arguments.contains("-frischerStart") {
-            [Key.game, Key.stats, Key.seen].forEach(defaults.removeObject(forKey:))
+            [Key.game, Key.stats, Key.seen, Key.family].forEach(defaults.removeObject(forKey:))
         }
         bank = Self.loadBank(nil)
         if arguments.contains("-frischerStart") {
@@ -100,6 +103,8 @@ final class GameModel {
         }
         sounds.isEnabled = isSoundOn
         stats = load(PlayerStats.self, Key.stats) ?? PlayerStats()
+        // Für das Bild im Bedientest bleibt die Feier stehen.
+        if arguments.contains("-perleZeigen") { newPearl = .kunstLiteratur }
         seen = defaults.stringArray(forKey: Key.seen) ?? []
         if let saved = load(SavedGame.self, Key.game) {
             game = saved.game
@@ -174,6 +179,12 @@ final class GameModel {
         return FamilyGame(players: players, from: bank, seen: seen, using: &rng)
     }
 
+    /// Eine angefangene Familienrunde übersteht auch das Beenden der App.
+    var savedFamilyGame: FamilyGame? {
+        get { load(FamilyGame.self, Key.family) }
+        set { if let newValue { store(newValue, Key.family) } else { defaults.removeObject(forKey: Key.family) } }
+    }
+
     func answer(_ answer: String?) {
         guard var game, game.submit(answer) else { return }
         playAnswer(isCorrect: game.currentTurn?.playerIsCorrect == true, isTimeout: answer == nil)
@@ -213,6 +224,14 @@ final class GameModel {
         stats.earnPearl(category)
         store(stats, Key.stats)
         sounds.play(.perle, after: delay)
+        celebration?.cancel()
+        celebration = Task {
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard !Task.isCancelled else { return }
+            newPearl = category
+            try? await Task.sleep(for: .seconds(2.6))
+            if !Task.isCancelled { newPearl = nil }
+        }
     }
 
     /// Trägt richtig beantwortete Länderfragen in den Kulturpass ein.

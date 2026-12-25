@@ -13,8 +13,7 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var model = model
-        Page {
-            BackHeader(title: "Einstellungen") { model.showHome() }
+        Page("Einstellungen", back: { model.showHome() }) {
             card {
                 Toggle("Ton", isOn: $model.isSoundOn)
                 Toggle("Vibration", isOn: $model.isHapticOn)
@@ -92,6 +91,6 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 12) { content() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .card()
     }
 }

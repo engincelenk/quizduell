@@ -9,7 +9,7 @@ struct PaywallView: View {
     var body: some View {
         ZStack {
             Theme.deep.ignoresSafeArea()
-            Page {
+            Page(header: {
                 HStack {
                     Spacer()
                     Button("Schließen", systemImage: "xmark") { dismiss() }
@@ -17,6 +17,7 @@ struct PaywallView: View {
                         .font(.title3.bold())
                         .frame(width: 44, height: 44)
                 }
+            }) {
                 KrakeView(mood: .happy).frame(height: 180)
                 Text("Unbegrenzt duellieren")
                     .font(.title.bold())
@@ -32,7 +33,7 @@ struct PaywallView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .background(Theme.card, in: .rect(cornerRadius: 20))
+                .card()
                 Text("Gegen den Kraken spielst du immer kostenlos.").multilineTextAlignment(.center)
                 if store.isPending { Text("Der Kauf wartet auf eine Bestätigung, zum Beispiel durch deine Familie.") }
                 ErrorNote(text: store.errorText)

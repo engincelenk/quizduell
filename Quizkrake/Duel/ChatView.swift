@@ -16,10 +16,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                BackHeader(title: "Chat") {
-                    duels.errorText = nil
-                    duels.isChatOpen = false
-                }
+                backHeader
                 SafetyMenu(duel: duel) {}
             }
             .padding(.horizontal, 20)
@@ -30,6 +27,7 @@ struct ChatView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
         }
+        .swipeBack(backHeader.action)
         .reportDialog(isPresented: $isReporting, subject: .message(reported ?? 0))
         .task {
             // Was beim Öffnen schon da ist, bleibt still.
@@ -41,6 +39,13 @@ struct ChatView: View {
                 if duels.chat != nil { isLoaded = true }
                 try? await Task.sleep(for: .seconds(4))
             }
+        }
+    }
+
+    private var backHeader: BackHeader {
+        BackHeader(title: "Chat") {
+            duels.errorText = nil
+            duels.isChatOpen = false
         }
     }
 

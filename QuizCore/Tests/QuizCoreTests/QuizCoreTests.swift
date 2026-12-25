@@ -179,15 +179,17 @@ private func play(
         #expect(chosenByComputer == [false, true, false, true, false])
     }
 
-    @Test func computerPunkteBleibenBisRundenendeVerdeckt() throws {
+    @Test func computerDecktNachJederFrageAuf() throws {
         let bank = try QuestionBank.bundled()
         var rng = SeededGenerator(7)
         var game = SoloGame(level: .schwer, using: &rng)
         game.start(game.options[0], from: bank, seen: [], using: &rng)
-        #expect(game.computerScore == 0)
-        for _ in 0..<3 {
+        let turns = game.rounds[0].turns
+        #expect(turns.filter(\.computerIsCorrect).count > 0)
+        for index in 0..<3 {
+            #expect(game.computerScore == turns.prefix(index).filter(\.computerIsCorrect).count)
             game.submit(nil)
-            #expect(game.computerScore == 0)
+            #expect(game.computerScore == turns.prefix(index + 1).filter(\.computerIsCorrect).count)
             game.advance(using: &rng)
         }
         #expect(game.phase == .roundResult)
