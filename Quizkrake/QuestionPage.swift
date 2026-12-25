@@ -94,6 +94,7 @@ struct QuestionPage<Header: View, Extra: View>: View {
         .task { await waitForInk() }
         .onAppear {
             questionFocused = true
+            model.play(isInked ? .tinte : .wischen)
             firstCountdown = countdown
             if isInked, let inkedBy {
                 AccessibilityNotification.Announcement(String(localized: "Tinte von \(inkedBy)! Die Antworten erscheinen gleich.")).post()
@@ -254,7 +255,7 @@ struct AnswerButton: View {
             .background(background, in: .rect(cornerRadius: 18))
             .contentShape(.rect)
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonLook())
         .phaseAnimator([0, 1, 2, 3, 4], trigger: state) { view, step in
             view
                 .offset(x: state == .wrong && !reduceMotion ? [0, -9, 9, -5, 0][step] : 0)

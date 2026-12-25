@@ -49,7 +49,10 @@ struct FamilyView: View {
                             .submitLabel(.done)
                             .fieldStyle()
                         if players.count > FamilyGame.playerCount.lowerBound {
-                            Button("Spieler entfernen", systemImage: "minus.circle.fill") { players.removeAll { $0.id == player.id } }
+                            Button("Spieler entfernen", systemImage: "minus.circle.fill") {
+                                model.play(.zurueck)
+                                players.removeAll { $0.id == player.id }
+                            }
                                 .labelStyle(.iconOnly)
                                 .font(.title2)
                                 .frame(width: 44, height: 44)
@@ -61,7 +64,10 @@ struct FamilyView: View {
                 .background(Theme.card, in: .rect(cornerRadius: 20))
             }
             if players.count < FamilyGame.playerCount.upperBound {
-                Button("Spieler hinzufügen", systemImage: "plus.circle.fill") { players.append(FamilyGame.Player()) }
+                Button("Spieler hinzufügen", systemImage: "plus.circle.fill") {
+                    model.play(.tippen)
+                    players.append(FamilyGame.Player())
+                }
                     .font(.headline)
                     .frame(minHeight: 44)
             }
@@ -82,11 +88,13 @@ struct FamilyView: View {
     private func start() {
         UserDefaults.standard.set(try? JSONEncoder().encode(players), forKey: Self.key)
         game = model.familyGame(players)
+        model.play(.los)
     }
 
     // MARK: Spiel
 
     private func leave() {
+        model.play(.zurueck)
         game = nil
         countdown = nil
     }
@@ -146,7 +154,7 @@ struct FamilyView: View {
             },
             onNext: {
                 self.game?.advance()
-                if self.game?.phase == .finished { model.play(.sieg) }
+                model.play(self.game?.phase == .finished ? .sieg : .dran)
             }
         ) {
             header(game)

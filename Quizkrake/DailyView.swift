@@ -124,7 +124,12 @@ struct DailyView: View {
             if daily.currentStreak > 0 { StreakLabel(count: daily.currentStreak) }
             ErrorNote(text: daily.errorText)
         } footer: {
-            Button("Los geht’s") { Task { await daily.start(model.timeMode) } }
+            Button("Los geht’s") {
+                Task {
+                    await daily.start(model.timeMode)
+                    if daily.isPlaying { model.play(.los) }
+                }
+            }
                 .buttonStyle(MainButtonStyle(isWorking: daily.isLoading))
                 .disabled(daily.isLoading)
                 .accessibilityIdentifier("tagesquiz-los")
@@ -162,12 +167,12 @@ private struct DailyQuestionView: View {
             onTick: { model.tick() },
             onAnswer: { answer in
                 guard let isCorrect = daily.answer(answer) else { return }
-                model.play(isCorrect ? .richtig : answer == nil ? .zeitUm : .falsch)
+                model.playAnswer(isCorrect: isCorrect, isTimeout: answer == nil)
                 model.markSeen([question.id])
             },
             onNext: {
                 daily.advance(model.timeMode)
-                if !daily.isPlaying { model.play(.runde) }
+                if !daily.isPlaying { model.play(quiz.score == quiz.questions.count ? .sieg : .serie) }
             }
         ) {
             HStack {
@@ -223,7 +228,7 @@ private struct DailyResultView: View {
             ShareLink(item: String(localized: "Mein Tagesquiz in der App Quizkrake: \(quiz.score) von \(quiz.questions.count)") + "\n" + quiz.dots) {
                 Label("Ergebnis teilen", systemImage: "square.and.arrow.up")
             }
-            .buttonStyle(MainButtonStyle())
+            .buttonStyle(MainButtonLook())
             Button("Zum Start") { model.showHome() }.buttonStyle(MainButtonStyle(prominent: false))
         }
         .overlay { if quiz.score == quiz.questions.count { ConfettiView() } }

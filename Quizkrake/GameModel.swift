@@ -14,7 +14,14 @@ final class GameModel {
         var countdown: Countdown?
     }
 
-    private(set) var screen: Screen = .home
+    private(set) var screen: Screen = .home {
+        didSet {
+            guard screen != oldValue else { return }
+            correctInARow = 0
+            // Der Spielbeginn hat einen eigenen Ton.
+            if screen != .game { sounds.play(screen == .home ? .zurueck : .wischen) }
+        }
+    }
     private(set) var game: SoloGame?
     private(set) var countdown: Countdown?
     private(set) var stats = PlayerStats()
@@ -31,6 +38,7 @@ final class GameModel {
         didSet {
             sounds.isEnabled = isSoundOn
             defaults.set(!isSoundOn, forKey: Key.muted)
+            sounds.play(.auswahl)
         }
     }
 
@@ -61,7 +69,8 @@ final class GameModel {
 
     func acceptRules() { acceptedTerms = Self.currentTerms }
 
-    private let sounds = SoundPlayer()
+    private let sounds = SoundPlayer.shared
+    private var correctInARow = 0
     private var bank: QuestionBank
     private var bankLand: Land?
     private var seen: [String] = []
@@ -130,6 +139,7 @@ final class GameModel {
     func continueGame() {
         guard hasOpenGame else { return }
         screen = .game
+        sounds.play(.wischen)
         resumeClock()
     }
 
@@ -139,6 +149,8 @@ final class GameModel {
         game = SoloGame(level: level, land: land, favorites: favorites, using: &rng)
         countdown = nil
         screen = .game
+        correctInARow = 0
+        sounds.play(.los)
         save()
     }
 
@@ -146,7 +158,6 @@ final class GameModel {
         guard var game else { return }
         useBank(for: game.land)
         guard game.start(category, from: bank, seen: seen, using: &rng) else { return }
-        sounds.play(.auswahl)
         self.game = game
         beginQuestion()
     }
@@ -164,7 +175,7 @@ final class GameModel {
 
     func answer(_ answer: String?) {
         guard var game, game.submit(answer) else { return }
-        sounds.play(answer == nil ? .zeitUm : game.currentTurn?.playerIsCorrect == true ? .richtig : .falsch)
+        playAnswer(isCorrect: game.currentTurn?.playerIsCorrect == true, isTimeout: answer == nil)
         if let turn = game.currentTurn, turn.playerIsCorrect { know([turn.question.id]) }
         self.game = game
         countdown = nil
@@ -178,12 +189,19 @@ final class GameModel {
         if game.phase == .question {
             beginQuestion()
         } else if game.phase == .roundResult {
-            sounds.play(.runde)
-            if let round = game.rounds.last, round.playerScore == round.turns.count { earnPearl(round.category) }
+            if let round = game.rounds.last {
+                if round.playerScore == round.turns.count, !stats.hasPearl(round.category) {
+                    earnPearl(round.category)
+                } else {
+                    sounds.play(round.playerScore < round.computerScore ? .rundeVerloren : .runde)
+                }
+            }
         } else if game.phase == .finished {
             sounds.play(game.outcome == .win ? .sieg : game.outcome == .loss ? .niederlage : .runde)
             stats.record(game)
             store(stats, Key.stats)
+        } else {
+            sounds.play(game.computerChoice == nil ? .karten : .krake)
         }
         save()
     }
@@ -193,22 +211,40 @@ final class GameModel {
         guard !stats.hasPearl(category) else { return }
         stats.earnPearl(category)
         store(stats, Key.stats)
+        sounds.play(.perle)
     }
 
     /// Trägt richtig beantwortete Länderfragen in den Kulturpass ein.
     func know(_ ids: [String]) {
         var isNew = false
+        let stamps = earnedStamps
         for id in ids where stats.know(id) { isNew = true }
-        if isNew { store(stats, Key.stats) }
+        guard isNew else { return }
+        store(stats, Key.stats)
+        // Kommt zusammen mit dem Ton für die richtige Antwort.
+        if earnedStamps != stamps { sounds.play(.stempel, after: 0.7) }
     }
 
-    // MARK: Uhr
+    private var earnedStamps: [Stamp?] { Land.allCases.map { Stamp.earned(for: stats.known(in: $0)) } }
+
+    // MARK: Ton und Uhr
 
     func remaining(at date: Date) -> TimeInterval? { countdown?.remaining(at: date) }
 
     func tick() { sounds.play(.tick) }
 
     func play(_ effect: SoundPlayer.Effect) { sounds.play(effect) }
+
+    /// Mehrere richtige Antworten in Folge klingen immer höher.
+    func playAnswer(isCorrect: Bool, isTimeout: Bool) {
+        correctInARow = isCorrect ? correctInARow + 1 : 0
+        switch correctInARow {
+        case 0: sounds.play(isTimeout ? .zeitUm : .falsch)
+        case 1: sounds.play(.richtig)
+        case 2: sounds.play(.richtig2)
+        default: sounds.play(.richtig3)
+        }
+    }
 
     func pauseClock() {
         guard countdown?.isRunning == true else { return }

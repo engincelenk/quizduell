@@ -3,15 +3,28 @@ import AVFoundation
 /// Spielt kurze Effekte. Achtet auf den Stummschalter und lässt fremde Musik weiterlaufen.
 @MainActor
 final class SoundPlayer {
+    /// Jeder Effekt heißt wie seine Datei im Ordner Sounds.
     enum Effect: String, CaseIterable {
-        case auswahl, richtig, falsch, tick, runde, sieg, niederlage
+        // Bedienung
+        case tippen, karte, karten, auswahl, wischen, zurueck
+        // Spiel
+        case los, richtig, falsch, tick, tinte, dran, krake
+        case richtig2 = "richtig-2", richtig3 = "richtig-3"
         case zeitUm = "zeit-um"
+        // Ergebnisse
+        case runde, sieg, niederlage, perle, stempel, serie
+        case rundeVerloren = "runde-verloren"
+        // Chat
+        case gesendet, empfangen
     }
+
+    /// Button-Stile haben keinen Zugriff auf das `GameModel`, deshalb gibt es einen gemeinsamen Spieler.
+    static let shared = SoundPlayer()
 
     var isEnabled = true
     private var players: [Effect: AVAudioPlayer] = [:]
 
-    init() {
+    private init() {
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
         for effect in Effect.allCases {
             guard let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "m4a"),
@@ -24,9 +37,16 @@ final class SoundPlayer {
         }
     }
 
-    func play(_ effect: Effect) {
+    /// Mit `delay` folgt ein Ton auf einen anderen, statt ihn zu überdecken.
+    func play(_ effect: Effect, after delay: TimeInterval = 0) {
         guard isEnabled, let player = players[effect] else { return }
-        player.currentTime = 0
-        player.play()
+        if delay > 0 {
+            player.stop()
+            player.currentTime = 0
+            player.play(atTime: player.deviceCurrentTime + delay)
+        } else {
+            player.currentTime = 0
+            player.play()
+        }
     }
 }

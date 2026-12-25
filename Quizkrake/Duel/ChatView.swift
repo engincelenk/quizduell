@@ -2,6 +2,7 @@ import QuizCore
 import SwiftUI
 
 struct ChatView: View {
+    @Environment(GameModel.self) private var model
     @Environment(DuelModel.self) private var duels
     let duel: Duel
     @State private var text = ""
@@ -30,6 +31,11 @@ struct ChatView: View {
                 .padding(.vertical, 10)
         }
         .reportDialog(isPresented: $isReporting, subject: .message(reported ?? 0))
+        .onChange(of: duels.messages) { old, new in
+            // Beim Öffnen laden alle Nachrichten auf einmal, das bleibt still.
+            guard !old.isEmpty, let last = new.last, last.id != old.last?.id, !last.mine else { return }
+            model.play(.empfangen)
+        }
         .task {
             while !Task.isCancelled {
                 await duels.loadMessages()
@@ -96,7 +102,9 @@ struct ChatView: View {
 
     private var quickTexts: some View {
         chips(QuickMessage.allCases.map { quick in
-            Chip(title: quick.text) { Task { _ = await duels.send(quick: quick.rawValue) } }
+            Chip(title: quick.text) {
+                Task { if await duels.send(quick: quick.rawValue) { model.play(.gesendet) } }
+            }
         })
     }
 
@@ -144,6 +152,7 @@ struct ChatView: View {
         let message = text
         Task {
             if await duels.send(text: message, questionId: reference?.questionId) {
+                model.play(.gesendet)
                 if text == message { text = "" }
                 reference = nil
             }

@@ -200,7 +200,7 @@ struct ProfileForm: View {
             .fieldStyle()
             .contentShape(.rect)
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonStyle(sound: .auswahl))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -246,7 +246,7 @@ struct ProfileForm: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isSelected ? Theme.coral : Theme.card, in: .rect(cornerRadius: 14))
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonStyle(sound: .auswahl))
         .disabled(isFull && !isSelected)
         .opacity(isFull && !isSelected ? 0.5 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

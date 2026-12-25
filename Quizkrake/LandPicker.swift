@@ -89,7 +89,7 @@ private struct LandList: View {
             .background(Theme.card, in: .rect(cornerRadius: 16))
             .contentShape(.rect)
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonStyle(sound: .auswahl))
         .accessibilityIdentifier("land-\(land?.rawValue ?? "alle")")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

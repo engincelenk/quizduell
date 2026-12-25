@@ -12,7 +12,10 @@ struct DuelView: View {
     var body: some View {
         Page {
             HStack {
-                Button("Zurück", systemImage: "chevron.backward") { duels.close() }
+                Button("Zurück", systemImage: "chevron.backward") {
+                    model.play(.zurueck)
+                    duels.close()
+                }
                     .labelStyle(.iconOnly)
                     .font(.title3.bold())
                     .frame(width: 44, height: 44)
@@ -47,7 +50,6 @@ struct DuelView: View {
             if duel.step == .kategorie {
                 ForEach(Array(duel.options.enumerated()), id: \.element) { index, category in
                     CategoryCard(category: category, dimmed: false) {
-                        model.play(.auswahl)
                         Task { await duels.choose(category) }
                     }
                     .disabled(duels.isBusy)
@@ -60,7 +62,12 @@ struct DuelView: View {
             }
         } footer: {
             if duel.step == .frage {
-                Button("Runde \(duel.round) spielen") { Task { await duels.playRound() } }
+                Button("Runde \(duel.round) spielen") {
+                    Task {
+                        await duels.playRound()
+                        if duels.play != nil { model.play(.los) }
+                    }
+                }
                     .buttonStyle(MainButtonStyle(isWorking: duels.isBusy))
                     .disabled(duels.isBusy)
             }
@@ -91,9 +98,12 @@ struct DuelView: View {
         } message: {
             Text(duel.state == .sucht ? "Die Suche wird beendet." : duel.isInvitation ? "Niemand verliert, und dein Gratis-Duell bleibt dir." : "Dein Gegner gewinnt dann.")
         }
+        .onChange(of: duel.step) { old, step in
+            if old == .warten, step == .kategorie || step == .frage { model.play(.dran) }
+        }
         .task(id: duel.step) {
             if duel.step == .warten { await PushCenter.shared.checkPermission() }
-            if duel.step == .ende, duel.endReason == .gespielt { model.play(duel.result == .sieg ? .sieg : .runde) }
+            if duel.step == .ende, duel.endReason == .gespielt { model.play(duel.result == .sieg ? .sieg : duel.result == .niederlage ? .niederlage : .runde) }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
                 if !Task.isCancelled { await duels.refreshOpen() }
@@ -241,7 +251,11 @@ struct DuelQuestionView: View {
             inkedBy: play.question.inked ? duel.opponentName : nil,
             onReport: { isReporting = true },
             onTick: { model.tick() },
-            onAnswer: { answer in Task { await duels.answer(answer) } },
+            onAnswer: { answer in
+                // Die Lösung kommt erst vom Server.
+                if answer != nil { model.play(.auswahl) }
+                Task { await duels.answer(answer) }
+            },
             onNext: { Task { await duels.next() } }
         ) {
             DuelHeader(duel: duel, question: play.question)
@@ -269,7 +283,10 @@ struct DuelQuestionView: View {
         }
         .onChange(of: play.solution) { _, solution in
             guard let solution else { return }
-            model.play(play.chosen == nil || solution.isLate ? .zeitUm : solution.isCorrect ? .richtig : .falsch)
+            model.playAnswer(isCorrect: solution.isCorrect, isTimeout: play.chosen == nil || solution.isLate)
+        }
+        .onChange(of: play.ink) { _, ink in
+            if ink == .spilled { model.play(.tinte) }
         }
         .reportDialog(isPresented: $isReporting, subject: .question(play.question.id))
     }

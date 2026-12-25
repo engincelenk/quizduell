@@ -12,6 +12,7 @@ struct KrakeView: View {
     var mood: Mood = .neutral
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var tickles = 0
 
     var body: some View {
         let isStill = reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -23,6 +24,14 @@ struct KrakeView: View {
                 .scaleEffect(x: 1 - breath(at: time), y: 1 + breath(at: time), anchor: .bottom)
                 .rotationEffect(.degrees(sin(time * 0.9) * 2))
                 .offset(y: lift(at: time))
+        }
+        // Wer den Kraken antippt, kitzelt ihn. Ein Extra ohne Funktion, daher ohne Hinweis für VoiceOver.
+        .phaseAnimator([1, 1.08, 0.95] as [CGFloat], trigger: tickles) { view, scale in
+            view.scaleEffect(reduceMotion ? 1 : scale)
+        } animation: { _ in .easeInOut(duration: 0.12) }
+        .onTapGesture {
+            tickles += 1
+            SoundPlayer.shared.play(.krake)
         }
     }
 

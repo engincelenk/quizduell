@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PaywallView: View {
+    @Environment(GameModel.self) private var model
     @Environment(AccountModel.self) private var account
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -56,6 +57,10 @@ struct PaywallView: View {
         }
         .foregroundStyle(.white)
         .task { await store.load() }
-        .onChange(of: account.info?.unlocked) { _, unlocked in if unlocked == true { dismiss() } }
+        .onChange(of: account.info?.unlocked) { _, unlocked in
+            guard unlocked == true else { return }
+            model.play(.perle)
+            dismiss()
+        }
     }
 }
