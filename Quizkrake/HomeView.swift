@@ -177,7 +177,7 @@ struct FavoritePicker: View {
                             .font(.subheadline.bold())
                             .padding(10)
                             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                            .background(isSelected ? category.color.opacity(0.3) : Theme.card, in: .rect(cornerRadius: 14))
+                            .background(isSelected ? category.color.opacity(0.3) : Theme.raised, in: .rect(cornerRadius: 14))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 14).stroke(isSelected ? category.color : .clear, lineWidth: 2)
                             }

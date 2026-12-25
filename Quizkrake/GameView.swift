@@ -129,32 +129,14 @@ private struct QuestionView: View {
                 ? Solution(correctAnswer: turn.question.correctAnswer, explanation: turn.question.explanation, isCorrect: turn.playerIsCorrect)
                 : nil,
             results: game.rounds.last?.turns.prefix(game.phase == .solution ? game.turnIndex + 1 : game.turnIndex).map(\.playerIsCorrect),
+            krake: KrakeAnswer(text: turn.computerAnswer, isCorrect: turn.computerIsCorrect),
             countdown: model.countdown,
             onAnswer: { model.answer($0) },
             onNext: { model.advance() }
         ) {
             GameHeader(game: game)
         } extra: {
-            KrakeReveal(turn: turn)
             ReportQuestionButton(question: turn.question)
         }
-    }
-}
-
-/// Der Krake zeigt, was er geantwortet hat.
-private struct KrakeReveal: View {
-    let turn: SoloGame.Turn
-
-    var body: some View {
-        HStack(spacing: 12) {
-            KrakeView(mood: turn.computerIsCorrect ? .happy : .sad).frame(width: 48, height: 44)
-            Text(turn.computerIsCorrect ? "Der Krake wusste es auch" : "Der Krake sagt: \(turn.computerAnswer)")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Mark(isCorrect: turn.computerIsCorrect).font(.title2)
-        }
-        .padding(12)
-        .card()
-        .accessibilityElement(children: .combine)
     }
 }

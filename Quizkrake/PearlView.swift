@@ -31,7 +31,7 @@ struct PearlMoment: View {
     var body: some View {
         let shows = isOpen || reduceMotion
         ZStack {
-            Theme.deep.opacity(0.85).ignoresSafeArea()
+            Theme.deep.opacity(0.95).ignoresSafeArea()
             VStack(spacing: 28) {
                 ZStack(alignment: .bottom) {
                     Circle()
@@ -44,14 +44,15 @@ struct PearlMoment: View {
                         .frame(width: 230, height: 150)
                         .scaleEffect(y: shows ? 1 : 0.1, anchor: .bottom)
                         .offset(y: -40)
-                    Pearl(category: category)
-                        .frame(width: 96, height: 96)
-                        .scaleEffect(shows ? 1 : 0.2, anchor: .bottom)
-                        .offset(y: -26)
-                    // Untere Schale, liegt vor der Perle
+                    // Untere Schale, darin liegt die Perle
                     Shell()
                         .frame(width: 230, height: 60)
                         .scaleEffect(y: -1)
+                    Pearl(category: category)
+                        .frame(width: 96, height: 96)
+                        .scaleEffect(shows ? 1 : 0.2, anchor: .bottom)
+                        .shadow(color: Theme.deep.opacity(0.6), radius: 8, y: 6)
+                        .offset(y: -34)
                 }
                 Text("Ohne Fehler: Diese Perle gehört dir!")
                     .font(.title.bold())

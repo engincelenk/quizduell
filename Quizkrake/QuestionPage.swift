@@ -11,6 +11,11 @@ struct Solution: Equatable {
     var isLate = false
 }
 
+struct KrakeAnswer {
+    let text: String
+    let isCorrect: Bool
+}
+
 /// Eine Frage mit Uhr, Antworten und Lösung. Für das Spiel gegen den Kraken und für Duelle.
 struct QuestionPage<Header: View, Extra: View>: View {
     @Environment(GameModel.self) private var model
@@ -29,6 +34,8 @@ struct QuestionPage<Header: View, Extra: View>: View {
     let solution: Solution?
     /// Die bisherigen Antworten dieser Runde, falls bekannt
     var results: [Bool]?
+    /// Was der Krake geantwortet hat, nur im Spiel gegen ihn
+    var krake: KrakeAnswer?
     let countdown: Countdown?
     var isWaiting = false
     /// Name des Gegners, der Tinte auf diese Frage gespritzt hat
@@ -48,10 +55,19 @@ struct QuestionPage<Header: View, Extra: View>: View {
         Page(header: { header }) {
             QuestionProgress(position: position, total: total, results: results)
             questionCard
-            if let shown = countdown ?? firstCountdown {
-                let isRunning = solution == nil && countdown != nil && !isWaiting
-                TimerBar(countdown: shown).opacity(isRunning ? 1 : 0).accessibilityHidden(!isRunning)
+            // Erst die Uhr, dann das Urteil an derselben Stelle, damit nach der Antwort nichts springt.
+            Group {
+                if let solution {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { verdict(solution) }
+                        VStack(spacing: 8) { verdict(solution) }
+                    }
+                } else if let shown = countdown ?? firstCountdown {
+                    let isRunning = countdown != nil && !isWaiting
+                    TimerBar(countdown: shown).opacity(isRunning ? 1 : 0).accessibilityHidden(!isRunning)
+                }
             }
+            .frame(minHeight: 40)
             VStack(spacing: 8) {
                 ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
                     AnswerButton(text: answer, state: state(of: answer), scores: answer == chosen && solution?.isCorrect == true) { onAnswer(answer) }
@@ -67,13 +83,12 @@ struct QuestionPage<Header: View, Extra: View>: View {
             }
             if let solution {
                 VStack(spacing: 8) {
-                    Text(headline(solution)).font(.title3.bold())
                     Text(solution.explanation).multilineTextAlignment(.center)
                     if let share = solution.share {
                         Text(share < 40 ? "Nur \(share) % wussten das." : "\(share) % wussten das.").font(.subheadline.bold())
                     }
                 }
-                .padding(.top, 4)
+                .padding(.vertical, 6)
                 .accessibilityElement(children: .combine)
                 .id(Self.solutionID)
                 extra
@@ -107,6 +122,24 @@ struct QuestionPage<Header: View, Extra: View>: View {
         .sensoryFeedback(trigger: solution) { _, solution in
             guard let solution, model.isHapticOn else { return nil }
             return solution.isCorrect ? .success : .error
+        }
+    }
+
+    @ViewBuilder private func verdict(_ solution: Solution) -> some View {
+        Text(headline(solution))
+            .font(.title3.bold())
+            .foregroundStyle(solution.isCorrect ? Theme.good : Theme.bad)
+        if let krake {
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                KrakeView(mood: krake.isCorrect ? .happy : .sad).frame(width: 42, height: 36)
+                Text("Krake").font(.headline)
+                Mark(isCorrect: krake.isCorrect).font(.title2)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(krake.isCorrect
+                ? Text("\(String(localized: "Krake")): \(krake.text), richtig")
+                : Text("\(String(localized: "Krake")): \(krake.text), falsch"))
         }
     }
 
