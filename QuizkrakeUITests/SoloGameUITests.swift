@@ -174,8 +174,9 @@ final class SoloGameUITests: XCTestCase {
             let answer = app.buttons["antwort-0"]
             // Der Testgegner spritzt einmal Tinte. Solange sie da ist, gibt es keine Antworten.
             let ink = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Tinte von '")).firstMatch
-            for _ in 0..<60 where !ink.exists && !answer.exists { Thread.sleep(forTimeInterval: 0.5) }
-            if ink.exists { shoot("26-tinte") }
+            let deadline = Date.now.addingTimeInterval(60)
+            while !answer.exists, !ink.exists, Date.now < deadline { Thread.sleep(forTimeInterval: 0.2) }
+            if !answer.exists, ink.exists { shoot("26-tinte") }
             XCTAssertTrue(answer.waitForExistence(timeout: 60), "Keine Frage \(question)")
             let isFree = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: answer)
             wait(for: [isFree], timeout: 30)
