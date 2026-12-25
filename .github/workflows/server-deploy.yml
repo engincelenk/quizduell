@@ -117,7 +117,7 @@ jobs:
       - name: Antwortet der Server?
         run: |
           curl -sS --fail --retry 10 --retry-delay 6 --retry-all-errors "$SERVER_URL/health"
-          for page in hilfe regeln datenschutz impressum; do
+          for page in hilfe regeln nutzungsbedingungen datenschutz impressum; do
             if curl -sS --fail "$SERVER_URL/$page" | grep -qi "folgt\|folgen"; then echo "::warning::/$page: Kontaktangaben fehlen"; fi
           done
           status=$(curl -sS -o /dev/null -w '%{http_code}' "$SERVER_URL/api/profile")

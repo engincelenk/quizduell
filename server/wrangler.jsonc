@@ -10,8 +10,8 @@
   // Keine Aufrufprotokolle: Sie enthielten IP-Adressen und die Links zu Meldungen.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "ratelimits": [
-    { "name": "API_LIMIT", "namespace_id": "1001", "simple": { "limit": 150, "period": 60 } },
-    { "name": "CODE_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "API_LIMIT", "namespace_id": "740101", "simple": { "limit": 150, "period": 60 } },
+    { "name": "CODE_LIMIT", "namespace_id": "740102", "simple": { "limit": 10, "period": 60 } }
   ],
   "vars": {
     "APPLE_BUNDLE_ID": "de.quizkrake.app"
