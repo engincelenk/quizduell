@@ -1,5 +1,6 @@
 import { generateKeyPair, SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
+import { categories, isQuestion } from "../src/questions.ts";
 import { apple, call, changeAddress, codeFor, db, profile, requestCode, signIn } from "./helpers.ts";
 
 describe("Anmeldung per E-Mail", () => {
@@ -100,4 +101,12 @@ it("löscht das Konto mit allen Daten", async () => {
   const count = (sql: string) => db.prepare(sql).first("n");
   expect(await count(`SELECT count(*) n FROM "user" WHERE email = 'weg@example.com'`)).toBe(0);
   expect(await count("SELECT count(*) n FROM profile WHERE nickname = 'Weg damit'")).toBe(0);
+});
+
+it("behält jede je veröffentlichte Frage, weil alte Duelle auf sie verweisen", () => {
+  for (const category of categories) {
+    for (const difficulty of ["leicht", "mittel", "schwer"]) {
+      for (let no = 1; no <= 22; no++) expect(isQuestion(`${category}-${difficulty}-${no}`), `${category}-${difficulty}-${no}`).toBe(true);
+    }
+  }
 });
