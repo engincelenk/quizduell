@@ -44,6 +44,35 @@ final class SoloGameUITests: XCTestCase {
         shoot("09-statistik")
     }
 
+    /// Ein Durchgang bis zur ersten Lösung in jeder weiteren Sprache, Arabisch von rechts nach links
+    @MainActor
+    func testAlleSprachen() {
+        for (index, language) in ["en", "es", "tr", "ar"].enumerated() {
+            app.launchArguments = ["-frischerStart", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+            app.launch()
+            shoot("\(index * 5 + 40)-\(language)-start")
+            press("neues-spiel")
+            shoot("\(index * 5 + 41)-\(language)-einstellungen")
+            press("los")
+            XCTAssertTrue(app.buttons["kategorie-0"].waitForExistence(timeout: 10))
+            shoot("\(index * 5 + 42)-\(language)-kategorie")
+            press("kategorie-0")
+            XCTAssertTrue(app.buttons["antwort-0"].waitForExistence(timeout: 10))
+            shoot("\(index * 5 + 43)-\(language)-frage")
+            press("antwort-0")
+            sleep(2)
+            shoot("\(index * 5 + 44)-\(language)-loesung")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func press(_ identifier: String) {
+        let button = app.buttons[identifier]
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "Knopf fehlt: \(identifier)")
+        button.tap()
+    }
+
     /// Nach einem App-Abbruch geht es bei derselben Frage weiter.
     @MainActor
     func testFortsetzenNachAbbruch() {

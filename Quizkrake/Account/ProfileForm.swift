@@ -18,6 +18,8 @@ struct ProfileForm: View {
     @State private var shareJob: Bool
     @State private var isTooYoung = false
     @State private var parentsAgree: Bool
+    @State private var ageNote: LocalizedStringKey?
+    @State private var isCheckingAge = false
 
     init(profile: Profile?, close: @escaping () -> Void) {
         isNew = profile == nil
@@ -103,6 +105,7 @@ struct ProfileForm: View {
                     picker("Gegner", Binding<OpponentGender?> { opponentGender } set: { opponentGender = $0 ?? .egal }, OpponentGender.allCases) { $0.title }
                 }
             }
+            if let ageNote { Text(ageNote).font(.headline).frame(maxWidth: .infinity, alignment: .leading) }
             section("Interessen", note: "Bis zu 3, freiwillig. Daraus kommt deine Heimspiel-Runde, wenn dein Beruf keine liefert.") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
                     ForEach(Interest.allCases) { interestButton($0) }
@@ -121,15 +124,36 @@ struct ProfileForm: View {
             }
             Button("Speichern") {
                 guard let profile else { return }
-                Task {
-                    await account.save(profile)
-                    if !isNew, account.errorText == nil { close() }
-                }
+                Task { await save(profile) }
             }
-            .buttonStyle(MainButtonStyle(isWorking: account.isBusy))
-            .disabled(profile == nil || account.isBusy)
+            .buttonStyle(MainButtonStyle(isWorking: account.isBusy || isCheckingAge))
+            .disabled(profile == nil || account.isBusy || isCheckingAge)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func save(_ profile: Profile) async {
+        ageNote = nil
+        isCheckingAge = true
+        let answer = await AgeCheck.ask()
+        isCheckingAge = false
+        var quickChatOnly: Bool?
+        switch answer {
+        case .notRequired: break
+        case .failed:
+            ageNote = "Dein Alter ließ sich nicht prüfen. In deinem Land ist das vorgeschrieben. Bitte versuch es noch einmal."
+            return
+        case .age(let minimum, let isMinor):
+            guard let minimum, minimum >= 13 else { return pick(nil) }
+            if minimum < 16, profile.ageGroup == .from16 {
+                pick(.teen)
+                ageNote = "Laut deinem Apple-Konto bist du unter 16. Wir haben dein Alter angepasst."
+                return
+            }
+            quickChatOnly = isMinor
+        }
+        await account.save(profile, quickChatOnly: quickChatOnly)
+        if !isNew, account.errorText == nil { close() }
     }
 
     private func pick(_ group: AgeGroup?) {

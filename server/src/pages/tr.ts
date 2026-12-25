@@ -85,7 +85,7 @@ export const tr: PageTexts = {
       <li><b>Hesap:</b> e-posta adresin. Apple ile giriş yaparsan bu, Apple’ın oluşturduğu bir yönlendirme adresi olabilir. Ayrıca bir kimlik ve Apple’da, hesap silinirken bağlantıyı kesmemizi sağlayan bir anahtar.</li>
       <li><b>Girişler:</b> kötüye kullanımı fark etmek için zaman, IP adresi ve cihaz türü</li>
       <li><b>Onaylar:</b> kullanım koşullarının hangi sürümünü ne zaman kabul ettiğin ve meslek ile cinsiyet bilgisini ne zaman verdiğin</li>
-      <li><b>Profil:</b> oyuncu adı, yaş grubu, ilgi alanları, favori konular, uygulamanın dili ve 16 yaşından itibaren meslek, cinsiyet ve rakip tercihi. Meslek ve cinsiyette “Belirtmek istemiyorum”u seçebilirsin.</li>
+      <li><b>Profil:</b> oyuncu adı, yaş grubu, ilgi alanları, favori konular, uygulamanın dili ve 16 yaşından itibaren meslek, cinsiyet ve rakip tercihi. Meslek ve cinsiyette “Belirtmek istemiyorum”u seçebilirsin. Yaş kontrolünün zorunlu olduğu ülkelerde uygulama iPhone’undan yaş aralığını ister. Yalnızca yaş grubunu ve reşit olmadığın için sadece hızlı mesaj gönderip gönderemeyeceğini saklarız.</li>
       <li><b>Düellolar:</b> sorular, yanıtlar, sonuçlar ve süreler</li>
       <li><b>Sohbet:</b> mesajların. Bunları sen ve rakibin okuyabilir. Bir mesaj bildirilirse biz de görürüz.</li>
       <li><b>Anlık bildirimler:</b> izin verirsen cihazının Apple’dan gelen bir kimliği</li>

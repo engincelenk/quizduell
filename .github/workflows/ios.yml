@@ -76,6 +76,8 @@ jobs:
           xcodebuild build-for-testing -project Quizkrake.xcodeproj -scheme Quizkrake \
             -destination "id=$SIM_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO SERVER_URL=http://localhost:8787 \
             | tee xcodebuild.log | grep -E "error:|warning:|\*\* "
+      - name: Alle Texte übersetzt?
+        run: node scripts/check-strings.mjs build
       - name: Simulator fertig starten
         timeout-minutes: 15
         run: |

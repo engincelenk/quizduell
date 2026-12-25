@@ -81,7 +81,7 @@ export const de: PageTexts = {
       <li><b>Konto:</b> deine E-Mail-Adresse. Bei der Anmeldung mit Apple kann das eine von Apple erzeugte Weiterleitung sein. Dazu eine Kennung, bei Apple auch einen Schlüssel, mit dem wir die Verbindung beim Löschen wieder trennen.</li>
       <li><b>Anmeldungen:</b> Zeitpunkt, IP-Adresse und Art des Geräts, um Missbrauch zu erkennen</li>
       <li><b>Zustimmungen:</b> wann du welche Fassung der Nutzungsbedingungen angenommen und Angaben zu Beruf und Geschlecht gemacht hast</li>
-      <li><b>Profil:</b> Spielername, Altersgruppe, Interessen, Lieblingsgebiete, die Sprache deiner App und ab 16 auch Beruf, Geschlecht und Gegnerwunsch. Bei Beruf und Geschlecht kannst du „Keine Angabe“ wählen.</li>
+      <li><b>Profil:</b> Spielername, Altersgruppe, Interessen, Lieblingsgebiete, die Sprache deiner App und ab 16 auch Beruf, Geschlecht und Gegnerwunsch. Bei Beruf und Geschlecht kannst du „Keine Angabe“ wählen. In Ländern, die eine Altersprüfung vorschreiben, fragt die App dein iPhone nach deiner Altersspanne. Wir speichern davon nur die Altersgruppe und ob du nur Kurznachrichten schicken darfst, weil du minderjährig bist.</li>
       <li><b>Duelle:</b> Fragen, Antworten, Ergebnisse und Fristen</li>
       <li><b>Chat:</b> deine Nachrichten. Lesen können sie du und dein Gegner. Wird eine Nachricht gemeldet, sehen auch wir sie.</li>
       <li><b>Mitteilungen:</b> eine Kennung deines Geräts von Apple, wenn du Mitteilungen erlaubst</li>

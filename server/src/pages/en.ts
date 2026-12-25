@@ -85,7 +85,7 @@ export const en: PageTexts = {
       <li><b>Account:</b> your email address. If you sign in with Apple, this can be a forwarding address created by Apple. Also an identifier and, with Apple, a key we use to disconnect the link when you delete your account.</li>
       <li><b>Sign-ins:</b> time, IP address and type of device, to detect abuse</li>
       <li><b>Consents:</b> when you accepted which version of the terms of use and when you gave details about occupation and gender</li>
-      <li><b>Profile:</b> player name, age group, interests, favourite topics, the language of your app and, from age 16, also occupation, gender and preferred opponents. For occupation and gender you can choose “Prefer not to say”.</li>
+      <li><b>Profile:</b> player name, age group, interests, favourite topics, the language of your app and, from age 16, also occupation, gender and preferred opponents. For occupation and gender you can choose “Prefer not to say”. In countries that require an age check, the app asks your iPhone for your age range. We only store your age group and whether you may send quick messages only because you are a minor.</li>
       <li><b>Duels:</b> questions, answers, results and deadlines</li>
       <li><b>Chat:</b> your messages. You and your opponent can read them. If a message is reported, we see it too.</li>
       <li><b>Notifications:</b> an identifier of your device from Apple, if you allow notifications</li>

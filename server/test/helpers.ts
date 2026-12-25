@@ -1,4 +1,5 @@
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import type { Language } from "../src/language.ts";
 import { exportJWK, generateKeyPair } from "jose";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import app from "../src/index.ts";
@@ -10,6 +11,9 @@ export let pushes: { aps: { alert: { body: string } } }[] = [];
 let address = 0;
 export let build: string | undefined;
 export const setBuild = (value: string | undefined) => void (build = value);
+/** Sprache der App, von der die Anfragen kommen */
+export let language: Language | undefined;
+export const setLanguage = (value: Language | undefined) => void (language = value);
 
 beforeEach(() => {
   mails = [];
@@ -40,6 +44,7 @@ export async function call(method: string, path: string, body?: unknown, token?:
   const headers = new Headers({ "cf-connecting-ip": `203.0.${address >> 8}.${address & 255}` });
   if (body !== undefined) headers.set("content-type", "application/json");
   if (build) headers.set("x-app-build", build);
+  if (language) headers.set("x-app-language", language);
   if (token) headers.set("authorization", `Bearer ${token}`);
   const request = new Request(`http://localhost:8787${path}`, { method, headers, body: body === undefined ? null : JSON.stringify(body) });
   const response = await app.fetch(request, env as never, context);

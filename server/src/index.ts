@@ -139,10 +139,11 @@ app.put("/api/profile", async (c) => {
 });
 
 app.put("/api/settings", async (c) => {
-  const { chatEnabled, favorites, terms, language, anyLanguage } = await body(
+  const { chatEnabled, quickChatOnly, favorites, terms, language, anyLanguage } = await body(
     c,
     z.strictObject({
       chatEnabled: z.boolean().optional(),
+      quickChatOnly: z.boolean().optional(),
       favorites: z.array(z.enum(categories)).max(categories.length).optional(),
       terms: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       language: z.enum(languages).optional(),
@@ -151,15 +152,16 @@ app.put("/api/settings", async (c) => {
   );
   await c.env.DB
     .prepare(
-      `INSERT INTO settings (user_id, chat_enabled, favorites, terms_version, terms_at, language, any_language)
-       VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'), ?4, CASE WHEN ?4 IS NOT NULL THEN ?5 END, coalesce(?6, 'de'), coalesce(?7, 0))
+      `INSERT INTO settings (user_id, chat_enabled, favorites, terms_version, terms_at, language, any_language, quick_chat_only)
+       VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'), ?4, CASE WHEN ?4 IS NOT NULL THEN ?5 END, coalesce(?6, 'de'), coalesce(?7, 0), coalesce(?8, 0))
        ON CONFLICT (user_id) DO UPDATE SET chat_enabled = coalesce(?2, chat_enabled), favorites = coalesce(?3, favorites),
          terms_at = CASE WHEN ?4 IS NULL OR ?4 = terms_version THEN terms_at ELSE ?5 END, terms_version = coalesce(?4, terms_version),
-         language = coalesce(?6, language), any_language = coalesce(?7, any_language)`,
+         language = coalesce(?6, language), any_language = coalesce(?7, any_language), quick_chat_only = coalesce(?8, quick_chat_only)`,
     )
     .bind(
       c.get("userId"), chatEnabled === undefined ? null : Number(chatEnabled), favorites ? JSON.stringify(favorites) : null,
       terms ?? null, Date.now(), language ?? null, anyLanguage === undefined ? null : Number(anyLanguage),
+      quickChatOnly === undefined ? null : Number(quickChatOnly),
     )
     .run();
   return c.json({ ok: true });

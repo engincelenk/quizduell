@@ -17,8 +17,13 @@ const perMinute = 15;
 
 interface MessageRow { id: number; sender: string; quick: number; body: string; question_id: string | null; created_at: number }
 
-const chatEnabled = async (db: D1Database, userId: string) =>
-  (await db.prepare("SELECT chat_enabled FROM settings WHERE user_id = ?").bind(userId).first<number>("chat_enabled")) !== 0;
+async function chatSettings(db: D1Database, userId: string) {
+  const row = await db
+    .prepare("SELECT chat_enabled, quick_chat_only FROM settings WHERE user_id = ?")
+    .bind(userId)
+    .first<{ chat_enabled: number; quick_chat_only: number }>();
+  return { enabled: row?.chat_enabled !== 0, quickOnly: row?.quick_chat_only === 1 };
+}
 
 /** Was in diesem Duell geschrieben werden darf. Freier Text mit Zufallsgegnern braucht zwei Zustimmungen und ab 16. */
 export async function chatState(db: D1Database, duel: DuelRow, side: Side) {
@@ -27,8 +32,8 @@ export async function chatState(db: D1Database, duel: DuelRow, side: Side) {
   const closed = { quick: false, free: false, canAllow: false, iAllowed: false, blocked: false, enabled: true };
   if (!opponent) return closed;
   const [mine, theirs, blocked, banned, myProfile, theirProfile, { off }] = await Promise.all([
-    chatEnabled(db, me),
-    chatEnabled(db, opponent),
+    chatSettings(db, me),
+    chatSettings(db, opponent),
     areBlocked(db, me, opponent),
     db.prepare("SELECT 1 FROM ban WHERE user_id = ?").bind(me).first(),
     loadProfile(db, me),
@@ -36,18 +41,19 @@ export async function chatState(db: D1Database, duel: DuelRow, side: Side) {
     loadSwitches(db),
   ]);
   const isOpen = duel.state === "laeuft" || (duel.ended_at ?? 0) > Date.now() - keepFor;
-  const quick = isOpen && !off.has("chat") && mine && theirs && !blocked && !banned;
+  const quick = isOpen && !off.has("chat") && mine.enabled && theirs.enabled && !blocked && !banned;
+  const mayWrite = quick && !mine.quickOnly && !theirs.quickOnly;
   const oldEnough = myProfile?.ageGroup === "16+" && theirProfile?.ageGroup === "16+";
   const iAllowed = (side === "a" ? duel.chat_a : duel.chat_b) === 1;
   const theyAllowed = (side === "a" ? duel.chat_b : duel.chat_a) === 1;
   const isFriend = duel.kind === "freund";
   return {
     quick,
-    free: quick && (isFriend || (oldEnough && !off.has("freitext-zufall") && iAllowed && theyAllowed)),
-    canAllow: quick && !isFriend && oldEnough && !off.has("freitext-zufall"),
+    free: mayWrite && (isFriend || (oldEnough && !off.has("freitext-zufall") && iAllowed && theyAllowed)),
+    canAllow: mayWrite && !isFriend && oldEnough && !off.has("freitext-zufall"),
     iAllowed,
     blocked,
-    enabled: mine,
+    enabled: mine.enabled,
   };
 }
 

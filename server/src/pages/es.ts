@@ -85,7 +85,7 @@ export const es: PageTexts = {
       <li><b>Cuenta:</b> tu dirección de correo. Si inicias sesión con Apple, puede ser una dirección de reenvío creada por Apple. También un identificador y, con Apple, una clave con la que cortamos la conexión al eliminar la cuenta.</li>
       <li><b>Inicios de sesión:</b> hora, dirección IP y tipo de dispositivo, para detectar abusos</li>
       <li><b>Consentimientos:</b> cuándo aceptaste qué versión de las condiciones de uso y cuándo indicaste profesión y género</li>
-      <li><b>Perfil:</b> nombre de jugador, grupo de edad, intereses, temas favoritos, el idioma de tu app y, a partir de 16 años, también profesión, género y rival preferido. En profesión y género puedes elegir «Prefiero no decirlo».</li>
+      <li><b>Perfil:</b> nombre de jugador, grupo de edad, intereses, temas favoritos, el idioma de tu app y, a partir de 16 años, también profesión, género y rival preferido. En profesión y género puedes elegir «Prefiero no decirlo». En los países que exigen comprobar la edad, la app pide a tu iPhone tu franja de edad. Solo guardamos tu grupo de edad y si únicamente puedes enviar mensajes rápidos por ser menor de edad.</li>
       <li><b>Duelos:</b> preguntas, respuestas, resultados y plazos</li>
       <li><b>Chat:</b> tus mensajes. Podéis leerlos tú y tu rival. Si se denuncia un mensaje, también lo vemos nosotros.</li>
       <li><b>Notificaciones:</b> un identificador de tu dispositivo de Apple, si permites las notificaciones</li>

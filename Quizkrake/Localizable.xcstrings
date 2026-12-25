@@ -2007,6 +2007,34 @@
         }
       }
     },
+    "Dein Alter ließ sich nicht prüfen. In deinem Land ist das vorgeschrieben. Bitte versuch es noch einmal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t check your age. This is required in your country. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido comprobar tu edad. En tu país es obligatorio. Inténtalo de nuevo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaşın kontrol edilemedi. Ülkende bu zorunlu. Lütfen tekrar dene."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من عمرك. هذا إلزامي في بلدك. حاول مرة أخرى."
+          }
+        }
+      }
+    },
     "Dein Einladungscode": {
       "localizations": {
         "de": {
@@ -6729,6 +6757,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "الزراعة والطبيعة"
+          }
+        }
+      }
+    },
+    "Laut deinem Apple-Konto bist du unter 16. Wir haben dein Alter angepasst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "According to your Apple Account you are under 16. We have adjusted your age."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según tu cuenta de Apple tienes menos de 16 años. Hemos ajustado tu edad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple hesabına göre 16 yaşından küçüksün. Yaşını buna göre ayarladık."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وفقًا لحسابك لدى Apple عمرك أقل من 16 عامًا. لقد عدّلنا عمرك."
           }
         }
       }

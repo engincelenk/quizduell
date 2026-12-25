@@ -177,6 +177,15 @@ describe("Chat", () => {
     expect((await say(b, id, { quick: "knapp" })).status).toBe(200);
   });
 
+  it("lässt Minderjährigen mit vorgeschriebener Altersprüfung nur Kurznachrichten", async () => {
+    const [a, b] = [await player(), await player()];
+    const id = await friends(a, b);
+    await call("PUT", "/api/settings", { quickChatOnly: true }, b.token);
+    await call("PUT", "/api/settings", { language: "en" }, b.token);
+    for (const [who, text] of [[a, "Hallo"], [b, "Hello"]] as const) expect((await say(who, id, { text })).status).toBe(403);
+    expect((await say(b, id, { quick: "knapp" })).status).toBe(200);
+  });
+
   it("filtert Beleidigungen und Kontaktdaten", async () => {
     const [a, b] = [await player(), await player()];
     const id = await friends(a, b);

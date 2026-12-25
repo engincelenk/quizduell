@@ -121,8 +121,12 @@ final class AccountModel {
 
     // MARK: Profil und Konto
 
-    func save(_ profile: Profile) async {
+    func save(_ profile: Profile, quickChatOnly: Bool?) async {
         await run { _ in
+            // Zuerst die Einschränkung, damit es kein Profil ohne sie gibt.
+            if let quickChatOnly {
+                try await self.request { try await $0.perform("PUT", "api/settings", ["quickChatOnly": quickChatOnly]) }
+            }
             try await self.request { try await $0.perform("PUT", "api/profile", profile) }
             try await self.loadProfile()
         }
