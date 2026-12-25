@@ -53,8 +53,9 @@ struct Duel: Decodable, Identifiable, Equatable, Sendable {
     let kind: Kind
     let state: State
     let code: String?
-    /// Fragen nur zu diesem Land
-    let land: Land?
+    /// Fragen nur zu diesem Land. Kann eins sein, das diese Version der App noch nicht kennt.
+    let land: String?
+    var quizLand: Land? { land.flatMap(Land.init(rawValue:)) }
     let opponent: Opponent?
     let step: Step
     let round: Int

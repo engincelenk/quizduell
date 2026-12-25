@@ -21,6 +21,7 @@ struct QuestionPage<Header: View, Extra: View>: View {
 
     let category: QuizCategory
     let position: Int
+    var total = 3
     let text: String
     let answers: [String]
     let chosen: String?
@@ -53,7 +54,7 @@ struct QuestionPage<Header: View, Extra: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 8)
                 .accessibilityFocused($questionFocused)
-                .accessibilityLabel("Frage \(position + 1) von 3. \(text)")
+                .accessibilityLabel("Frage \(position + 1) von \(total). \(text)")
             VStack(spacing: 14) {
                 ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
                     AnswerButton(text: answer, state: state(of: answer)) { onAnswer(answer) }

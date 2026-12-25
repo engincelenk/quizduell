@@ -20,12 +20,13 @@ struct HomeView: View {
                 .font(.system(.largeTitle, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
             KrakeView(mood: .happy)
-                .frame(height: typeSize.isAccessibilitySize ? 120 : 230)
+                .frame(height: typeSize.isAccessibilitySize ? 120 : 190)
             Text(model.stats.pearlCount == 0
                  ? "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?"
                  : "Du hast \(model.stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
+            if account.status != .unavailable { DailyCard() }
             Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")
                 .font(.headline)
                 .foregroundStyle(Theme.good)
@@ -164,6 +165,7 @@ struct StatsView: View {
         Page {
             BackHeader(title: "Statistik") { model.showHome() }
             PearlCollection(stats: model.stats)
+            CulturePass(stats: model.stats)
             if model.stats.games == 0 {
                 KrakeView().frame(height: 200)
                 Text("Nach dem ersten Spiel siehst du hier deine Stärken.")

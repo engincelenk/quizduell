@@ -66,6 +66,29 @@ final class SoloGameUITests: XCTestCase {
         }
     }
 
+    /// Die Fragen kommen vom Server auf diesem Mac.
+    @MainActor
+    func testTagesquiz() {
+        app.launch()
+        press("tagesquiz")
+        shoot("64-tagesquiz-start")
+        press("tagesquiz-los")
+        for question in 1...5 {
+            let answer = app.buttons["antwort-0"]
+            XCTAssertTrue(answer.waitForExistence(timeout: 60), "Keine Frage \(question)")
+            if question == 1 { shoot("65-tagesquiz-frage") }
+            answer.tap()
+            tap("Weiter")
+        }
+        XCTAssertTrue(app.buttons["Ergebnis teilen"].waitForExistence(timeout: 10))
+        shoot("66-tagesquiz-ergebnis")
+        tap("Zum Start")
+        shoot("67-start-nach-tagesquiz")
+        tap("Statistik")
+        app.swipeUp()
+        shoot("68-kulturpass")
+    }
+
     /// Türkei wählen und die erste Frage dazu sehen
     @MainActor
     func testLaenderquiz() {

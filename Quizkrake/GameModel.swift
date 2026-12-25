@@ -6,7 +6,7 @@ import QuizCore
 @MainActor
 @Observable
 final class GameModel {
-    enum Screen { case home, setup, stats, game, account, duels, settings }
+    enum Screen { case home, setup, stats, game, account, duels, settings, daily }
 
     private struct SavedGame: Codable {
         var game: SoloGame
@@ -123,6 +123,7 @@ final class GameModel {
     func showStats() { screen = .stats }
     func showAccount() { screen = .account }
     func showDuels() { screen = .duels }
+    func showDaily() { screen = .daily }
     func showSettings() { screen = .settings }
 
     func continueGame() {
@@ -155,6 +156,7 @@ final class GameModel {
     func answer(_ answer: String?) {
         guard var game, game.submit(answer) else { return }
         sounds.play(answer == nil ? .zeitUm : game.currentTurn?.playerIsCorrect == true ? .richtig : .falsch)
+        if let turn = game.currentTurn, turn.playerIsCorrect { know([turn.question.id]) }
         self.game = game
         countdown = nil
         save()
@@ -182,6 +184,13 @@ final class GameModel {
         guard !stats.hasPearl(category) else { return }
         stats.earnPearl(category)
         store(stats, Key.stats)
+    }
+
+    /// Trägt richtig beantwortete Länderfragen in den Kulturpass ein.
+    func know(_ ids: [String]) {
+        var isNew = false
+        for id in ids where stats.know(id) { isNew = true }
+        if isNew { store(stats, Key.stats) }
     }
 
     // MARK: Uhr

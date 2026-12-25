@@ -149,6 +149,24 @@ export async function pickQuestions(
   });
 }
 
+const dailyDifficulties = ["leicht", "leicht", "mittel", "mittel", "schwer"];
+
+/**
+ * Das Tagesquiz: jeden Tag fünf Fragen aus fünf Kategorien, für alle Spieler dieselben. Die Kategorien laufen reihum,
+ * und erst wenn eine Kategorie durch ist, beginnt sie von vorn. `day` sieht so aus: `2026-12-25`.
+ */
+export async function dailyQuestions(day: string, language: Language): Promise<Question[]> {
+  const questions = (await loadOriginals(null)).filter((question) => !question.retired && !question.missing);
+  const first = (Date.parse(day) / 86_400_000) * dailyDifficulties.length;
+  const ids = dailyDifficulties.map((difficulty, index) => {
+    const category = categories[(first + index) % categories.length];
+    const pool = questions.filter((question) => question.category === category && question.difficulty === difficulty);
+    return pool[Math.floor((first + index) / categories.length) % pool.length]!.id;
+  });
+  const texts = await loadTexts(ids, language);
+  return ids.map((id) => texts.localized(id));
+}
+
 const jobCategories: Partial<Record<Profile["job"], Category>> = {
   "handwerk": "alltag", "technik-it": "technik", "gesundheit": "wissenschaft", "bildung": "kunstLiteratur",
   "gastronomie": "essen", "handel": "alltag", "buero-recht": "geschichte", "kreativ-medien": "filmTv",

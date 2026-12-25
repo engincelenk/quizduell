@@ -171,6 +171,74 @@
         }
       }
     },
+    "%lld von %lld bis zum nächsten Stempel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld bis zum nächsten Stempel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld to the next stamp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld para el siguiente sello"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki damga için %1$lld / %2$lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %2$lld حتى الختم التالي"
+          }
+        }
+      }
+    },
+    "%lld von %lld richtig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld richtig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld out of %2$lld correct"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld correctas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld soruda %1$lld doğru"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %2$lld صحيحة"
+          }
+        }
+      }
+    },
     "13 bis 15 Jahre": {
       "localizations": {
         "de": {
@@ -4517,6 +4585,40 @@
         }
       }
     },
+    "Ergebnis teilen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share result"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir resultado"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonucu paylaş"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة النتيجة"
+          }
+        }
+      }
+    },
     "Es fehlt noch: %@": {
       "localizations": {
         "de": {
@@ -4789,36 +4891,70 @@
         }
       }
     },
-    "Frage %lld von 3. %@": {
+    "Frage %lld von %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frage %1$lld von 3. %2$@"
+            "value": "Frage %1$lld von %2$lld"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Question %1$lld of 3. %2$@"
+            "value": "Question %1$lld of %2$lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pregunta %1$lld de 3. %2$@"
+            "value": "Pregunta %1$lld de %2$lld"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soru %1$lld / 3. %2$@"
+            "value": "Soru %1$lld / %2$lld"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السؤال %1$lld من 3. %2$@"
+            "value": "السؤال %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Frage %lld von %lld. %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frage %1$lld von %2$lld. %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question %1$lld of %2$lld. %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta %1$lld de %2$lld. %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soru %1$lld / %2$lld. %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السؤال %1$lld من %2$lld. %3$@"
           }
         }
       }
@@ -5125,6 +5261,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "كرة القدم"
+          }
+        }
+      }
+    },
+    "Fünf Fragen, für alle dieselben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fünf Fragen, für alle dieselben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five questions, the same for everyone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinco preguntas, las mismas para todos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beş soru, herkes için aynı"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خمسة أسئلة موحّدة للجميع"
+          }
+        }
+      }
+    },
+    "Fünf Fragen, für alle dieselben. Jeden Tag neu.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fünf Fragen, für alle dieselben. Jeden Tag neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five questions, the same for everyone. New every day."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinco preguntas, las mismas para todos. Nuevas cada día."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beş soru, herkes için aynı. Her gün yeni."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خمسة أسئلة موحّدة للجميع. جديدة كل يوم."
           }
         }
       }
@@ -5911,6 +6115,40 @@
         }
       }
     },
+    "Heute %lld von %lld richtig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute %1$lld von %2$lld richtig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today: %1$lld out of %2$lld correct"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy: %1$lld de %2$lld correctas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün %2$lld soruda %1$lld doğru"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم: %1$lld من %2$lld صحيحة"
+          }
+        }
+      }
+    },
     "Heute wollen sehr viele mitspielen, wir können gerade keine Codes mehr verschicken. Nimm „Mit Apple anmelden“ oder versuche es morgen noch einmal.": {
       "localizations": {
         "de": {
@@ -6281,6 +6519,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "نعم، من فضلك"
+          }
+        }
+      }
+    },
+    "Jede richtig beantwortete Frage zu einem Land bringt dich dem nächsten Stempel näher.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede richtig beantwortete Frage zu einem Land bringt dich dem nächsten Stempel näher."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every correct answer about a country brings you closer to the next stamp."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada respuesta correcta sobre un país te acerca al siguiente sello."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir ülkeyle ilgili her doğru yanıt seni sonraki damgaya yaklaştırır."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل إجابة صحيحة عن بلد تقرّبك من الختم التالي."
           }
         }
       }
@@ -6727,6 +6999,40 @@
         }
       }
     },
+    "Kulturpass": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulturpass"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Culture passport"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasaporte cultural"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kültür pasaportu"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جواز الثقافة"
+          }
+        }
+      }
+    },
     "Kunst und Literatur": {
       "localizations": {
         "de": {
@@ -7129,6 +7435,40 @@
         }
       }
     },
+    "Mein Tagesquiz in der App Quizkrake: %lld von %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Tagesquiz in der App Quizkrake: %1$lld von %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My daily quiz in the Quizkrake app: %1$lld out of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi quiz del día en la app Quizkrake: %1$lld de %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quizkrake uygulamasında günün quizi sonucum: %1$lld / %2$lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتيجتي في اختبار اليوم في تطبيق Quizkrake: %1$lld من %2$lld"
+          }
+        }
+      }
+    },
     "Meine Eltern sind einverstanden": {
       "localizations": {
         "de": {
@@ -7363,6 +7703,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "الموضة"
+          }
+        }
+      }
+    },
+    "Morgen gibt es fünf neue Fragen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morgen gibt es fünf neue Fragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five new questions are waiting tomorrow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana habrá cinco preguntas nuevas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarın beş yeni soru var."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غدًا خمسة أسئلة جديدة."
           }
         }
       }
@@ -8319,36 +8693,36 @@
         }
       }
     },
-    "Ohne Fehler: Dieser Krakenarm gehört dir!": {
+    "Ohne Fehler: Diese Perle gehört dir!": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Fehler: Dieser Krakenarm gehört dir!"
+            "value": "Ohne Fehler: Diese Perle gehört dir!"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No mistakes: this Kraken arm is yours!"
+            "value": "No mistakes: this pearl is yours!"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin fallos: ¡este brazo del Kraken es tuyo!"
+            "value": "Sin fallos: ¡esta perla es tuya!"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hatasız: Bu Kraken kolu senin!"
+            "value": "Hatasız: Bu inci senin!"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلا أخطاء: ذراع الكراكن هذه لك!"
+            "value": "بلا أخطاء: هذه اللؤلؤة لك!"
           }
         }
       }
@@ -8417,6 +8791,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "بلا إعلانات. بلا اشتراك."
+          }
+        }
+      }
+    },
+    "Ortskundig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortskundig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local expert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce el lugar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yolu yordamı bilen"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خبير بالمكان"
           }
         }
       }
@@ -9713,6 +10121,40 @@
         }
       }
     },
+    "Stammgast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stammgast"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regular"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como de la casa"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müdavim"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضيف دائم"
+          }
+        }
+      }
+    },
     "Statistik": {
       "localizations": {
         "de": {
@@ -9743,6 +10185,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "الإحصاءات"
+          }
+        }
+      }
+    },
+    "Tage in Folge: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage in Folge: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days in a row: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días seguidos: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üst üste gün: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام متتالية: %lld"
+          }
+        }
+      }
+    },
+    "Tagesquiz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagesquiz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily quiz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiz del día"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün quizi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختبار اليوم"
+          }
+        }
+      }
+    },
+    "Tagesquiz verlassen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagesquiz verlassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave daily quiz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir del quiz del día"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün quizinden çık"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مغادرة اختبار اليوم"
           }
         }
       }
@@ -10937,6 +11481,40 @@
         }
       }
     },
+    "Wie zu Hause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie zu Hause"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At home"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como en casa"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evinde gibi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كأنه في بيته"
+          }
+        }
+      }
+    },
     "Will eine Revanche": {
       "localizations": {
         "de": {
@@ -11273,6 +11851,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "الوقت لكل سؤال"
+          }
+        }
+      }
+    },
+    "Zu Besuch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu Besuch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De visita"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziyaretçi"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زائر"
           }
         }
       }

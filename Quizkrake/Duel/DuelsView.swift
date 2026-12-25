@@ -32,7 +32,9 @@ struct DuelsRootView: View {
             for round in duel?.rounds ?? [] where round.turns.count == 3 && round.turns.allSatisfy(\.myCorrect) {
                 model.earnPearl(round.category)
             }
-            model.markSeen((duel?.rounds ?? []).flatMap(\.turns).map(\.questionId))
+            let turns = (duel?.rounds ?? []).flatMap(\.turns)
+            model.markSeen(turns.map(\.questionId))
+            model.know(turns.filter(\.myCorrect).map(\.questionId))
         }
         .sheet(isPresented: $duels.needsPurchase) { PaywallView() }
         .onChange(of: account.isReady) { _, isReady in if !isReady { duels.close() } }
@@ -156,7 +158,7 @@ private struct DuelRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(duel.opponentName).font(.title3.bold())
-                if let land = duel.land { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
+                if let land = duel.quizLand { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
                 note.font(.subheadline).foregroundStyle(.white.opacity(0.8))
             }
             .multilineTextAlignment(.leading)

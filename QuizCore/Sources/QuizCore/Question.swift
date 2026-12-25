@@ -13,6 +13,12 @@ public enum Land: String, Codable, CaseIterable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
+    /// Länderfragen beginnen mit dem Kürzel des Landes: `tr-12`.
+    public init?(questionId: String) {
+        guard let land = Self.allCases.first(where: { questionId.hasPrefix("\($0.rawValue)-") }) else { return nil }
+        self = land
+    }
+
     /// Wissenschaft und Technik fehlen, dafür gäbe es nicht in jedem Land genug Fragen.
     public static let categories = QuizCategory.allCases.filter { $0 != .wissenschaft && $0 != .technik }
 }

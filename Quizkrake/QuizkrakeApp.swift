@@ -6,6 +6,7 @@ struct QuizkrakeApp: App {
     @State private var model = GameModel()
     @State private var account: AccountModel
     @State private var duels: DuelModel
+    @State private var daily = DailyModel()
     @State private var store: Store
     @Environment(\.scenePhase) private var scenePhase
 
@@ -22,6 +23,7 @@ struct QuizkrakeApp: App {
                 .environment(model)
                 .environment(account)
                 .environment(duels)
+                .environment(daily)
                 .environment(store)
                 .preferredColorScheme(.dark)
                 .fontDesign(.rounded)
@@ -77,6 +79,7 @@ struct RootView: View {
             case .game: GameView()
             case .account: AccountView { model.showHome() }
             case .duels: DuelsRootView()
+            case .daily: DailyView()
             case .settings: SettingsView()
             }
         }

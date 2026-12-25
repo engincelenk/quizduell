@@ -16,6 +16,9 @@ public struct PlayerStats: Codable, Equatable, Sendable {
     /// Die Perlen. Früher hießen sie Arme, und in ganz alten Statistiken fehlen sie.
     private var arms: Set<String>?
 
+    /// Richtig beantwortete Fragen je Land, für den Kulturpass
+    private var lands: [String: Set<String>]?
+
     public init() {}
 
     public var games: Int { wins + draws + losses }
@@ -28,6 +31,18 @@ public struct PlayerStats: Codable, Equatable, Sendable {
     public func hasPearl(_ category: QuizCategory) -> Bool { arms?.contains(category.rawValue) ?? false }
     public var pearlCount: Int { QuizCategory.allCases.filter(hasPearl).count }
     public mutating func earnPearl(_ category: QuizCategory) { arms = (arms ?? []).union([category.rawValue]) }
+
+    public func known(in land: Land) -> Int { lands?[land.rawValue]?.count ?? 0 }
+
+    /// Merkt sich eine richtig beantwortete Frage. Liefert `false`, wenn sie zu keinem Land gehört oder schon zählt.
+    @discardableResult
+    public mutating func know(_ questionId: String) -> Bool {
+        guard let land = Land(questionId: questionId)?.rawValue else { return false }
+        var known = lands?[land] ?? []
+        guard known.insert(questionId).inserted else { return false }
+        lands = (lands ?? [:]).merging([land: known]) { $1 }
+        return true
+    }
 
     public mutating func record(_ game: SoloGame) {
         guard let outcome = game.outcome else { return }
@@ -42,4 +57,12 @@ public struct PlayerStats: Codable, Equatable, Sendable {
             categories[round.category.rawValue, default: Tally()].total += round.turns.count
         }
     }
+}
+
+/// Stempel im Kulturpass. Der Wert sagt, wie viele Fragen zum Land man dafür richtig haben muss.
+public enum Stamp: Int, CaseIterable, Sendable {
+    case besuch = 10, stammgast = 30, ortskundig = 75, zuhause = 150
+
+    public static func earned(for known: Int) -> Stamp? { allCases.last { $0.rawValue <= known } }
+    public static func next(after known: Int) -> Stamp? { allCases.first { $0.rawValue > known } }
 }

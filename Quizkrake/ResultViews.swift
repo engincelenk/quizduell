@@ -57,7 +57,7 @@ struct RoundCard: View {
                 .font(.headline)
                 .foregroundStyle(category.color)
             if entries.count == 3, entries.allSatisfy(\.mine.isCorrect) {
-                Label("Ohne Fehler: Dieser Krakenarm gehört dir!", systemImage: "star.fill")
+                Label("Ohne Fehler: Diese Perle gehört dir!", systemImage: "star.fill")
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.good)
             }

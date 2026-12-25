@@ -18,7 +18,7 @@ import { administration, moderation } from "./moderation.ts";
 import { pages } from "./pages.ts";
 import { loadProfile, profileSchema, saveProfile, withoutSensitive } from "./profile.ts";
 import { pushExpired, pushJoined, pushMessage, pushProgress, remindPlayers } from "./push.ts";
-import { categories, lands } from "./questions.ts";
+import { categories, dailyQuestions, lands } from "./questions.ts";
 import { isUnlocked, savePurchase } from "./purchase.ts";
 import { loadSwitches } from "./switches.ts";
 
@@ -88,6 +88,19 @@ app.use("/api/*", async (c, next) => {
   const key = c.req.header("authorization") ?? c.req.header("cf-connecting-ip") ?? "";
   if (!(await c.env.API_LIMIT.limit({ key })).success) throw new ApiError(429, "zu-schnell");
   await next();
+});
+
+// Das Tagesquiz geht ohne Konto.
+app.get("/api/tagesquiz", async (c) => {
+  const day = c.req.query("tag") ?? "";
+  const time = /^\d{4}-\d\d-\d\d$/.test(day) ? Date.parse(day) : NaN;
+  // Je nach Zeitzone ist schon morgen oder noch gestern. Weiter voraus schauen darf niemand.
+  if (!(Math.abs(time - Math.floor(Date.now() / 86_400_000) * 86_400_000) <= 86_400_000)) throw new ApiError(400, "ungueltig");
+  const questions = await dailyQuestions(day, languageOf(c));
+  return c.json({
+    questions: questions.map(({ id, category, difficulty, text, correctAnswer, wrongAnswers, explanation }) =>
+      ({ id, category, difficulty, text, correctAnswer, wrongAnswers, explanation })),
+  });
 });
 
 app.use("/api/*", async (c, next) => {
