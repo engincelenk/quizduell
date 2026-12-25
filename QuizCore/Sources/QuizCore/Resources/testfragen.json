@@ -198,14 +198,14 @@
     "id": "natur-mittel-2",
     "category": "natur",
     "difficulty": "mittel",
-    "text": "Welcher Baum trägt Eicheln?",
-    "correctAnswer": "Eiche",
+    "text": "Welcher dieser Bäume ist für seine weiße Rinde bekannt?",
+    "correctAnswer": "Birke",
     "wrongAnswers": [
-      "Buche",
-      "Ahorn",
-      "Kastanie"
+      "Eiche",
+      "Linde",
+      "Fichte"
     ],
-    "explanation": "Die Früchte der Buche heißen dagegen Bucheckern."
+    "explanation": "Die Rinde ist wasserundurchlässig. Früher deckte man damit Dächer."
   },
   {
     "id": "natur-schwer-1",
@@ -218,7 +218,7 @@
       "Gürteltier",
       "Erdferkel"
     ],
-    "explanation": "Neben dem Schnabeltier legen nur Ameisenigel Eier."
+    "explanation": "Unter den Säugetieren legen sonst nur die Ameisenigel Eier."
   },
   {
     "id": "natur-schwer-2",
@@ -380,7 +380,7 @@
     "id": "sport-schwer-2",
     "category": "sport",
     "difficulty": "schwer",
-    "text": "Wie viele Punkte bringt der höchste Einzelwurf beim Dart?",
+    "text": "Wie viele Punkte bringt beim Dart ein einzelner Pfeil höchstens?",
     "correctAnswer": "60",
     "wrongAnswers": [
       "50",
@@ -1167,7 +1167,7 @@
       "San Marino",
       "Liechtenstein"
     ],
-    "explanation": "Er ist nur rund 0,44 Quadratkilometer groß."
+    "explanation": "Er ist kleiner als ein halber Quadratkilometer."
   },
   {
     "id": "erdkunde-schwer-5",
@@ -1914,7 +1914,7 @@
     "id": "sport-leicht-6",
     "category": "sport",
     "difficulty": "leicht",
-    "text": "Womit schlägt man beim Tennis den Ball?",
+    "text": "Womit spielt man beim Tennis den Ball über das Netz?",
     "correctAnswer": "Schläger",
     "wrongAnswers": [
       "Keule",
@@ -2395,14 +2395,14 @@
     "id": "filmMusik-schwer-3",
     "category": "filmMusik",
     "difficulty": "schwer",
-    "text": "Wer komponierte „Die vier Jahreszeiten“?",
+    "text": "Wer komponierte die Violinkonzerte „Die vier Jahreszeiten“?",
     "correctAnswer": "Antonio Vivaldi",
     "wrongAnswers": [
       "Giuseppe Verdi",
       "Georg Friedrich Händel",
       "Joseph Haydn"
     ],
-    "explanation": "Es sind vier Violinkonzerte."
+    "explanation": "Jedes der vier Konzerte steht für eine Jahreszeit."
   },
   {
     "id": "filmMusik-schwer-4",
@@ -3136,14 +3136,14 @@
     "id": "geschichte-mittel-11",
     "category": "geschichte",
     "difficulty": "mittel",
-    "text": "Welches Bauwerk sollte 1909 eigentlich wieder abgerissen werden?",
+    "text": "Welches Bauwerk hatte anfangs nur eine Genehmigung für 20 Jahre?",
     "correctAnswer": "Eiffelturm",
     "wrongAnswers": [
       "Freiheitsstatue",
       "Big Ben",
       "Brandenburger Tor"
     ],
-    "explanation": "Gerettet hat ihn sein Nutzen als Funkmast."
+    "explanation": "Sein Nutzen als Funkmast half, den Turm vor dem Abriss zu bewahren."
   },
   {
     "id": "geschichte-schwer-11",
@@ -3234,7 +3234,7 @@
       "Spiralen",
       "Sterne"
     ],
-    "explanation": "Forscher vermuten: So rollen die Haufen nicht weg und dienen gut sichtbar als Duftmarke."
+    "explanation": "Die Form entsteht im Darm, weil seine Wand nicht überall gleich dehnbar ist."
   },
   {
     "id": "wissenschaft-leicht-11",
@@ -3266,7 +3266,7 @@
     "id": "wissenschaft-schwer-11",
     "category": "wissenschaft",
     "difficulty": "schwer",
-    "text": "Wie viele Menschen braucht man in einem Raum, damit zwei mit über 50 % Chance am selben Tag Geburtstag haben?",
+    "text": "Wie viele Menschen braucht man mindestens in einem Raum, damit zwei mit über 50 % Chance am selben Tag Geburtstag haben?",
     "correctAnswer": "23",
     "wrongAnswers": [
       "57",
@@ -3331,14 +3331,14 @@
     "id": "filmMusik-mittel-11",
     "category": "filmMusik",
     "difficulty": "schwer",
-    "text": "Welcher berühmte Satz fällt im Film „Casablanca“ so gar nicht?",
-    "correctAnswer": "Spiel’s noch einmal, Sam",
+    "text": "Welcher berühmte Satz fällt im englischen Original von „Casablanca“ so gar nicht?",
+    "correctAnswer": "Play it again, Sam",
     "wrongAnswers": [
-      "Uns bleibt immer Paris",
-      "Ich seh dir in die Augen, Kleines",
-      "Verhaften Sie die üblichen Verdächtigen"
+      "We’ll always have Paris",
+      "Here’s looking at you, kid",
+      "Round up the usual suspects"
     ],
-    "explanation": "Im Original bittet Ilsa: „Play it, Sam.“ Rick sagt später nur: „Play it!“"
+    "explanation": "Ilsa bittet nur: „Play it, Sam.“ Rick sagt später nur: „Play it!“"
   },
   {
     "id": "filmMusik-schwer-11",
@@ -3617,14 +3617,14 @@
     "id": "geschichte-mittel-15",
     "category": "geschichte",
     "difficulty": "mittel",
-    "text": "Welche Krankheit nannte man im Mittelalter den „Schwarzen Tod“?",
+    "text": "Welche Krankheit wütete im Mittelalter und ist heute als „Schwarzer Tod“ bekannt?",
     "correctAnswer": "Pest",
     "wrongAnswers": [
       "Pocken",
       "Cholera",
       "Grippe"
     ],
-    "explanation": "Um 1350 starb daran etwa ein Drittel der Menschen in Europa."
+    "explanation": "Um 1350 starb daran nach Schätzungen ein Drittel bis die Hälfte der Menschen in Europa."
   },
   {
     "id": "geschichte-mittel-16",
@@ -3728,7 +3728,7 @@
       "1945",
       "1959"
     ],
-    "explanation": "Im Kanton Appenzell Innerrhoden durften sie erst ab 1990 auch vor Ort mitbestimmen."
+    "explanation": "Im Kanton Appenzell Innerrhoden durften sie erst 1991 auch über kantonale Fragen mitbestimmen."
   },
   {
     "id": "geschichte-schwer-13",
@@ -3806,7 +3806,7 @@
       "16. Jahrhundert",
       "19. Jahrhundert"
     ],
-    "explanation": "Das erste Jahrhundert begann mit dem Jahr 1. Deshalb liegt die Zahl immer um eins höher."
+    "explanation": "Das erste Jahrhundert umfasste die Jahre 1 bis 100. Deshalb endete das 18. erst mit dem Jahr 1800."
   },
   {
     "id": "geschichte-schwer-19",
@@ -3819,7 +3819,7 @@
       "USA",
       "Frankreich"
     ],
-    "explanation": "In Deutschland und Österreich durften Frauen ab 1918 wählen."
+    "explanation": "In Deutschland und Österreich bekamen Frauen das Wahlrecht 1918."
   },
   {
     "id": "geschichte-schwer-20",
@@ -3829,7 +3829,7 @@
     "correctAnswer": "Armada",
     "wrongAnswers": [
       "Hanse",
-      "Invincible",
+      "Mayflower",
       "Bounty"
     ],
     "explanation": "Spanien verlor viele Schiffe auf dem Rückweg in Stürmen."
@@ -3864,14 +3864,14 @@
     "id": "erdkunde-leicht-12",
     "category": "erdkunde",
     "difficulty": "leicht",
-    "text": "Wie viele Kontinente hat die Erde, wenn man Europa und Asien einzeln zählt?",
+    "text": "Wie viele Kontinente hat die Erde, wenn man Europa und Asien sowie Nord- und Südamerika einzeln zählt?",
     "correctAnswer": "Sieben",
     "wrongAnswers": [
       "Fünf",
       "Neun",
       "Zehn"
     ],
-    "explanation": "Je nach Zählung sind es auch weniger, etwa wenn Europa und Asien als Eurasien gelten."
+    "explanation": "Je nach Zählung sind es auch weniger, etwa wenn Nord- und Südamerika als ein Kontinent gelten."
   },
   {
     "id": "erdkunde-leicht-13",
@@ -3923,7 +3923,7 @@
       "Südkorea",
       "Thailand"
     ],
-    "explanation": "Im Großraum Tokio leben über 35 Millionen Menschen."
+    "explanation": "Im Großraum Tokio leben über 30 Millionen Menschen."
   },
   {
     "id": "erdkunde-leicht-17",
@@ -4040,7 +4040,7 @@
       "São Paulo",
       "Salvador"
     ],
-    "explanation": "Die Stadt wurde erst ab 1956 geplant und in wenigen Jahren gebaut."
+    "explanation": "Die Stadt wurde in wenigen Jahren gebaut und ist seit 1960 Hauptstadt."
   },
   {
     "id": "erdkunde-mittel-15",
@@ -4088,7 +4088,7 @@
     "text": "Was ist neben Deutsch, Französisch und Italienisch die vierte Landessprache der Schweiz?",
     "correctAnswer": "Rätoromanisch",
     "wrongAnswers": [
-      "Ladinisch",
+      "Korsisch",
       "Latein",
       "Katalanisch"
     ],
@@ -4306,14 +4306,14 @@
     "id": "natur-leicht-13",
     "category": "natur",
     "difficulty": "leicht",
-    "text": "Wie nennt man das Haus einer Biene, in dem das ganze Volk lebt?",
-    "correctAnswer": "Bienenstock",
+    "text": "Wie nennt man die Behausung eines Bienenvolks?",
+    "correctAnswer": "Stock",
     "wrongAnswers": [
-      "Bau",
+      "Burg",
       "Horst",
       "Kobel"
     ],
-    "explanation": "Im Sommer leben darin bis zu 50.000 Bienen."
+    "explanation": "Im Sommer können darin mehr als 50.000 Bienen leben."
   },
   {
     "id": "natur-leicht-14",
@@ -4371,12 +4371,12 @@
     "id": "natur-leicht-18",
     "category": "natur",
     "difficulty": "leicht",
-    "text": "Welche Pflanze dreht ihre junge Blüte mit der Sonne mit?",
+    "text": "Welche Pflanze dreht ihre junge Blüte tagsüber von Osten nach Westen?",
     "correctAnswer": "Sonnenblume",
     "wrongAnswers": [
-      "Tulpe",
+      "Maiglöckchen",
       "Rose",
-      "Gänseblümchen"
+      "Lavendel"
     ],
     "explanation": "Ausgewachsene Blüten schauen meistens fest nach Osten."
   },
@@ -4612,7 +4612,7 @@
       "Mauersegler",
       "Falke"
     ],
-    "explanation": "Er schlägt je nach Art bis zu 80 Mal pro Sekunde mit den Flügeln."
+    "explanation": "Viele Arten schlagen 50 bis 80 Mal pro Sekunde mit den Flügeln."
   },
   {
     "id": "natur-schwer-15",
@@ -4625,7 +4625,7 @@
       "Schaf",
       "Biber"
     ],
-    "explanation": "Auf einem Quadratzentimeter wachsen weit über 100.000 Haare."
+    "explanation": "Auf einem Quadratzentimeter wachsen bis zu 160.000 Haare."
   },
   {
     "id": "natur-schwer-16",
@@ -4703,7 +4703,7 @@
       "Anakonda",
       "Lederschildkröte"
     ],
-    "explanation": "Männchen werden über 6 Meter lang und wiegen bis zu einer Tonne."
+    "explanation": "Sehr große Männchen können über 6 Meter lang werden und mehr als eine Tonne wiegen."
   },
   {
     "id": "natur-schwer-22",
@@ -4982,27 +4982,27 @@
     "id": "wissenschaft-mittel-21",
     "category": "wissenschaft",
     "difficulty": "mittel",
-    "text": "Was ist das größte Organ des Menschen?",
+    "text": "Welches dieser Organe ist beim Menschen am schwersten?",
     "correctAnswer": "Haut",
     "wrongAnswers": [
       "Leber",
       "Lunge",
       "Magen"
     ],
-    "explanation": "Bei Erwachsenen hat sie rund zwei Quadratmeter Fläche."
+    "explanation": "Sie wiegt mehrere Kilogramm und hat bei Erwachsenen rund zwei Quadratmeter Fläche."
   },
   {
     "id": "wissenschaft-mittel-22",
     "category": "wissenschaft",
     "difficulty": "mittel",
-    "text": "Welche Blutgruppe kann im Notfall fast allen Menschen gespendet werden?",
+    "text": "Rote Blutkörperchen welcher Blutgruppe kann man im Notfall fast allen Menschen geben?",
     "correctAnswer": "0 negativ",
     "wrongAnswers": [
       "AB positiv",
       "A positiv",
       "B negativ"
     ],
-    "explanation": "Menschen mit AB positiv können dagegen fast alles empfangen."
+    "explanation": "Menschen mit AB positiv können dagegen rote Blutkörperchen fast aller Gruppen empfangen."
   },
   {
     "id": "wissenschaft-schwer-12",
@@ -5021,7 +5021,7 @@
     "id": "wissenschaft-schwer-13",
     "category": "wissenschaft",
     "difficulty": "schwer",
-    "text": "Wie heißt der absolute Nullpunkt in Grad Celsius ungefähr?",
+    "text": "Bei wie viel Grad Celsius liegt der absolute Nullpunkt ungefähr?",
     "correctAnswer": "Minus 273",
     "wrongAnswers": [
       "Minus 100",
@@ -5125,14 +5125,14 @@
     "id": "wissenschaft-schwer-21",
     "category": "wissenschaft",
     "difficulty": "schwer",
-    "text": "Wer schrieb im 19. Jahrhundert das erste veröffentlichte Programm für eine Rechenmaschine?",
+    "text": "Wer veröffentlichte 1843 ein Programm für die geplante Rechenmaschine von Charles Babbage?",
     "correctAnswer": "Ada Lovelace",
     "wrongAnswers": [
       "Alan Turing",
       "Konrad Zuse",
       "Grace Hopper"
     ],
-    "explanation": "Die Maschine von Charles Babbage wurde nie fertig gebaut."
+    "explanation": "Es gilt vielen als das erste Computerprogramm. Die Maschine wurde nie fertig gebaut."
   },
   {
     "id": "wissenschaft-schwer-22",
@@ -5177,14 +5177,14 @@
     "id": "sport-leicht-14",
     "category": "sport",
     "difficulty": "leicht",
-    "text": "Mit welchem Körperteil darf ein Feldspieler beim Fußball den Ball nicht absichtlich spielen?",
+    "text": "Mit welchem Körperteil darf ein Feldspieler beim Fußball den Ball im laufenden Spiel nicht absichtlich spielen?",
     "correctAnswer": "Hand",
     "wrongAnswers": [
       "Kopf",
       "Knie",
       "Brust"
     ],
-    "explanation": "Nur der Torwart darf im eigenen Strafraum die Hände benutzen."
+    "explanation": "Nur der Torwart darf im eigenen Strafraum die Hände benutzen. Ausnahme für alle: der Einwurf."
   },
   {
     "id": "sport-leicht-15",
@@ -5236,20 +5236,20 @@
       "Speer",
       "Scheibe"
     ],
-    "explanation": "Bei Olympia steht die Zielscheibe 70 Meter entfernt."
+    "explanation": "Bei Olympia 2024 stand die Zielscheibe 70 Meter entfernt."
   },
   {
     "id": "sport-leicht-19",
     "category": "sport",
     "difficulty": "leicht",
-    "text": "Welches Spiel endet mit „Schachmatt“?",
+    "text": "Bei welchem Spiel gewinnt man, wenn der gegnerische König angegriffen ist und nicht mehr entkommen kann?",
     "correctAnswer": "Schach",
     "wrongAnswers": [
       "Dame",
       "Mühle",
       "Backgammon"
     ],
-    "explanation": "Der Ausdruck kommt aus dem Persischen und bedeutet etwa „der König ist hilflos“."
+    "explanation": "Das nennt man „Schachmatt“. Der Ausdruck kommt aus dem Persischen und bedeutet etwa „der König ist hilflos“."
   },
   {
     "id": "sport-leicht-20",
@@ -5281,7 +5281,7 @@
     "id": "sport-leicht-22",
     "category": "sport",
     "difficulty": "leicht",
-    "text": "In welcher Sportart springt man von einer Schanze?",
+    "text": "Zu welcher Sportart gehört eine Schanze?",
     "correctAnswer": "Skispringen",
     "wrongAnswers": [
       "Rodeln",
@@ -5424,14 +5424,14 @@
     "id": "sport-mittel-22",
     "category": "sport",
     "difficulty": "mittel",
-    "text": "Wie heißt das wichtigste Radrennen in Italien?",
+    "text": "Wie heißt die dreiwöchige Rad-Rundfahrt, bei der der Gesamtführende ein rosa Trikot trägt?",
     "correctAnswer": "Giro d’Italia",
     "wrongAnswers": [
       "Vuelta",
       "Mailand–Sanremo",
       "Tour de Suisse"
     ],
-    "explanation": "Der Führende trägt dort Rosa."
+    "explanation": "Sie führt vor allem durch Italien, startet aber manchmal im Ausland."
   },
   {
     "id": "sport-schwer-12",
@@ -5457,7 +5457,7 @@
       "2,80 Meter",
       "3,50 Meter"
     ],
-    "explanation": "Das sind genau 10 Fuß. James Naismith nagelte dort 1891 Pfirsichkörbe an."
+    "explanation": "Das entspricht etwa 10 Fuß. James Naismith nagelte dort 1891 Pfirsichkörbe an."
   },
   {
     "id": "sport-schwer-14",
@@ -5632,7 +5632,7 @@
     "id": "filmMusik-leicht-16",
     "category": "filmMusik",
     "difficulty": "leicht",
-    "text": "Wie heißt der Löwe, der in „Der König der Löwen“ König wird?",
+    "text": "Wie heißt in „Der König der Löwen“ der Sohn von König Mufasa?",
     "correctAnswer": "Simba",
     "wrongAnswers": [
       "Timon",
@@ -5710,7 +5710,7 @@
     "id": "filmMusik-leicht-22",
     "category": "filmMusik",
     "difficulty": "leicht",
-    "text": "Wie nennt man den Teil eines Liedes, der sich wiederholt?",
+    "text": "Wie nennt man den Teil eines Liedes, der mit gleichem Text immer wiederkehrt?",
     "correctAnswer": "Refrain",
     "wrongAnswers": [
       "Strophe",
@@ -5814,20 +5814,20 @@
     "id": "filmMusik-mittel-19",
     "category": "filmMusik",
     "difficulty": "mittel",
-    "text": "Wie heißt der Planet, auf dem James Camerons „Avatar“ spielt?",
+    "text": "Wie heißt die fremde Welt, auf der James Camerons „Avatar“ spielt?",
     "correctAnswer": "Pandora",
     "wrongAnswers": [
       "Tatooine",
       "Arrakis",
       "Krypton"
     ],
-    "explanation": "Genau genommen ist er ein Mond."
+    "explanation": "Pandora ist kein Planet, sondern ein Mond."
   },
   {
     "id": "filmMusik-mittel-20",
     "category": "filmMusik",
     "difficulty": "mittel",
-    "text": "Wer schrieb das Musical „Cats“ und „Das Phantom der Oper“?",
+    "text": "Wer komponierte die Musicals „Cats“ und „Das Phantom der Oper“?",
     "correctAnswer": "Andrew Lloyd Webber",
     "wrongAnswers": [
       "Leonard Bernstein",
@@ -5879,14 +5879,14 @@
     "id": "filmMusik-schwer-13",
     "category": "filmMusik",
     "difficulty": "schwer",
-    "text": "Welcher Film erzählt die Geschichte rückwärts in der Zeit und stammt von Christopher Nolan?",
+    "text": "Welcher Film von Christopher Nolan erzählt seine Geschichte größtenteils rückwärts?",
     "correctAnswer": "Memento",
     "wrongAnswers": [
       "Interstellar",
       "Inception",
       "Dunkirk"
     ],
-    "explanation": "Der Held verliert ständig sein Kurzzeitgedächtnis."
+    "explanation": "Der Held kann seit einer Kopfverletzung keine neuen Erinnerungen mehr bilden."
   },
   {
     "id": "filmMusik-schwer-14",
@@ -6035,14 +6035,14 @@
     "id": "kunstLiteratur-leicht-14",
     "category": "kunstLiteratur",
     "difficulty": "leicht",
-    "text": "In welchem Märchen lässt eine Prinzessin ihr Haar vom Turm herunter?",
+    "text": "In welchem Märchen lässt ein Mädchen sein langes Haar vom Turm herunter?",
     "correctAnswer": "Rapunzel",
     "wrongAnswers": [
       "Dornröschen",
       "Frau Holle",
       "Aschenputtel"
     ],
-    "explanation": "Der Name kommt von einem Salat, den man auch Feldsalat nennt."
+    "explanation": "Sie heißt wie die Salatpflanze, auf die ihre Mutter in der Schwangerschaft Heißhunger hatte."
   },
   {
     "id": "kunstLiteratur-leicht-15",
@@ -6074,7 +6074,7 @@
     "id": "kunstLiteratur-leicht-17",
     "category": "kunstLiteratur",
     "difficulty": "leicht",
-    "text": "Wie heißt der Räuber mit den sieben Messern aus dem Kinderbuch von Otfried Preußler?",
+    "text": "Wie heißt der Räuber aus dem Kinderbuch von Otfried Preußler?",
     "correctAnswer": "Hotzenplotz",
     "wrongAnswers": [
       "Karlsson",
@@ -6120,7 +6120,7 @@
       "Karikatur",
       "Landschaft"
     ],
-    "explanation": "Man könnte sagen: das Selfie vor der Kamera."
+    "explanation": "Man könnte sagen: das Selfie aus der Zeit vor der Kamera."
   },
   {
     "id": "kunstLiteratur-leicht-21",
@@ -6146,7 +6146,7 @@
       "Tim und Struppi",
       "Fix und Foxi"
     ],
-    "explanation": "Ihnen gehören sieben Streiche."
+    "explanation": "Ihre Geschichte erzählt von sieben Streichen."
   },
   {
     "id": "kunstLiteratur-mittel-12",
@@ -6198,13 +6198,13 @@
       "Lissabon",
       "Sevilla"
     ],
-    "explanation": "An der Kirche wird seit 1882 gebaut."
+    "explanation": "Der Bau begann 1882."
   },
   {
     "id": "kunstLiteratur-mittel-16",
     "category": "kunstLiteratur",
     "difficulty": "mittel",
-    "text": "Welcher Dichter schrieb die Ballade „Der Erlkönig“?",
+    "text": "Welcher Dichter schrieb die Ballade „Erlkönig“?",
     "correctAnswer": "Johann Wolfgang von Goethe",
     "wrongAnswers": [
       "Heinrich Heine",
@@ -6243,7 +6243,7 @@
     "id": "kunstLiteratur-mittel-19",
     "category": "kunstLiteratur",
     "difficulty": "mittel",
-    "text": "Welches Bild von Edvard Munch zeigt eine Figur mit offenem Mund auf einer Brücke?",
+    "text": "Welches Bild von Edvard Munch zeigt eine Figur mit offenem Mund an einem Geländer?",
     "correctAnswer": "Der Schrei",
     "wrongAnswers": [
       "Der Kuss",
@@ -6256,7 +6256,7 @@
     "id": "kunstLiteratur-mittel-20",
     "category": "kunstLiteratur",
     "difficulty": "mittel",
-    "text": "Wie heißt das Fantasybuch, in dem Bilbo Beutlin auf Reisen geht?",
+    "text": "Wie heißt das Fantasybuch, in dem Bilbo Beutlin mit Zwergen zum Schatz eines Drachen reist?",
     "correctAnswer": "Der Hobbit",
     "wrongAnswers": [
       "Der Herr der Ringe",
@@ -6367,7 +6367,7 @@
       "Anton Tschechow",
       "Iwan Turgenjew"
     ],
-    "explanation": "Er beginnt mit dem Satz: „Alle glücklichen Familien gleichen einander.“"
+    "explanation": "Er beginnt mit den Worten: „Alle glücklichen Familien gleichen einander …“"
   },
   {
     "id": "kunstLiteratur-schwer-18",
@@ -6503,14 +6503,14 @@
     "id": "alltag-leicht-17",
     "category": "alltag",
     "difficulty": "leicht",
-    "text": "Womit putzt man sich die Zähne?",
-    "correctAnswer": "Zahnbürste",
+    "text": "Welches Gerät macht zerknitterte Hemden mit Hitze wieder glatt?",
+    "correctAnswer": "Bügeleisen",
     "wrongAnswers": [
-      "Haarbürste",
-      "Schuhbürste",
-      "Nagelfeile"
+      "Staubsauger",
+      "Toaster",
+      "Mixer"
     ],
-    "explanation": "Empfohlen werden zwei Minuten, zweimal am Tag."
+    "explanation": "Die Punkte im Bügelsymbol auf dem Etikett zeigen, wie heiß es sein darf."
   },
   {
     "id": "alltag-leicht-18",
@@ -6620,14 +6620,14 @@
     "id": "alltag-mittel-15",
     "category": "alltag",
     "difficulty": "mittel",
-    "text": "Was sagt das Mindesthaltbarkeitsdatum auf dem Joghurt?",
-    "correctAnswer": "Bis dahin ist er sicher gut",
+    "text": "Was sagt das Mindesthaltbarkeitsdatum auf einem ungeöffneten, gekühlten Joghurt?",
+    "correctAnswer": "Bis dahin hält er mindestens",
     "wrongAnswers": [
       "Ab dann ist er giftig",
       "Dann wurde er hergestellt",
       "Dann muss er in den Müll"
     ],
-    "explanation": "Danach sind viele Lebensmittel noch gut: anschauen, riechen, probieren."
+    "explanation": "Danach ist er oft noch gut: anschauen, riechen, probieren."
   },
   {
     "id": "alltag-mittel-16",
@@ -6776,14 +6776,14 @@
     "id": "alltag-schwer-16",
     "category": "alltag",
     "difficulty": "schwer",
-    "text": "Wofür steht der Strichcode EAN auf Verpackungen?",
+    "text": "Wofür steht der Strichcode EAN auf verpackten Markenprodukten?",
     "correctAnswer": "Eine Artikelnummer",
     "wrongAnswers": [
       "Den Preis",
       "Das Gewicht",
       "Das Haltbarkeitsdatum"
     ],
-    "explanation": "Den Preis kennt erst die Kasse, nicht der Code."
+    "explanation": "Den Preis kennt erst die Kasse. Nur bei abgewogener Ware kann er im Code stecken."
   },
   {
     "id": "alltag-schwer-17",
@@ -6841,20 +6841,20 @@
     "id": "alltag-schwer-21",
     "category": "alltag",
     "difficulty": "schwer",
-    "text": "Welches Land isst pro Kopf besonders viel Schokolade und erfand die Milchschokolade?",
+    "text": "In welchem Land entwickelte Daniel Peter um 1875 seine Milchschokolade?",
     "correctAnswer": "Schweiz",
     "wrongAnswers": [
       "Belgien",
       "Frankreich",
       "Italien"
     ],
-    "explanation": "Daniel Peter mischte 1875 als Erster erfolgreich Milch dazu."
+    "explanation": "Er arbeitete in Vevey am Genfersee. Schon 1839 warb eine Firma in Dresden für Schokolade mit Milch."
   },
   {
     "id": "alltag-schwer-22",
     "category": "alltag",
     "difficulty": "schwer",
-    "text": "Wie heißt die weiße Haut zwischen Schale und Fruchtfleisch einer Orange?",
+    "text": "Wie heißt die weiße innere Schicht der Orangenschale?",
     "correctAnswer": "Albedo",
     "wrongAnswers": [
       "Melanin",

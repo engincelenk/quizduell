@@ -117,6 +117,8 @@ final class SoloGameUITests: XCTestCase {
         choose("Gastronomie und Hotel", in: "Beruf")
         choose("Keine Angabe", in: "Geschlecht")
         shoot("14-profil")
+        // Die Interessen liegen weiter unten und entstehen erst beim Scrollen.
+        for _ in 1...4 where !app.buttons["Kochen"].exists { app.swipeUp() }
         tap("Kochen")
         tap("Speichern")
 
