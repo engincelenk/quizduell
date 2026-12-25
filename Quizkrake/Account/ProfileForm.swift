@@ -70,7 +70,10 @@ struct ProfileForm: View {
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                         .fieldStyle()
-                    Button("Namen vorschlagen", systemImage: "dice.fill") { nickname = Self.suggestion() }
+                    Button("Namen vorschlagen", systemImage: "dice.fill") {
+                        SoundPlayer.shared.play(.karten)
+                        nickname = Self.suggestion()
+                    }
                         .labelStyle(.iconOnly)
                         .font(.title2)
                         .frame(width: 56, height: 56)

@@ -94,7 +94,8 @@ struct QuestionPage<Header: View, Extra: View>: View {
         .task { await waitForInk() }
         .onAppear {
             questionFocused = true
-            model.play(isInked ? .tinte : .wischen)
+            // Die erste Frage beginnt schon mit dem Ton für Start oder Kategorie.
+            if isInked { model.play(.tinte) } else if position > 0 { model.play(.wischen) }
             firstCountdown = countdown
             if isInked, let inkedBy {
                 AccessibilityNotification.Announcement(String(localized: "Tinte von \(inkedBy)! Die Antworten erscheinen gleich.")).post()

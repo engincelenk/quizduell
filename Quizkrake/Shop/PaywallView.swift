@@ -12,7 +12,10 @@ struct PaywallView: View {
             Page {
                 HStack {
                     Spacer()
-                    Button("Schließen", systemImage: "xmark") { dismiss() }
+                    Button("Schließen", systemImage: "xmark") {
+                        model.play(.zurueck)
+                        dismiss()
+                    }
                         .labelStyle(.iconOnly)
                         .font(.title3.bold())
                         .frame(width: 44, height: 44)

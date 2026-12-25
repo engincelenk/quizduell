@@ -46,6 +46,7 @@ final class QuestionReports {
             let sent: Sent = try await API(baseURL: url).post("api/fragen/melden", ["questionId": question.id])
             reports.append(Report(id: sent.id, questionId: question.id, text: question.text))
             save()
+            SoundPlayer.shared.play(.gesendet)
         } catch {
             failed = question.id
         }

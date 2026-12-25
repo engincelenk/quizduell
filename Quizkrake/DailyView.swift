@@ -127,7 +127,7 @@ struct DailyView: View {
             Button("Los geht’s") {
                 Task {
                     await daily.start(model.timeMode)
-                    if daily.isPlaying { model.play(.los) }
+                    if daily.isPlaying, model.screen == .daily { model.play(.los) }
                 }
             }
                 .buttonStyle(MainButtonStyle(isWorking: daily.isLoading))
@@ -172,7 +172,7 @@ private struct DailyQuestionView: View {
             },
             onNext: {
                 daily.advance(model.timeMode)
-                if !daily.isPlaying { model.play(quiz.score == quiz.questions.count ? .sieg : .serie) }
+                if !daily.isPlaying { model.play(quiz.score == quiz.questions.count ? .sieg : quiz.score >= 3 ? .serie : .rundeVerloren) }
             }
         ) {
             HStack {

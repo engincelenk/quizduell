@@ -30,12 +30,13 @@ struct DuelsRootView: View {
         }
         .onChange(of: duels.open) { _, duel in
             for round in duel?.rounds ?? [] where round.turns.count == 3 && round.turns.allSatisfy(\.myCorrect) {
-                model.earnPearl(round.category)
+                model.earnPearl(round.category, after: 1.1)
             }
             let turns = (duel?.rounds ?? []).flatMap(\.turns)
             model.markSeen(turns.map(\.questionId))
             model.know(turns.filter(\.myCorrect).map(\.questionId))
         }
+        .onChange(of: duels.open?.id) { model.resetStreak() }
         .sheet(isPresented: $duels.needsPurchase) { PaywallView() }
         .onChange(of: account.isReady) { _, isReady in if !isReady { duels.close() } }
     }

@@ -58,7 +58,9 @@ struct FamilyView: View {
                                 .frame(width: 44, height: 44)
                         }
                     }
-                    Toggle("Kind, bekommt leichte Fragen", isOn: $player.isChild).font(.subheadline)
+                    Toggle("Kind, bekommt leichte Fragen", isOn: $player.isChild)
+                        .font(.subheadline)
+                        .onChange(of: player.isChild) { model.play(.auswahl) }
                 }
                 .padding(16)
                 .background(Theme.card, in: .rect(cornerRadius: 20))

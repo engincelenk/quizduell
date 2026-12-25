@@ -43,7 +43,10 @@ final class GameModel {
     }
 
     var isHapticOn = !UserDefaults.standard.bool(forKey: Key.noHaptics) {
-        didSet { defaults.set(!isHapticOn, forKey: Key.noHaptics) }
+        didSet {
+            defaults.set(!isHapticOn, forKey: Key.noHaptics)
+            sounds.play(.auswahl)
+        }
     }
 
     /// Lieblingsgebiete stehen bei der Kategoriewahl zuerst zur Auswahl. Leer heißt: alles gemischt.
@@ -80,7 +83,7 @@ final class GameModel {
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
         static let noHaptics = "ohneVibration", terms = "nutzungsbedingungen", favorites = "lieblingsgebiete"
-        static let level = "staerke", timeMode = "bedenkzeit", land = "land"
+        static let level = "staerke", timeMode = "bedenkzeit", land = "land", heard = "gehoerteDuelle"
     }
 
     init() {
@@ -207,11 +210,11 @@ final class GameModel {
     }
 
     /// Perlen zählen auch in Duellen.
-    func earnPearl(_ category: QuizCategory) {
+    func earnPearl(_ category: QuizCategory, after delay: TimeInterval = 0) {
         guard !stats.hasPearl(category) else { return }
         stats.earnPearl(category)
         store(stats, Key.stats)
-        sounds.play(.perle)
+        sounds.play(.perle, after: delay)
     }
 
     /// Trägt richtig beantwortete Länderfragen in den Kulturpass ein.
@@ -221,8 +224,8 @@ final class GameModel {
         for id in ids where stats.know(id) { isNew = true }
         guard isNew else { return }
         store(stats, Key.stats)
-        // Kommt zusammen mit dem Ton für die richtige Antwort.
-        if earnedStamps != stamps { sounds.play(.stempel, after: 0.7) }
+        // Folgt auf den Ton für die richtige Antwort.
+        if earnedStamps != stamps { sounds.play(.stempel, after: 1.1) }
     }
 
     private var earnedStamps: [Stamp?] { Land.allCases.map { Stamp.earned(for: stats.known(in: $0)) } }
@@ -235,14 +238,26 @@ final class GameModel {
 
     func play(_ effect: SoundPlayer.Effect) { sounds.play(effect) }
 
-    /// Mehrere richtige Antworten in Folge klingen immer höher.
+    /// Der Ausgang eines Duells klingt nur beim ersten Ansehen, nicht nach jedem Blick in den Chat.
+    func playResult(of duel: Duel) {
+        var heard = defaults.stringArray(forKey: Key.heard) ?? []
+        guard !heard.contains(duel.id) else { return }
+        heard.append(duel.id)
+        defaults.set(Array(heard.suffix(200)), forKey: Key.heard)
+        sounds.play(duel.result == .sieg ? .sieg : duel.result == .niederlage ? .niederlage : .runde)
+    }
+
+    func resetStreak() { correctInARow = 0 }
+
+    /// Mehrere richtige Antworten in Folge klingen höher, jede dritte glitzert.
     func playAnswer(isCorrect: Bool, isTimeout: Bool) {
         correctInARow = isCorrect ? correctInARow + 1 : 0
         switch correctInARow {
         case 0: sounds.play(isTimeout ? .zeitUm : .falsch)
         case 1: sounds.play(.richtig)
-        case 2: sounds.play(.richtig2)
-        default: sounds.play(.richtig3)
+        // Der lange Glitzerton bleibt etwas Besonderes.
+        case let count where count.isMultiple(of: 3): sounds.play(.richtig3)
+        default: sounds.play(.richtig2)
         }
     }
 

@@ -31,14 +31,14 @@ struct ChatView: View {
                 .padding(.vertical, 10)
         }
         .reportDialog(isPresented: $isReporting, subject: .message(reported ?? 0))
-        .onChange(of: duels.messages) { old, new in
-            // Beim Öffnen laden alle Nachrichten auf einmal, das bleibt still.
-            guard !old.isEmpty, let last = new.last, last.id != old.last?.id, !last.mine else { return }
-            model.play(.empfangen)
-        }
         .task {
+            // Was beim Öffnen schon da ist, bleibt still.
+            var isLoaded = false
             while !Task.isCancelled {
+                let known = duels.messages.last?.id
                 await duels.loadMessages()
+                if isLoaded, let last = duels.messages.last, last.id != known, !last.mine { model.play(.empfangen) }
+                if duels.chat != nil { isLoaded = true }
                 try? await Task.sleep(for: .seconds(4))
             }
         }

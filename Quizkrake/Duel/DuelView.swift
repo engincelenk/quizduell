@@ -65,7 +65,7 @@ struct DuelView: View {
                 Button("Runde \(duel.round) spielen") {
                     Task {
                         await duels.playRound()
-                        if duels.play != nil { model.play(.los) }
+                        if duels.play?.question.inked == false { model.play(.los) }
                     }
                 }
                     .buttonStyle(MainButtonStyle(isWorking: duels.isBusy))
@@ -103,7 +103,7 @@ struct DuelView: View {
         }
         .task(id: duel.step) {
             if duel.step == .warten { await PushCenter.shared.checkPermission() }
-            if duel.step == .ende, duel.endReason == .gespielt { model.play(duel.result == .sieg ? .sieg : duel.result == .niederlage ? .niederlage : .runde) }
+            if duel.step == .ende, duel.endReason == .gespielt { model.playResult(of: duel) }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
                 if !Task.isCancelled { await duels.refreshOpen() }
@@ -256,7 +256,13 @@ struct DuelQuestionView: View {
                 if answer != nil { model.play(.auswahl) }
                 Task { await duels.answer(answer) }
             },
-            onNext: { Task { await duels.next() } }
+            onNext: {
+                Task {
+                    await duels.next()
+                    // Das Ende des Duells hat einen eigenen Ton.
+                    if duels.play == nil, duels.errorText == nil, duels.open?.step != .ende { model.play(.runde) }
+                }
+            }
         ) {
             DuelHeader(duel: duel, question: play.question)
             ErrorNote(text: duels.errorText)
