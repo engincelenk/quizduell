@@ -27,7 +27,7 @@ struct ChatView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
         }
-        .swipeBack(backHeader.goBack)
+        .swipeBack(backHeader.action)
         .reportDialog(isPresented: $isReporting, subject: .message(reported ?? 0))
         .task {
             // Was beim Öffnen schon da ist, bleibt still.
@@ -108,7 +108,7 @@ struct ChatView: View {
     private var quickTexts: some View {
         chips(QuickMessage.allCases.map { quick in
             Chip(title: quick.text) {
-                Task { if await duels.send(quick: quick.rawValue) { model.play(.gesendet) } }
+                Task { _ = await duels.send(quick: quick.rawValue) }
             }
         })
     }
@@ -157,7 +157,6 @@ struct ChatView: View {
         let message = text
         Task {
             if await duels.send(text: message, questionId: reference?.questionId) {
-                model.play(.gesendet)
                 if text == message { text = "" }
                 reference = nil
             }

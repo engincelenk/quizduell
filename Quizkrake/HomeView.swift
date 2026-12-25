@@ -183,7 +183,7 @@ struct FavoritePicker: View {
                             }
                             .contentShape(.rect)
                     }
-                    .buttonStyle(CardButtonStyle(sound: .auswahl))
+                    .buttonStyle(CardButtonLook())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
@@ -222,7 +222,7 @@ private struct ChoiceSection<Option: Identifiable & Equatable, Label: View>: Vie
                     }
                     .contentShape(.rect)
                 }
-                .buttonStyle(CardButtonStyle(sound: .auswahl))
+                .buttonStyle(CardButtonLook())
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }

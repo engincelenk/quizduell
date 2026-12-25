@@ -164,7 +164,6 @@ private struct DailyQuestionView: View {
                 : nil,
             results: quiz.results,
             countdown: daily.countdown,
-            onTick: { model.tick() },
             onAnswer: { answer in
                 guard let isCorrect = daily.answer(answer) else { return }
                 model.playAnswer(isCorrect: isCorrect, isTimeout: answer == nil)
@@ -227,7 +226,7 @@ private struct DailyResultView: View {
             ShareLink(item: String(localized: "Mein Tagesquiz in der App Quizkrake: \(quiz.score) von \(quiz.questions.count)") + "\n" + quiz.dots) {
                 Label("Ergebnis teilen", systemImage: "square.and.arrow.up")
             }
-            .buttonStyle(MainButtonLook())
+            .buttonStyle(MainButtonStyle())
             Button("Zum Start") { model.showHome() }.buttonStyle(MainButtonStyle(prominent: false))
         }
         .overlay { if quiz.score == quiz.questions.count { ConfettiView() } }

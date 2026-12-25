@@ -130,7 +130,6 @@ private struct QuestionView: View {
                 : nil,
             results: game.rounds.last?.turns.prefix(game.phase == .solution ? game.turnIndex + 1 : game.turnIndex).map(\.playerIsCorrect),
             countdown: model.countdown,
-            onTick: { model.tick() },
             onAnswer: { model.answer($0) },
             onNext: { model.advance() }
         ) {

@@ -34,7 +34,6 @@ struct QuestionPage<Header: View, Extra: View>: View {
     /// Name des Gegners, der Tinte auf diese Frage gespritzt hat
     var inkedBy: String?
     var onReport: (() -> Void)?
-    let onTick: () -> Void
     let onAnswer: (String?) -> Void
     let onNext: () -> Void
     @ViewBuilder let header: Header
@@ -99,8 +98,7 @@ struct QuestionPage<Header: View, Extra: View>: View {
         }
         .onAppear {
             questionFocused = true
-            // Die erste Frage beginnt schon mit dem Ton für Start oder Kategorie.
-            if isInked { model.play(.tinte) } else if position > 0 { model.play(.wischen) }
+            if isInked { model.play(.tinte) }
             firstCountdown = countdown
             if isInked, let inkedBy {
                 AccessibilityNotification.Announcement(String(localized: "Tinte von \(inkedBy)! Die Antworten erscheinen gleich.")).post()
@@ -178,11 +176,8 @@ struct QuestionPage<Header: View, Extra: View>: View {
                 return
             }
             let seconds = Int(remaining.rounded(.up))
-            if [10, 5, 4, 3, 2, 1].contains(seconds), announced.insert(seconds).inserted {
-                if seconds <= 5 { onTick() }
-                if seconds >= 5 {
-                    AccessibilityNotification.Announcement(String(localized: "Noch \(seconds) Sekunden")).post()
-                }
+            if [10, 5].contains(seconds), announced.insert(seconds).inserted {
+                AccessibilityNotification.Announcement(String(localized: "Noch \(seconds) Sekunden")).post()
             }
             try? await Task.sleep(for: .milliseconds(100))
         }

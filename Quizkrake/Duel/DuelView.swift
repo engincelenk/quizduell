@@ -114,7 +114,6 @@ struct DuelView: View {
     }
 
     private func goBack() {
-        model.play(.zurueck)
         duels.close()
     }
 
@@ -259,12 +258,7 @@ struct DuelQuestionView: View {
             isWaiting: play.isWaiting,
             inkedBy: play.question.inked ? duel.opponentName : nil,
             onReport: { isReporting = true },
-            onTick: { model.tick() },
-            onAnswer: { answer in
-                // Die Lösung kommt erst vom Server.
-                if answer != nil { model.play(.auswahl) }
-                Task { await duels.answer(answer) }
-            },
+            onAnswer: { answer in Task { await duels.answer(answer) } },
             onNext: {
                 Task {
                     await duels.next()

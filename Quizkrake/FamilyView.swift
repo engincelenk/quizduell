@@ -61,27 +61,19 @@ struct FamilyView: View {
                             .submitLabel(.done)
                             .fieldStyle()
                         if players.count > FamilyGame.playerCount.lowerBound {
-                            Button("Spieler entfernen", systemImage: "minus.circle.fill") {
-                                model.play(.zurueck)
-                                players.removeAll { $0.id == player.id }
-                            }
+                            Button("Spieler entfernen", systemImage: "minus.circle.fill") { players.removeAll { $0.id == player.id } }
                                 .labelStyle(.iconOnly)
                                 .font(.title2)
                                 .frame(width: 44, height: 44)
                         }
                     }
-                    Toggle("Kind, bekommt leichte Fragen", isOn: $player.isChild)
-                        .font(.subheadline)
-                        .onChange(of: player.isChild) { model.play(.auswahl) }
+                    Toggle("Kind, bekommt leichte Fragen", isOn: $player.isChild).font(.subheadline)
                 }
                 .padding(16)
                 .card()
             }
             if players.count < FamilyGame.playerCount.upperBound {
-                Button("Spieler hinzufügen", systemImage: "plus.circle.fill") {
-                    model.play(.tippen)
-                    players.append(FamilyGame.Player())
-                }
+                Button("Spieler hinzufügen", systemImage: "plus.circle.fill") { players.append(FamilyGame.Player()) }
                     .font(.headline)
                     .frame(minHeight: 44)
             }
@@ -109,7 +101,6 @@ struct FamilyView: View {
     // MARK: Spiel
 
     private func leave() {
-        model.play(.zurueck)
         game = nil
         countdown = nil
         model.savedFamilyGame = nil
@@ -167,7 +158,6 @@ struct FamilyView: View {
                 : nil,
             results: game.results(of: game.player),
             countdown: countdown,
-            onTick: { model.tick() },
             onAnswer: { answer in
                 guard self.game?.submit(answer) == true else { return }
                 countdown = nil

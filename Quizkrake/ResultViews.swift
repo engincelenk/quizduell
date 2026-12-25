@@ -147,7 +147,7 @@ struct RoundCard: View {
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
-        .buttonStyle(CardButtonStyle())
+        .buttonStyle(CardButtonLook())
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(spoken(entry))
@@ -243,7 +243,7 @@ struct RoundFold: View {
                 .card()
                 .contentShape(.rect)
             }
-            .buttonStyle(CardButtonStyle())
+            .buttonStyle(CardButtonLook())
             .accessibilityHint("Zeigt alle Fragen der Runde")
             if isOpen { card }
         }

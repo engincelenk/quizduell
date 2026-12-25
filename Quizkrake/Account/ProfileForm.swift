@@ -69,10 +69,7 @@ struct ProfileForm: View {
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                         .fieldStyle()
-                    Button("Namen vorschlagen", systemImage: "dice.fill") {
-                        SoundPlayer.shared.play(.karten)
-                        nickname = Self.suggestion()
-                    }
+                    Button("Namen vorschlagen", systemImage: "dice.fill") { nickname = Self.suggestion() }
                         .labelStyle(.iconOnly)
                         .font(.title2)
                         .frame(width: 56, height: 56)
@@ -202,7 +199,7 @@ struct ProfileForm: View {
             .fieldStyle()
             .contentShape(.rect)
         }
-        .buttonStyle(CardButtonStyle(sound: .auswahl))
+        .buttonStyle(CardButtonLook())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -248,7 +245,7 @@ struct ProfileForm: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isSelected ? Theme.coral : Theme.card, in: .rect(cornerRadius: 14))
         }
-        .buttonStyle(CardButtonStyle(sound: .auswahl))
+        .buttonStyle(CardButtonLook())
         .disabled(isFull && !isSelected)
         .opacity(isFull && !isSelected ? 0.5 : 1)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
