@@ -85,6 +85,8 @@ struct RootView: View {
             case .family: FamilyView()
             case .settings: SettingsView()
             }
+            if let pearl = model.newPearl { PearlMoment(category: pearl) }
         }
+        .animation(.easeInOut(duration: 0.25), value: model.newPearl)
     }
 }

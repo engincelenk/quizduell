@@ -1,7 +1,7 @@
 import Foundation
 
 /// Mehrere Spieler an einem iPhone. Reihum beantwortet jeder fünf eigene Fragen, Kinder nur leichte.
-public struct FamilyGame: Sendable {
+public struct FamilyGame: Codable, Sendable {
     public struct Player: Codable, Equatable, Sendable, Identifiable {
         public var id = UUID()
         public var name: String
@@ -13,7 +13,12 @@ public struct FamilyGame: Sendable {
         }
     }
 
-    public enum Phase: Equatable, Sendable { case handover, question, solution, finished }
+    public enum Phase: String, Codable, Sendable { case handover, question, solution, finished }
+
+    private struct Turn: Codable, Sendable {
+        let question: Question
+        let answers: [String]
+    }
 
     public static let playerCount = 2...6
     public static let questionsPerPlayer = 5
@@ -22,7 +27,7 @@ public struct FamilyGame: Sendable {
     public private(set) var phase = Phase.handover
     public private(set) var answer: String?
     /// Fragen in der Reihenfolge des Spiels
-    private var turns: [(question: Question, answers: [String])] = []
+    private var turns: [Turn] = []
     private var results: [Bool] = []
     private var index = 0
 
@@ -45,7 +50,7 @@ public struct FamilyGame: Sendable {
                 guard let pick else { continue }
                 used.insert(pick.id)
                 categories[number].insert(pick.category)
-                turns.append((pick, ([pick.correctAnswer] + pick.wrongAnswers).shuffled(using: &rng)))
+                turns.append(Turn(question: pick, answers: ([pick.correctAnswer] + pick.wrongAnswers).shuffled(using: &rng)))
             }
         }
     }
@@ -58,8 +63,13 @@ public struct FamilyGame: Sendable {
     public var isCorrect: Bool { results.last ?? false }
 
     public func score(of player: Player) -> Int {
-        guard let number = players.firstIndex(of: player) else { return 0 }
-        return results.enumerated().count { $0.offset % players.count == number && $0.element }
+        results(of: player).count { $0 }
+    }
+
+    /// Richtig oder falsch für jede Frage, die dieser Spieler schon beantwortet hat
+    public func results(of player: Player) -> [Bool] {
+        guard let number = players.firstIndex(of: player) else { return [] }
+        return results.enumerated().filter { $0.offset % players.count == number }.map(\.element)
     }
 
     /// Beste zuerst, bei Gleichstand in der Reihenfolge des Spiels

@@ -10,41 +10,16 @@ struct DuelView: View {
     let duel: Duel
 
     var body: some View {
-        Page {
-            HStack {
-                Button("Zurück", systemImage: "chevron.backward") {
-                    model.play(.zurueck)
-                    duels.close()
-                }
-                    .labelStyle(.iconOnly)
-                    .font(.title3.bold())
-                    .frame(width: 44, height: 44)
-                Spacer()
-                if duel.step != .ende || duel.opponent != nil {
-                    SafetyMenu(duel: duel) {
-                        if duel.step != .ende {
-                            Button(duel.isInvitation ? "Revanche ablehnen" : "Aufgeben", systemImage: "flag.fill", role: .destructive) {
-                                confirmsResignation = true
-                            }
-                        }
-                    }
-                }
-            }
-            KrakeView(mood: mood).frame(height: 150)
+        Page(onBack: goBack, header: { header }) {
+            // Beim Wählen zählen die Kategorien, da bleibt der Krake weg.
+            if duel.step == .warten || duel.step == .ende { KrakeView(mood: mood).frame(height: 120) }
             Text(headline)
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 4) {
-                Text(verbatim: "\(duel.myScore) : \(duel.theirScore)")
-                    .font(.system(.largeTitle, weight: .heavy))
-                    .monospacedDigit()
-                    .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
-                Text("gegen \(duel.opponentName)").font(.headline)
-                if let land = duel.quizLand { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
-                if let job = duel.opponent?.job, job != .keineAngabe { Text(job.title).font(.subheadline) }
-                if let gender = duel.opponent?.gender, gender != .keineAngabe { Text(gender.title).font(.subheadline) }
-            }
+            ScoreBoard(mine: duel.myScore, theirs: duel.theirScore, opponent: duel.opponentName)
+            if let land = duel.quizLand { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
+            if duel.step != .kategorie { opponentDetails }
             status
             ErrorNote(text: duels.errorText)
             if duel.step == .kategorie {
@@ -57,8 +32,14 @@ struct DuelView: View {
                     .riseIn(index)
                 }
             }
-            ForEach(duel.rounds.filter { !$0.turns.isEmpty }.reversed()) { round in
-                RoundCard(round: round, opponent: duel.opponentName)
+            let played = Array(duel.rounds.filter { !$0.turns.isEmpty }.reversed())
+            ForEach(played) { round in
+                // Nur die neueste Runde ist offen, ältere klappen auf Antippen auf.
+                if round.id == played.first?.id, duel.step != .ende {
+                    RoundCard(round: round, opponent: duel.opponentName)
+                } else {
+                    RoundFold(card: RoundCard(round: round, opponent: duel.opponentName))
+                }
             }
         } footer: {
             if duel.step == .frage {
@@ -111,6 +92,37 @@ struct DuelView: View {
         }
     }
 
+    private var header: some View {
+        HStack {
+            Button("Zurück", systemImage: "chevron.backward", action: goBack)
+                .labelStyle(.iconOnly)
+                .font(.title3.bold())
+                .frame(width: 44, height: 44)
+            Spacer()
+            if duel.step != .ende || duel.opponent != nil {
+                SafetyMenu(duel: duel) {
+                    if duel.step != .ende {
+                        Button(duel.isInvitation ? "Revanche ablehnen" : "Aufgeben", systemImage: "flag.fill", role: .destructive) {
+                            confirmsResignation = true
+                        }
+                    }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityAction(.escape, goBack)
+    }
+
+    private func goBack() {
+        model.play(.zurueck)
+        duels.close()
+    }
+
+    @ViewBuilder private var opponentDetails: some View {
+        if let job = duel.opponent?.job, job != .keineAngabe { Text(job.title).font(.subheadline) }
+        if let gender = duel.opponent?.gender, gender != .keineAngabe { Text(gender.title).font(.subheadline) }
+    }
+
     @ViewBuilder private var status: some View {
         switch duel.step {
         case .kategorie, .frage:
@@ -140,7 +152,7 @@ struct DuelView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .card()
         }
         if let code = duel.code, duel.state == .sucht {
             VStack(spacing: 12) {
@@ -154,7 +166,7 @@ struct DuelView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .card()
         }
     }
 
@@ -216,10 +228,7 @@ struct DuelHeader: View {
                 if question.home { Text("Heimspiel-Runde").font(.subheadline) }
             }
             Spacer()
-            Text(verbatim: "\(duel.myScore) : \(duel.theirScore)")
-                .font(.title3.bold())
-                .monospacedDigit()
-                .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
+            ScoreLabel(mine: duel.myScore, theirs: duel.theirScore, opponent: duel.opponentName).font(.title3.bold())
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .confirmationDialog("Frage verlassen?", isPresented: $confirmsLeaving, titleVisibility: .visible) {

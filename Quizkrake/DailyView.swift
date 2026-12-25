@@ -115,8 +115,7 @@ struct DailyView: View {
     }
 
     private var start: some View {
-        Page {
-            BackHeader(title: "Tagesquiz") { model.showHome() }
+        Page("Tagesquiz", back: { model.showHome() }) {
             KrakeView(mood: .thinking).frame(height: 200)
             Text("Fünf Fragen, für alle dieselben. Jeden Tag neu.")
                 .font(.title3.bold())
@@ -163,6 +162,7 @@ private struct DailyQuestionView: View {
             solution: daily.isShowingSolution
                 ? Solution(correctAnswer: question.correctAnswer, explanation: question.explanation, isCorrect: quiz.results.last ?? false)
                 : nil,
+            results: quiz.results,
             countdown: daily.countdown,
             onTick: { model.tick() },
             onAnswer: { answer in
@@ -184,7 +184,7 @@ private struct DailyQuestionView: View {
                 .font(.title3.bold())
                 .frame(width: 44, height: 44)
                 Spacer()
-                Text("Frage \(index + 1) von \(quiz.questions.count)").font(.headline)
+                Text("Tagesquiz").font(.headline)
                 Spacer()
                 Color.clear.frame(width: 44, height: 44)
             }
@@ -199,8 +199,7 @@ private struct DailyResultView: View {
     let quiz: DailyQuiz
 
     var body: some View {
-        Page {
-            BackHeader(title: "Tagesquiz") { model.showHome() }
+        Page("Tagesquiz", back: { model.showHome() }) {
             KrakeView(mood: quiz.score >= 3 ? .happy : .sad).frame(height: 190)
             Text("\(quiz.score) von \(quiz.questions.count) richtig")
                 .font(.largeTitle.bold())
@@ -221,7 +220,7 @@ private struct DailyResultView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(16)
-                .background(Theme.card, in: .rect(cornerRadius: 20))
+                .card()
                 .accessibilityElement(children: .combine)
             }
         } footer: {
@@ -241,9 +240,11 @@ struct DailyCard: View {
     @Environment(DailyModel.self) private var daily
 
     var body: some View {
-        HomeCard(title: "Tagesquiz", symbol: "calendar") {
+        HomeCard(title: "Tagesquiz", image: "krake-denkt") {
             if let quiz = daily.todaysQuiz, quiz.isFinished {
                 Text("Heute \(quiz.score) von \(quiz.questions.count) richtig")
+            } else if daily.currentStreak > 0 {
+                Text("Heute offen. Tage in Folge: \(daily.currentStreak)")
             } else {
                 Text("Fünf Fragen, für alle dieselben")
             }
@@ -254,14 +255,14 @@ struct DailyCard: View {
 
 struct HomeCard<Subtitle: View>: View {
     let title: LocalizedStringKey
-    let symbol: String
+    let image: String
     @ViewBuilder let subtitle: Subtitle
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(Theme.coral).frame(width: 32).accessibilityHidden(true)
+                Image(decorative: image).resizable().scaledToFit().frame(width: 50, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.title3.bold())
                     subtitle.font(.subheadline)
@@ -270,8 +271,8 @@ struct HomeCard<Subtitle: View>: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").accessibilityHidden(true)
             }
-            .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .padding(12)
+            .card()
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonStyle())
@@ -316,7 +317,7 @@ struct CulturePass: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Theme.card, in: .rect(cornerRadius: 20))
+        .card()
     }
 }
 

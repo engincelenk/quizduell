@@ -28,7 +28,7 @@ struct LandPicker: View {
                 }
                 .padding(16)
                 .frame(minHeight: 56)
-                .background(Theme.card, in: .rect(cornerRadius: 16))
+                .card()
                 .contentShape(.rect)
             }
             .buttonStyle(CardButtonStyle())
@@ -59,8 +59,7 @@ private struct LandList: View {
     private var lands: [Land] { Land.allCases.sorted { $0.name.localizedCompare($1.name) == .orderedAscending } }
 
     var body: some View {
-        Page {
-            BackHeader(title: "Worum geht es?") { dismiss() }
+        Page("Worum geht es?", back: { dismiss() }) {
             Text("Spiele nur Fragen zu einem Land: Geschichte, Küche, Musik, Sport und mehr.")
                 .frame(maxWidth: .infinity, alignment: .leading)
             LazyVStack(spacing: 10) {
@@ -86,7 +85,7 @@ private struct LandList: View {
             }
             .padding(16)
             .frame(minHeight: 56)
-            .background(Theme.card, in: .rect(cornerRadius: 16))
+            .card()
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonStyle(sound: .auswahl))

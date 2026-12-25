@@ -9,57 +9,32 @@ struct HomeView: View {
     @Environment(QuestionReports.self) private var reports
 
     var body: some View {
-        Page {
-            HStack {
-                Spacer()
-                Button("Einstellungen", systemImage: "gearshape.fill") { model.showSettings() }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .frame(width: 44, height: 44)
-            }
+        Page(header: { header }) {
             ForEach(reports.answered) { ReportAnswerCard(report: $0) }
-            Text("Quizkrake")
-                .font(.system(.largeTitle, weight: .heavy))
-                .accessibilityAddTraits(.isHeader)
             KrakeView(mood: .happy)
-                .frame(height: typeSize.isAccessibilitySize ? 120 : 190)
-            Text(model.stats.pearlCount == 0
-                 ? "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?"
-                 : "Du hast \(model.stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt.")
-                .font(.title3)
-                .multilineTextAlignment(.center)
+                .frame(height: typeSize.isAccessibilitySize ? 120 : 160)
+            pearls
             if account.status != .unavailable { DailyCard() }
-            HomeCard(title: "Familienrunde", symbol: "person.3.fill") {
-                Text("Zu mehreren an einem iPhone")
-            } action: { model.showFamily() }
-            .accessibilityIdentifier("familienrunde")
+            if typeSize.isAccessibilitySize {
+                tiles
+            } else {
+                HStack(spacing: 12) { tiles }.fixedSize(horizontal: false, vertical: true)
+            }
             Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")
-                .font(.headline)
+                .font(.subheadline.bold())
                 .foregroundStyle(Theme.good)
         } footer: {
             if model.hasOpenGame {
                 Button("Weiterspielen") { model.continueGame() }
                     .buttonStyle(MainButtonStyle())
+                Button("Neues Spiel") { model.showSetup() }
+                    .accessibilityIdentifier("neues-spiel")
+                    .buttonStyle(MainButtonStyle(prominent: false))
+            } else {
+                Button("Spielen") { model.showSetup() }
+                    .accessibilityIdentifier("neues-spiel")
+                    .buttonStyle(MainButtonStyle())
             }
-            Button("Neues Spiel gegen Computer") { model.showSetup() }
-                        .accessibilityIdentifier("neues-spiel")
-                .buttonStyle(MainButtonStyle(prominent: !model.hasOpenGame))
-            if account.status != .unavailable {
-                Button { model.showDuels() } label: {
-                    if duels.myTurnCount > 0 {
-                        Text("Duelle gegen Menschen (\(duels.myTurnCount))")
-                            .accessibilityLabel("Duelle gegen Menschen, \(duels.myTurnCount) warten auf dich")
-                    } else {
-                        Text("Duelle gegen Menschen")
-                    }
-                }
-                .buttonStyle(MainButtonStyle(prominent: false))
-            }
-            HStack(spacing: 12) {
-                Button("Statistik") { model.showStats() }
-                if account.status != .unavailable { Button("Mein Konto") { model.showAccount() } }
-            }
-            .buttonStyle(MainButtonStyle(prominent: false))
         }
         .task {
             await account.refresh()
@@ -67,14 +42,103 @@ struct HomeView: View {
             await reports.refresh()
         }
     }
+
+    private var header: some View {
+        HStack {
+            Button("Einstellungen", systemImage: "gearshape.fill") { model.showSettings() }
+                .frame(width: 44, height: 44)
+            Spacer()
+            Text("Quizkrake")
+                .font(.title.weight(.black))
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if account.status == .unavailable {
+                Color.clear.frame(width: 44, height: 44)
+            } else {
+                Button("Mein Konto", systemImage: "person.crop.circle.fill") { model.showAccount() }
+                    .frame(width: 44, height: 44)
+            }
+        }
+        .labelStyle(.iconOnly)
+        .font(.title2)
+        .tint(.white)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// Alle Perlen auf einen Blick. Antippen führt zur Statistik.
+    private var pearls: some View {
+        Button { model.showStats() } label: {
+            VStack(spacing: 8) {
+                HStack(spacing: 5) {
+                    ForEach(QuizCategory.allCases) { Pearl(category: $0, isMine: model.stats.hasPearl($0)).frame(maxWidth: 22) }
+                }
+                Text(model.stats.pearlCount == 0
+                     ? "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?"
+                     : "Du hast \(model.stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                Label("Statistik", systemImage: "chart.bar.fill").font(.subheadline.bold())
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(.rect)
+        }
+        .buttonStyle(CardButtonStyle())
+        .accessibilityLabel("Statistik")
+        .accessibilityValue("\(model.stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt")
+    }
+
+    @ViewBuilder private var tiles: some View {
+        if account.status != .unavailable {
+            HomeTile(title: "Duelle", note: "Gegen Menschen", image: "kategorie-sport", badge: duels.myTurnCount) { model.showDuels() }
+                .accessibilityLabel(duels.myTurnCount > 0
+                    ? "Duelle gegen Menschen, \(duels.myTurnCount) warten auf dich"
+                    : "Duelle gegen Menschen")
+        }
+        HomeTile(title: "Familienrunde", note: "Zu mehreren an einem iPhone", image: "kategorie-technik") { model.showFamily() }
+            .accessibilityIdentifier("familienrunde")
+    }
+}
+
+/// Kachel auf der Startseite
+private struct HomeTile: View {
+    let title: LocalizedStringKey
+    let note: LocalizedStringKey
+    let image: String
+    var badge = 0
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top) {
+                    Image(decorative: image).resizable().scaledToFit().frame(height: 48)
+                    Spacer(minLength: 0)
+                    if badge > 0 {
+                        Text(badge, format: .number)
+                            .font(.headline)
+                            .foregroundStyle(Theme.deep)
+                            .frame(minWidth: 28, minHeight: 28)
+                            .background(Theme.coral, in: .capsule)
+                    }
+                }
+                Text(title).font(.headline).minimumScaleFactor(0.8)
+                Text(note).font(.footnote).foregroundStyle(.white.opacity(0.8))
+            }
+            .multilineTextAlignment(.leading)
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .card()
+            .contentShape(.rect)
+        }
+        .buttonStyle(CardButtonStyle())
+    }
 }
 
 struct SetupView: View {
     @Environment(GameModel.self) private var model
 
     var body: some View {
-        Page {
-            BackHeader(title: "Neues Spiel") { model.showHome() }
+        Page("Neues Spiel", back: { model.showHome() }) {
             LandPicker()
             ChoiceSection(title: "Wie stark ist der Krake?", options: OpponentLevel.allCases, selection: model.level) {
                 Text($0.title)
@@ -152,7 +216,7 @@ private struct ChoiceSection<Option: Identifiable & Equatable, Label: View>: Vie
                     }
                     .padding(16)
                     .frame(minHeight: 56)
-                    .background(Theme.card, in: .rect(cornerRadius: 16))
+                    .card()
                     .overlay {
                         RoundedRectangle(cornerRadius: 16).stroke(isSelected ? Theme.coral : .clear, lineWidth: 2)
                     }
@@ -169,8 +233,7 @@ struct StatsView: View {
     @Environment(GameModel.self) private var model
 
     var body: some View {
-        Page {
-            BackHeader(title: "Statistik") { model.showHome() }
+        Page("Statistik", back: { model.showHome() }) {
             PearlCollection(stats: model.stats)
             CulturePass(stats: model.stats)
             if model.stats.games == 0 {
@@ -203,7 +266,7 @@ struct StatsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(12)
-        .background(Theme.card, in: .rect(cornerRadius: 16))
+        .card()
         .accessibilityElement(children: .combine)
     }
 }
@@ -239,7 +302,7 @@ private struct PearlCollection: View {
                 .multilineTextAlignment(.center)
         }
         .padding(16)
-        .background(Theme.card, in: .rect(cornerRadius: 20))
+        .card()
     }
 }
 
@@ -263,7 +326,7 @@ private struct CategoryStat: View {
                 .accessibilityHidden(true)
         }
         .padding(14)
-        .background(Theme.card, in: .rect(cornerRadius: 16))
+        .card()
         .accessibilityElement(children: .combine)
     }
 }

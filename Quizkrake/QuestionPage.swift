@@ -15,6 +15,7 @@ struct Solution: Equatable {
 struct QuestionPage<Header: View, Extra: View>: View {
     @Environment(GameModel.self) private var model
     @AccessibilityFocusState private var questionFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isInkGone = false
     /// Hält den Platz der Uhr frei, damit nach der Antwort nichts springt.
     @State private var firstCountdown: Countdown?
@@ -26,6 +27,8 @@ struct QuestionPage<Header: View, Extra: View>: View {
     let answers: [String]
     let chosen: String?
     let solution: Solution?
+    /// Die bisherigen Antworten dieser Runde, falls bekannt
+    var results: [Bool]?
     let countdown: Countdown?
     var isWaiting = false
     /// Name des Gegners, der Tinte auf diese Frage gespritzt hat
@@ -39,25 +42,20 @@ struct QuestionPage<Header: View, Extra: View>: View {
     @ViewBuilder let extra: Extra
 
     var body: some View {
-        Page {
-            header
-            CategoryLabel(category: category)
-                .font(.headline)
-                .foregroundStyle(category.color)
+        ScrollViewReader { reader in page(reader) }
+    }
+
+    private func page(_ reader: ScrollViewProxy) -> some View {
+        Page(header: { header }) {
+            QuestionProgress(position: position, total: total, results: results)
+            questionCard
             if let shown = countdown ?? firstCountdown {
                 let isRunning = solution == nil && countdown != nil && !isWaiting
                 TimerBar(countdown: shown).opacity(isRunning ? 1 : 0).accessibilityHidden(!isRunning)
             }
-            Text(text)
-                .font(.title2.bold())
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 8)
-                .accessibilityFocused($questionFocused)
-                .accessibilityLabel("Frage \(position + 1) von \(total). \(text)")
-            VStack(spacing: 14) {
+            VStack(spacing: 8) {
                 ForEach(Array(answers.enumerated()), id: \.element) { index, answer in
-                    AnswerButton(text: answer, state: state(of: answer)) { onAnswer(answer) }
+                    AnswerButton(text: answer, state: state(of: answer), scores: answer == chosen && solution?.isCorrect == true) { onAnswer(answer) }
                         .disabled(solution != nil || isWaiting || isInked)
                         .accessibilityIdentifier("antwort-\(index)")
                         .riseIn(index)
@@ -78,6 +76,7 @@ struct QuestionPage<Header: View, Extra: View>: View {
                 }
                 .padding(.top, 4)
                 .accessibilityElement(children: .combine)
+                .id(Self.solutionID)
                 extra
                 if let onReport {
                     Button("Frage melden", systemImage: "flag", action: onReport)
@@ -92,6 +91,12 @@ struct QuestionPage<Header: View, Extra: View>: View {
         }
         .task(id: Clock(countdown: countdown, isStopped: isWaiting, isSolved: solution != nil)) { await watchClock() }
         .task { await waitForInk() }
+        .task(id: solution != nil) {
+            // Auf kleinen iPhones läge die Erklärung sonst unter dem Rand.
+            guard solution != nil else { return }
+            try? await Task.sleep(for: .milliseconds(150))
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { reader.scrollTo(Self.solutionID, anchor: .bottom) }
+        }
         .onAppear {
             questionFocused = true
             // Die erste Frage beginnt schon mit dem Ton für Start oder Kategorie.
@@ -105,6 +110,34 @@ struct QuestionPage<Header: View, Extra: View>: View {
             guard let solution, model.isHapticOn else { return nil }
             return solution.isCorrect ? .success : .error
         }
+    }
+
+    private static var solutionID: String { "loesung" }
+
+    /// Die Frage mit dem Bild ihrer Kategorie, das oben übersteht
+    private var questionCard: some View {
+        VStack(spacing: 8) {
+            Text(category.title).font(.subheadline.bold()).accessibilityHidden(true)
+            Text(text)
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityFocused($questionFocused)
+                .accessibilityLabel("Frage \(position + 1) von \(total). \(text)")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+        .padding(.top, 38)
+        .padding(.bottom, 16)
+        .background {
+            LinearGradient(colors: [category.color.opacity(0.25), .clear], startPoint: .top, endPoint: .center)
+                .clipShape(.rect(cornerRadius: 24))
+        }
+        .card(24)
+        .overlay(alignment: .top) {
+            Image(decorative: category.imageName).resizable().scaledToFit().frame(height: 64).offset(y: -30)
+        }
+        .padding(.top, 26)
     }
 
     private var isInked: Bool { inkedBy != nil && !isInkGone && solution == nil }
@@ -219,6 +252,9 @@ private struct TimerBar: View {
             HStack(spacing: 12) {
                 ProgressView(value: min(remaining, countdown.total), total: countdown.total)
                     .tint(seconds <= 5 ? Theme.bad : Theme.coral)
+                    .scaleEffect(y: 3)
+                    .frame(height: 12)
+                    .clipShape(.capsule)
                 Text(seconds, format: .number)
                     .font(.title3.bold())
                     .monospacedDigit()
@@ -237,6 +273,8 @@ struct AnswerButton: View {
 
     let text: String
     let state: State
+    /// Diese Antwort hat gerade einen Punkt gebracht.
+    var scores = false
     let action: () -> Void
 
     var body: some View {
@@ -251,9 +289,11 @@ struct AnswerButton: View {
                 if let symbol { Image(systemName: symbol).font(.title2).accessibilityHidden(true) }
             }
             .foregroundStyle(foreground)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(background, in: .rect(cornerRadius: 18))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .raised(background, edge: edge)
+            .overlay(alignment: .topTrailing) { if scores { PlusOne() } }
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonLook())
@@ -288,8 +328,34 @@ struct AnswerButton: View {
         switch state {
         case .correct: Theme.good
         case .wrong: Theme.bad
-        case .chosen: .white.opacity(0.25)
-        case .open, .other: Theme.card
+        case .chosen: Theme.raised.mix(with: .white, by: 0.25)
+        case .open: Theme.raised
+        case .other: Theme.card
         }
+    }
+
+    private var edge: Color {
+        switch state {
+        case .correct, .wrong: background.mix(with: Theme.deep, by: 0.45)
+        case .open, .chosen, .other: Theme.raisedEdge
+        }
+    }
+}
+
+/// Steigt von der richtigen Antwort auf und verschwindet.
+private struct PlusOne: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isGone = false
+
+    var body: some View {
+        Text(verbatim: "+1")
+            .font(.title.weight(.black))
+            .foregroundStyle(Theme.good)
+            .shadow(color: Theme.deep, radius: 3)
+            .offset(x: -16, y: isGone ? -70 : -10)
+            .opacity(isGone || reduceMotion ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear { withAnimation(.easeOut(duration: 0.9)) { isGone = true } }
     }
 }

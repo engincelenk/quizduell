@@ -46,8 +46,7 @@ private struct LoadingView: View {
     let close: () -> Void
 
     var body: some View {
-        Page {
-            BackHeader(title: "Mein Konto", action: close)
+        Page("Mein Konto", back: close) {
             if account.errorText == nil { ProgressView("Einen Moment …") }
             ErrorNote(text: account.errorText)
         } footer: {
@@ -67,8 +66,7 @@ private struct SignInView: View {
     private var isPlausible: Bool { email.contains(#/^\s*[^\s@]+@[^\s@]+\.[^\s@]{2,}\s*$/#) }
 
     var body: some View {
-        Page {
-            BackHeader(title: "Anmelden", action: close)
+        Page("Anmelden", back: close) {
             KrakeView(mood: .happy).frame(height: 160)
             Text("Für Duelle und Chat gegen echte Menschen brauchst du ein Konto. Gegen den Kraken spielst du ohne.")
                 .multilineTextAlignment(.center)
@@ -112,8 +110,7 @@ private struct CodeView: View {
     private var isComplete: Bool { code.filter(\.isNumber).count == 6 }
 
     var body: some View {
-        Page {
-            BackHeader(title: "Code eingeben") { account.changeEmail() }
+        Page("Code eingeben", back: { account.changeEmail() }) {
             Text("Wir haben einen Code mit 6 Ziffern an \(email) geschickt. Er gilt 10 Minuten.")
                 .frame(maxWidth: .infinity, alignment: .leading)
             TextField("Code", text: $code, prompt: placeholder("Code"))
@@ -154,8 +151,7 @@ private struct ProfileSummary: View {
     let edit: () -> Void
 
     var body: some View {
-        Page {
-            BackHeader(title: "Mein Konto", action: close)
+        Page("Mein Konto", back: close) {
             KrakeView(mood: .happy).frame(height: 160)
             Text(profile.nickname).font(.title.bold())
             if profile.ageGroup == .from16 { VStack(alignment: .leading, spacing: 12) {
@@ -164,7 +160,7 @@ private struct ProfileSummary: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20)) }
+            .card() }
             if let info = account.info {
                 Text(info.login == "apple" ? "Angemeldet mit Apple" : "Angemeldet mit \(info.email)")
                     .font(.subheadline)
@@ -201,6 +197,6 @@ func placeholder(_ text: LocalizedStringKey) -> Text { Text(text).foregroundStyl
 
 extension View {
     func fieldStyle() -> some View {
-        padding(16).frame(minHeight: 56).background(Theme.card, in: .rect(cornerRadius: 16))
+        padding(16).frame(minHeight: 56).card()
     }
 }

@@ -13,7 +13,7 @@ final class SoloGameUITests: XCTestCase {
     func testKomplettesSpiel() {
         app.launch()
         shoot("01-start")
-        tap("Neues Spiel gegen Computer")
+        press("neues-spiel")
         shoot("02-einstellungen")
         tap("Los geht’s")
 
@@ -34,7 +34,11 @@ final class SoloGameUITests: XCTestCase {
                 if round == 1, question == 1 { shoot("05-loesung") }
                 tap("Weiter")
             }
-            if round == 1 { shoot("06-runde") }
+            if round == 1 {
+                shoot("06-runde")
+                press("runde-frage-0")
+                shoot("27-runde-aufgeklappt")
+            }
             tap(round < 5 ? "Nächste Runde" : "Zum Ergebnis")
         }
         XCTAssertTrue(app.buttons["Revanche"].waitForExistence(timeout: 10))
@@ -102,6 +106,13 @@ final class SoloGameUITests: XCTestCase {
         for turn in 1...10 {
             if turn == 3 { shoot("71-familie-uebergabe") }
             press("bereit")
+            if turn == 4 {
+                // Die Runde übersteht das Beenden der App.
+                app.terminate()
+                app.launchArguments.removeFirst()
+                app.launch()
+                press("familienrunde")
+            }
             press("antwort-0")
             if turn == 1 { shoot("72-familie-loesung") }
             tap("Weiter")
@@ -129,6 +140,15 @@ final class SoloGameUITests: XCTestCase {
         shoot("63-land-frage")
     }
 
+    /// Die Feier für eine neue Perle, sie bleibt für das Bild stehen.
+    @MainActor
+    func testPerle() {
+        app.launchArguments.append("-perleZeigen")
+        app.launch()
+        XCTAssertTrue(app.buttons["neues-spiel"].waitForExistence(timeout: 15))
+        shoot("28-perle")
+    }
+
     @MainActor
     private func press(_ identifier: String) {
         let button = app.buttons[identifier]
@@ -140,7 +160,7 @@ final class SoloGameUITests: XCTestCase {
     @MainActor
     func testFortsetzenNachAbbruch() {
         app.launch()
-        tap("Neues Spiel gegen Computer")
+        press("neues-spiel")
         tap("Los geht’s")
         app.buttons["kategorie-0"].tap()
         let answer = app.buttons["antwort-0"]
@@ -158,7 +178,7 @@ final class SoloGameUITests: XCTestCase {
     @MainActor
     func testZeitablauf() {
         app.launch()
-        tap("Neues Spiel gegen Computer")
+        press("neues-spiel")
         tap("Los geht’s")
         app.buttons["kategorie-0"].tap()
         XCTAssertTrue(app.buttons["Weiter"].waitForExistence(timeout: 30))
@@ -169,7 +189,7 @@ final class SoloGameUITests: XCTestCase {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         shoot("10-grosse-schrift-start")
-        tap("Neues Spiel gegen Computer")
+        press("neues-spiel")
         tap("Los geht’s")
         let category = app.buttons["kategorie-0"]
         XCTAssertTrue(category.waitForExistence(timeout: 10))

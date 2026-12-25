@@ -47,8 +47,7 @@ private struct RulesView: View {
     @Environment(AccountModel.self) private var account
 
     var body: some View {
-        Page {
-            BackHeader(title: "Faires Spiel") { model.showHome() }
+        Page("Faires Spiel", back: { model.showHome() }) {
             KrakeView(mood: .neutral).frame(height: 160)
             VStack(alignment: .leading, spacing: 14) {
                 Label("Keine Beleidigungen, Drohungen oder Hetze", systemImage: "hand.raised.fill")
@@ -57,7 +56,7 @@ private struct RulesView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 20))
+            .card()
             Text("Beleidigende Inhalte und Belästigung dulden wir nicht. Du kannst jeden Spieler melden und blockieren. Ein Mensch prüft Meldungen, in der Regel innerhalb von 24 Stunden, und sperrt bei Verstößen.")
             Text("Mit „Einverstanden“ nimmst du die Regeln und die Nutzungsbedingungen an.")
             ServerLink("Alle Regeln lesen", path: "regeln")
@@ -103,13 +102,12 @@ private struct DuelListView: View {
     @Environment(DuelModel.self) private var duels
 
     var body: some View {
-        Page {
-            BackHeader(title: "Duelle") { model.showHome() }
+        Page("Duelle", back: { model.showHome() }) {
             if let notice = account.info?.notice {
                 Label { Text(verbatim: notice) } icon: { Image(systemName: "info.circle.fill") }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
-                    .background(Theme.card, in: .rect(cornerRadius: 18))
+                    .card()
             }
             ErrorNote(text: duels.errorText)
             if !duels.hasLoaded {
@@ -169,11 +167,11 @@ private struct DuelRow: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.coral)
             }
-            Text(verbatim: "\(duel.myScore) : \(duel.theirScore)").font(.title3.bold()).monospacedDigit()
+            ScoreLabel(mine: duel.myScore, theirs: duel.theirScore, opponent: duel.opponentName).font(.title3.bold())
         }
         .padding(16)
         .frame(minHeight: 64)
-        .background(Theme.card, in: .rect(cornerRadius: 18))
+        .card()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
@@ -214,11 +212,10 @@ private struct NewDuelView: View {
     private var hasCode: Bool { code.trimmingCharacters(in: .whitespaces).count == 6 }
 
     var body: some View {
-        Page {
-            BackHeader(title: "Neues Duell") {
-                duels.errorText = nil
-                duels.isCreating = false
-            }
+        Page("Neues Duell", back: {
+            duels.errorText = nil
+            duels.isCreating = false
+        }) {
             if let info = account.info, !info.unlocked {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(info.freeDuelsLeft > 0
@@ -272,7 +269,7 @@ private struct NewDuelView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Theme.card, in: .rect(cornerRadius: 18))
+            .card()
             .contentShape(.rect)
         }
         .buttonStyle(CardButtonStyle())

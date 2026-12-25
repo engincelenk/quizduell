@@ -62,8 +62,7 @@ struct ProfileForm: View {
     }
 
     var body: some View {
-        Page {
-            BackHeader(title: isNew ? "Dein Profil" : "Profil ändern", action: close)
+        Page(isNew ? "Dein Profil" : "Profil ändern", back: close) {
             section("Spielername", note: "3 bis 20 Zeichen, bitte nicht deinen echten Namen") {
                 HStack(spacing: 10) {
                     TextField("Spielername", text: $nickname, prompt: placeholder("Spielername"))

@@ -15,8 +15,10 @@ struct BubblesView: View {
                         let duration = 11 + (seed * 3.7).truncatingRemainder(dividingBy: 9)
                         let progress = ((time + seed * 5.3) / duration).truncatingRemainder(dividingBy: 1)
                         let radius = 3 + (seed * 2.3).truncatingRemainder(dividingBy: 8)
-                        let column = (seed * 0.618).truncatingRemainder(dividingBy: 1)
-                        let x = Double(size.width) * column + sin(time * 0.8 + seed) * 10
+                        // Nur am linken und rechten Rand, damit keine Blase hinter Text aufsteigt
+                        let column = (seed * 0.618).truncatingRemainder(dividingBy: 1) * 0.1
+                        let edge = index.isMultiple(of: 2) ? column : 1 - column
+                        let x = Double(size.width) * edge + sin(time * 0.8 + seed) * 6
                         let y = Double(size.height) * (1.05 - progress * 1.1)
                         let bubble = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
                         context.stroke(bubble, with: .color(.white.opacity(0.14)), lineWidth: 1.5)
@@ -68,6 +70,35 @@ struct ConfettiView: View {
     }
 }
 
+/// Neue Bildschirme gleiten weich herein, statt hart umzuschalten.
+private struct SlideIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isVisible || reduceMotion ? 1 : 0)
+            .offset(x: isVisible || reduceMotion ? 0 : direction == .rightToLeft ? -24 : 24)
+            .onAppear { withAnimation(.easeOut(duration: 0.25)) { isVisible = true } }
+    }
+}
+
+/// Springt nach einer kurzen Pause auf, für Haken und Kreuze am Rundenende.
+private struct PopIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isVisible = false
+    let delay: Double?
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isVisible || reduceMotion || delay == nil ? 1 : 0.01)
+            .onAppear {
+                withAnimation(.spring(duration: 0.45, bounce: 0.4).delay(delay ?? 0)) { isVisible = true }
+            }
+    }
+}
+
 private struct RiseIn: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isVisible = false
@@ -86,4 +117,9 @@ private struct RiseIn: ViewModifier {
 extension View {
     /// Lässt Karten nacheinander von unten hereingleiten.
     func riseIn(_ index: Int) -> some View { modifier(RiseIn(index: index)) }
+
+    func slideIn() -> some View { modifier(SlideIn()) }
+
+    /// Ohne `delay` steht alles sofort da.
+    func popIn(after delay: Double?) -> some View { modifier(PopIn(delay: delay)) }
 }

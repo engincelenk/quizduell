@@ -8,6 +8,7 @@ struct FamilyView: View {
     @State private var players = FamilyView.savedPlayers()
     @State private var game: FamilyGame?
     @State private var countdown: Countdown?
+    @State private var confirmsLeaving = false
 
     private static let key = "familie"
 
@@ -23,6 +24,18 @@ struct FamilyView: View {
                 setup
             }
         }
+        .onAppear {
+            guard game == nil, let saved = model.savedFamilyGame else { return }
+            game = saved
+            // Nach einem Neustart der App beginnt die Zeit für die offene Frage neu.
+            if saved.phase == .question { startClock(saved) }
+        }
+        .confirmationDialog("Familienrunde beenden?", isPresented: $confirmsLeaving, titleVisibility: .visible) {
+            Button("Beenden", role: .destructive, action: leave)
+            Button("Weiterspielen", role: .cancel) {}
+        } message: {
+            Text("Der Punktestand geht dabei verloren.")
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, game?.phase == .question { countdown?.resume(at: .now) } else { countdown?.pause(at: .now) }
         }
@@ -36,8 +49,7 @@ struct FamilyView: View {
     }
 
     private var setup: some View {
-        Page {
-            BackHeader(title: "Familienrunde") { model.showHome() }
+        Page("Familienrunde", back: { model.showHome() }) {
             Text("Reicht das iPhone herum. Jeder bekommt fünf eigene Fragen, Kinder nur leichte.")
                 .frame(maxWidth: .infinity, alignment: .leading)
             LandPicker()
@@ -63,7 +75,7 @@ struct FamilyView: View {
                         .onChange(of: player.isChild) { model.play(.auswahl) }
                 }
                 .padding(16)
-                .background(Theme.card, in: .rect(cornerRadius: 20))
+                .card()
             }
             if players.count < FamilyGame.playerCount.upperBound {
                 Button("Spieler hinzufügen", systemImage: "plus.circle.fill") {
@@ -90,6 +102,7 @@ struct FamilyView: View {
     private func start() {
         UserDefaults.standard.set(try? JSONEncoder().encode(players), forKey: Self.key)
         game = model.familyGame(players)
+        model.savedFamilyGame = game
         model.play(.los)
     }
 
@@ -99,11 +112,17 @@ struct FamilyView: View {
         model.play(.zurueck)
         game = nil
         countdown = nil
+        model.savedFamilyGame = nil
+    }
+
+    private func startClock(_ game: FamilyGame) {
+        countdown = (game.player.isChild && model.timeMode == .normal ? TimeMode.mehrZeit : model.timeMode).seconds.map { Countdown(total: $0) }
+        countdown?.resume(at: .now)
     }
 
     private func header(_ game: FamilyGame) -> some View {
         HStack {
-            Button("Familienrunde verlassen", systemImage: "xmark", action: leave)
+            Button("Familienrunde verlassen", systemImage: "xmark") { confirmsLeaving = true }
                 .labelStyle(.iconOnly)
                 .font(.title3.bold())
                 .frame(width: 44, height: 44)
@@ -116,8 +135,7 @@ struct FamilyView: View {
     }
 
     private func handover(_ game: FamilyGame) -> some View {
-        Page {
-            header(game)
+        Page(header: { header(game) }) {
             KrakeView(mood: .neutral).frame(height: 190)
             Text("\(name(game.player)) ist dran")
                 .font(.largeTitle.bold())
@@ -127,8 +145,8 @@ struct FamilyView: View {
         } footer: {
             Button("Ich bin bereit") {
                 self.game?.begin()
-                countdown = (game.player.isChild && model.timeMode == .normal ? TimeMode.mehrZeit : model.timeMode).seconds.map { Countdown(total: $0) }
-                countdown?.resume(at: .now)
+                startClock(game)
+                model.savedFamilyGame = self.game
                 model.markSeen([game.question.id])
             }
             .buttonStyle(MainButtonStyle())
@@ -147,20 +165,30 @@ struct FamilyView: View {
             solution: game.phase == .solution
                 ? Solution(correctAnswer: game.question.correctAnswer, explanation: game.question.explanation, isCorrect: game.isCorrect)
                 : nil,
+            results: game.results(of: game.player),
             countdown: countdown,
             onTick: { model.tick() },
             onAnswer: { answer in
                 guard self.game?.submit(answer) == true else { return }
                 countdown = nil
+                model.savedFamilyGame = self.game
                 model.play(answer == nil ? .zeitUm : self.game?.isCorrect == true ? .richtig : .falsch)
             },
             onNext: {
                 self.game?.advance()
+                model.savedFamilyGame = self.game?.phase == .finished ? nil : self.game
                 model.play(self.game?.phase == .finished ? .sieg : .dran)
             }
         ) {
             header(game)
-            Text(verbatim: name(game.player)).font(.title3.bold())
+            HStack(spacing: 12) {
+                Text(verbatim: name(game.player))
+                Label { Text(game.score(of: game.player), format: .number) } icon: { Image(systemName: "star.fill") }
+                    .foregroundStyle(Theme.good)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Punkte: \(game.score(of: game.player))")
+            }
+            .font(.title3.bold())
         } extra: { ReportQuestionButton(question: game.question) }
     }
 
@@ -200,6 +228,6 @@ private struct ScoreList: View {
             }
         }
         .padding(16)
-        .background(Theme.card, in: .rect(cornerRadius: 20))
+        .card()
     }
 }
