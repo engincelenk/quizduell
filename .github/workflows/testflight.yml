@@ -22,7 +22,10 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
+      # Freigegeben ist der deutsche Stand, der Branch ist schon weiter. Mit jeder Freigabe anpassen.
       - uses: actions/checkout@v4
+        with:
+          ref: dc2370a48e9d95cb232e2d443a83279ed8712de5
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -84,6 +87,9 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" ci.keychain-db > /dev/null
           security list-keychains -d user -s ci.keychain-db login.keychain-db
           rm schluessel.pem paket.p12
+          # Was in GITHUB_ENV steht, gilt erst ab dem nächsten Schritt.
+          PROFILE_UUID=$(sed -n 's/^PROFILE_UUID=//p' "$GITHUB_ENV")
+          [ -n "$PROFILE_UUID" ]
           for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$dir"
             cp profil.mobileprovision "$dir/$PROFILE_UUID.mobileprovision"
