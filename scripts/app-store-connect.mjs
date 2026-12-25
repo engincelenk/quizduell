@@ -106,8 +106,8 @@ async function createPurchase() {
   });
   const points = await api("GET", `/v2/inAppPurchases/${purchase.id}/pricePoints?filter[territory]=DEU&limit=200`);
   const priced = (price) => points.find((point) => Number(point.attributes.customerPrice) === price);
-  const point = priced(1) ?? priced(0.99);
-  if (!point) throw new Error("Preisstufe für 1 Euro nicht gefunden");
+  const point = priced(0.99);
+  if (!point) throw new Error("Preisstufe für 0,99 Euro nicht gefunden");
   const response = await fetch("https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules", {
     method: "POST",
     headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
