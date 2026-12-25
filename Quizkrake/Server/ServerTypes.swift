@@ -9,6 +9,8 @@ struct AccountInfo: Decodable, Equatable, Sendable {
     let chatEnabled: Bool
     let freeDuelsLeft: Int
     let unlocked: Bool
+    /// Ende der Testphase in Millisekunden seit 1970, wenn der Server ihren Beginn kennt
+    let trialEndsAt: Double?
     let testDuels: Bool
     /// Fehlt, solange der Server nur Deutsch kann
     let anyLanguage: Bool?

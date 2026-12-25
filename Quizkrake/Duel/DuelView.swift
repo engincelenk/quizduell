@@ -77,7 +77,7 @@ struct DuelView: View {
             Button(duel.isInvitation ? "Ja, ablehnen" : "Ja, aufgeben", role: .destructive) { Task { await duels.resign() } }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text(duel.state == .sucht ? "Die Suche wird beendet." : duel.isInvitation ? "Niemand verliert, und dein Gratis-Duell bleibt dir." : "Dein Gegner gewinnt dann.")
+            Text(duel.state == .sucht ? "Die Suche wird beendet." : duel.isInvitation ? "Niemand verliert, und das Duell zählt für dich nicht." : "Dein Gegner gewinnt dann.")
         }
         .onChange(of: duel.step) { old, step in
             if old == .warten, step == .kategorie || step == .frage { model.play(.dran) }

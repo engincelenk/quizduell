@@ -37,7 +37,7 @@ struct QuizkrakeApp: App {
                         await account.syncLanguage()
                         await account.sync(favorites: model.favorites)
                         if model.acceptsRules { await account.sync(terms: GameModel.currentTerms) }
-                        await store.redeemOpenPurchases()
+                        await store.syncPurchases()
                     }
                     openWaitingDuel()
                 }
@@ -52,7 +52,7 @@ struct QuizkrakeApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.resumeClock() } else { model.pauseClock() }
-            if phase == .active, account.isReady { Task { await store.redeemOpenPurchases() } }
+            if phase == .active { Task { await store.syncPurchases() } }
         }
     }
 
@@ -66,8 +66,10 @@ struct QuizkrakeApp: App {
 
 struct RootView: View {
     @Environment(GameModel.self) private var model
+    @Environment(Store.self) private var store
 
     var body: some View {
+        @Bindable var store = store
         ZStack {
             Theme.deep
                 .overlay { Image(decorative: "hintergrund").resizable().scaledToFill() }
@@ -88,5 +90,6 @@ struct RootView: View {
             if let pearl = model.newPearl { PearlMoment(category: pearl) }
         }
         .animation(.easeInOut(duration: 0.25), value: model.newPearl)
+        .sheet(isPresented: $store.isOffering) { PaywallView() }
     }
 }

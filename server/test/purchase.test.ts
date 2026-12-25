@@ -2,8 +2,9 @@ import { env } from "cloudflare:test";
 import { exportPKCS8, generateKeyPair } from "jose";
 import { describe, expect, it, vi } from "vitest";
 import { keepAppleToken, revokeAppleToken } from "../src/apple.ts";
+import { trialTime } from "../src/duel.ts";
 import type { Env } from "../src/env.ts";
-import { savePurchase } from "../src/purchase.ts";
+import { savePurchase, saveTransaction, trialId } from "../src/purchase.ts";
 import { call, db, signIn } from "./helpers.ts";
 import receipts from "./receipts.json";
 
@@ -20,6 +21,16 @@ describe("Kauf", () => {
     await savePurchase(testEnv, await userId(second), receipts.valid);
     expect([await isUnlocked(first), await isUnlocked(second)]).toEqual([false, true]);
     expect(await savePurchase(testEnv, await userId(second), receipts.revoked)).toBe(false);
+  });
+
+  it("beginnt die Testphase mit Apples Datum und kein zweites Mal", async () => {
+    const [first, second] = [await signIn("test1@example.com"), await signIn("test2@example.com")];
+    const receipt = { bundleId: "de.quizkrake.app", productId: trialId, originalTransactionId: "t1", environment: "Sandbox", purchaseDate: 1000 };
+    const end = async (token: string) => (await call("GET", "/api/profile", undefined, token)).json.account.trialEndsAt;
+    expect(await saveTransaction(testEnv, await userId(first), receipt)).toBe(false);
+    await saveTransaction(testEnv, await userId(first), { ...receipt, originalTransactionId: "t2", purchaseDate: 5000 });
+    await saveTransaction(testEnv, await userId(second), receipt);
+    expect([await end(first), await end(second)]).toEqual([1000 + trialTime, 1000 + trialTime]);
   });
 
   it("lehnt fremde und veränderte Belege ab", async () => {

@@ -28,9 +28,9 @@ describe("Revanche", () => {
     expect(await start(a, { kind: "revanche", duelId: id })).toMatchObject({ id: again.id });
     expect(await start(b, { kind: "revanche", duelId: id })).toMatchObject({ id: again.id, isInvitation: true });
     await playTurn(a, again.id);
-    expect([await freeLeft(a), await freeLeft(b)]).toEqual([1, 2]);
+    expect([await freeLeft(a), await freeLeft(b)]).toEqual([3, 4]);
     await playTurn(b, again.id);
-    expect(await freeLeft(b)).toBe(1);
+    expect(await freeLeft(b)).toBe(3);
   });
 
   it("verliert niemand, der sie ablehnt oder liegen lässt", async () => {
@@ -42,12 +42,12 @@ describe("Revanche", () => {
     await playTurn(a, second.id);
     await db.prepare("UPDATE duel SET deadline = 1 WHERE id = ?").bind(second.id).run();
     expect((await get(b, `/api/duels/${second.id}`)).json).toMatchObject({ state: "abgebrochen", result: null, endReason: "frist" });
-    expect(await freeLeft(b)).toBe(2);
+    expect(await freeLeft(b)).toBe(4);
   });
 
   it("braucht zum Annehmen ein freies Duell", async () => {
     const { a, b, id } = await finished();
-    for (let i = 0; i < 2; i++) await start(b, { kind: "freund" });
+    for (let i = 0; i < 4; i++) await start(b, { kind: "freund" });
     const again = await start(a, { kind: "revanche", duelId: id });
     await playTurn(a, again.id);
     expect((await post(b, `/api/duels/${again.id}/question`)).status).toBe(402);
@@ -60,7 +60,7 @@ describe("Schutz vor Missbrauch", () => {
   it("hält die Grenzen auch bei gleichzeitigen Anfragen", async () => {
     const a = await player();
     await Promise.all(Array.from({ length: 12 }, () => post(a, "/api/duels", { kind: "freund" })));
-    expect((await get(a, "/api/duels")).json.duels).toHaveLength(3);
+    expect((await get(a, "/api/duels")).json.duels).toHaveLength(5);
     await buy(a);
     await Promise.all(Array.from({ length: 12 }, () => post(a, "/api/duels", { kind: "freund" })));
     expect((await get(a, "/api/duels")).json.duels).toHaveLength(10);

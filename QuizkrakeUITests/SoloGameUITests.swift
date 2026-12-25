@@ -6,7 +6,7 @@ final class SoloGameUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-frischerStart", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launchArguments = ["-frischerStart", "-testphase", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
     }
 
     @MainActor
@@ -48,11 +48,32 @@ final class SoloGameUITests: XCTestCase {
         shoot("09-statistik")
     }
 
+    /// Ohne begonnene Testphase und nach ihrem Ende erscheint die passende Seite statt eines Spiels.
+    @MainActor
+    func testTestphase() {
+        app.launchArguments.removeAll { $0 == "-testphase" }
+        app.launch()
+        press("neues-spiel")
+        press("los")
+        XCTAssertTrue(app.staticTexts["3 Tage gratis testen"].waitForExistence(timeout: 10))
+        shoot("30-testphase")
+        app.terminate()
+
+        app.launchArguments.append("-testphaseVorbei")
+        app.launch()
+        press("neues-spiel")
+        press("los")
+        XCTAssertTrue(app.staticTexts["Unbegrenzt spielen"].waitForExistence(timeout: 10))
+        shoot("31-vollversion")
+        tap("Schließen")
+        XCTAssertTrue(app.buttons["los"].waitForExistence(timeout: 10))
+    }
+
     /// Ein Durchgang bis zur ersten Lösung in jeder weiteren Sprache, Arabisch von rechts nach links
     @MainActor
     func testAlleSprachen() {
         for (index, language) in ["en", "es", "tr", "ar"].enumerated() {
-            app.launchArguments = ["-frischerStart", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+            app.launchArguments = ["-frischerStart", "-testphase", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
             app.launch()
             shoot("\(index * 5 + 40)-\(language)-start")
             press("neues-spiel")

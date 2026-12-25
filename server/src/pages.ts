@@ -27,7 +27,7 @@ const pageTexts: Record<Language, PageTexts> = { de, en, es, tr, ar };
 const languageNames: Record<Language, string> = { de: "Deutsch", en: "English", es: "Español", tr: "Türkçe", ar: "العربية" };
 
 /** Muss zu `GameModel.currentTerms` in der App passen. Neue Fassungen bestätigen die Spieler neu. */
-export const termsVersion = "2026-12-25";
+export const termsVersion = "2026-12-26";
 
 export const pages = new Hono<{ Bindings: Env }>();
 

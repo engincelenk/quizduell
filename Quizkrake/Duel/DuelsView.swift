@@ -216,18 +216,7 @@ private struct NewDuelView: View {
             duels.errorText = nil
             duels.isCreating = false
         }) {
-            if let info = account.info, !info.unlocked {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(info.freeDuelsLeft > 0
-                         ? "Du hast noch \(info.freeDuelsLeft) von 3 Gratis-Duellen."
-                         : "Deine 3 Gratis-Duelle sind gespielt. Für weitere brauchst du die Vollversion.")
-                    if let price = store.product?.displayPrice {
-                        Text("Danach einmalig \(price), kein Abo.").font(.subheadline)
-                    }
-                    Button("Vollversion ansehen") { duels.needsPurchase = true }.bold().frame(minHeight: 44)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            if store.access != .full { TrialNote { duels.needsPurchase = true } }
             ErrorNote(text: duels.errorText)
             LandPicker()
             choice("Zufallsgegner", "Du spielst sofort los, der Gegner kommt dazu.", "shuffle", .zufall)
@@ -248,7 +237,6 @@ private struct NewDuelView: View {
                     .disabled(!hasCode || duels.isBusy)
             }
         } footer: { EmptyView() }
-        .task { await store.load(isQuiet: true) }
         .scrollDismissesKeyboard(.interactively)
     }
 

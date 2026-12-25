@@ -115,12 +115,30 @@ describe("Gegnersuche", () => {
     expect((await post(b, "/api/duels/join", { code })).status).toBe(404);
   });
 
-  it("verlangt nach drei Duellen den Kauf", async () => {
+  it("verlangt nach fünf Duellen den Kauf", async () => {
     const a = await player();
-    for (let i = 0; i < 3; i++) await start(a, { kind: "freund" });
-    const fourth = await post(a, "/api/duels", { kind: "zufall" });
-    expect([fourth.status, fourth.json.error]).toEqual([402, "kauf-noetig"]);
+    for (let i = 0; i < 5; i++) await start(a, { kind: "freund" });
+    const next = await post(a, "/api/duels", { kind: "zufall" });
+    expect([next.status, next.json.error]).toEqual([402, "kauf-noetig"]);
     expect((await get(a, "/api/profile")).json.account.freeDuelsLeft).toBe(0);
+  });
+
+  it("verlangt nach drei Tagen den Kauf und lässt begonnene Duelle weiterlaufen", async () => {
+    const [a, b] = [await player(), await player()];
+    const id = await friends(a, b);
+    const day = 24 * 60 * 60 * 1000;
+    const setStart = (startedAt: number | null) =>
+      startedAt === null
+        ? db.prepare("DELETE FROM trial WHERE transaction_id = ?").bind(a.email).run()
+        : db.prepare("UPDATE trial SET started_at = ? WHERE transaction_id = ?").bind(startedAt, a.email).run();
+    await setStart(Date.now() - 2.9 * day);
+    expect((await post(a, "/api/duels", { kind: "freund" })).status).toBe(200);
+    await setStart(Date.now() - 3 * day - 1000);
+    expect((await post(a, "/api/duels", { kind: "freund" })).json.error).toBe("kauf-noetig");
+    expect((await playTurn(a, id)).state).toBe("laeuft");
+    await setStart(null);
+    expect((await post(a, "/api/duels", { kind: "freund" })).json.error).toBe("testphase-noetig");
+    expect((await get(a, "/api/profile")).json.account.trialEndsAt).toBe(null);
   });
 
   it("bietet Lieblingsgebiete zuerst an und lässt den Chat-Schalter in Ruhe", async () => {
@@ -344,7 +362,7 @@ describe("Konto und Betrieb", () => {
     await post(tester, `/api/duels/${id}/chat`, { allow: true });
     expect((await post(tester, `/api/duels/${id}/messages`, { text: "Hallo" })).status).toBe(200);
     expect((await get(tester, `/api/duels/${id}/messages`)).json.messages).toHaveLength(2);
-    expect((await get(tester, "/api/profile")).json.account.freeDuelsLeft).toBe(3);
+    expect((await get(tester, "/api/profile")).json.account.freeDuelsLeft).toBe(5);
     const other = await player();
     expect((await post(other, "/api/duels", { kind: "test" })).status).toBe(403);
   });

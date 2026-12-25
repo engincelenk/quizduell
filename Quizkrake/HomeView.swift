@@ -136,6 +136,7 @@ private struct HomeTile: View {
 
 struct SetupView: View {
     @Environment(GameModel.self) private var model
+    @Environment(Store.self) private var store
 
     var body: some View {
         Page("Neues Spiel", back: { model.showHome() }) {
@@ -152,7 +153,7 @@ struct SetupView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         } footer: {
-            Button("Los geht’s") { model.startGame() }
+            Button("Los geht’s") { store.playKraken { model.startGame() } }
                 .accessibilityIdentifier("los")
                 .buttonStyle(MainButtonStyle())
         }

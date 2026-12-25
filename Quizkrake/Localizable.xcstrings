@@ -623,6 +623,40 @@
         }
       }
     },
+    "3 Tage gratis testen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Tage gratis testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try 3 days free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis 3 días"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 gün ücretsiz dene"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّب مجانًا لمدة 3 أيام"
+          }
+        }
+      }
+    },
     "3 bis 20 Zeichen, bitte nicht deinen echten Namen": {
       "localizations": {
         "de": {
@@ -653,6 +687,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "من 3 إلى 20 حرفًا، ويُفضَّل ألا تستخدم اسمك الحقيقي"
+          }
+        }
+      }
+    },
+    "5 Duelle gegen Menschen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Duelle gegen Menschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 duels against people"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 duelos contra personas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İnsanlara karşı 5 düello"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 مبارزات ضد أشخاص"
+          }
+        }
+      }
+    },
+    "5 Spiele gegen den Kraken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Spiele gegen den Kraken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 games against the Kraken"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 partidas contra el Kraken"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken’e karşı 5 oyun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 ألعاب ضد الكراكن"
           }
         }
       }
@@ -1575,40 +1677,6 @@
         }
       }
     },
-    "Bezahlt. Wir schalten frei, sobald du wieder Internet hast.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezahlt. Wir schalten frei, sobald du wieder Internet hast."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paid. We’ll unlock it as soon as you’re back online."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagado. Lo activaremos en cuanto vuelvas a tener internet."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ödendi. İnternete bağlanır bağlanmaz açacağız."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم الدفع. سنفعّلها ما إن يعود اتصالك بالإنترنت."
-          }
-        }
-      }
-    },
     "Bezug entfernen": {
       "localizations": {
         "de": {
@@ -2357,6 +2425,40 @@
         }
       }
     },
+    "Das hat geklappt. Für Duelle schalten wir frei, sobald du wieder Internet hast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat geklappt. Für Duelle schalten wir frei, sobald du wieder Internet hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That worked. Duels will be unlocked as soon as you are back online."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha funcionado. Los duelos se desbloquearán en cuanto vuelvas a tener internet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşlem tamam. Yeniden internete bağlandığında düellolar açılacak."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت العملية. سنفتح المبارزات بمجرد عودة اتصالك بالإنترنت."
+          }
+        }
+      }
+    },
     "Das hat nicht geklappt. Bitte versuche es später noch einmal.": {
       "localizations": {
         "de": {
@@ -2997,40 +3099,6 @@
         }
       }
     },
-    "Deine 3 Gratis-Duelle sind gespielt. Für weitere brauchst du die Vollversion.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine 3 Gratis-Duelle sind gespielt. Für weitere brauchst du die Vollversion."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have played your 3 free duels. You need the full version for more."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya has jugado tus 3 duelos gratuitos. Para más necesitas la versión completa."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 ücretsiz düellonu oynadın. Daha fazlası için tam sürüm gerekir."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لقد لعبت مبارزاتك المجانية الثلاث. تحتاج إلى النسخة الكاملة للمزيد."
-          }
-        }
-      }
-    },
     "Deine 48 Stunden sind abgelaufen.": {
       "localizations": {
         "de": {
@@ -3129,6 +3197,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "مواضيعك المفضلة"
+          }
+        }
+      }
+    },
+    "Deine Testphase ist vorbei. Zum Weiterspielen brauchst du die Vollversion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Testphase ist vorbei. Zum Weiterspielen brauchst du die Vollversion."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trial is over. You need the full version to keep playing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu prueba ha terminado. Para seguir jugando necesitas la versión completa."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme süren bitti. Oynamaya devam etmek için tam sürüm gerekir."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت فترتك التجريبية. تحتاج إلى النسخة الكاملة لمواصلة اللعب."
           }
         }
       }
@@ -4323,40 +4425,6 @@
         }
       }
     },
-    "Du hast noch %lld von 3 Gratis-Duellen.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du hast noch %lld von 3 Gratis-Duellen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free duels left: %lld of 3"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duelos gratuitos restantes: %lld de 3"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalan ücretsiz düello: %lld / 3"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المبارزات المجانية المتبقية: %lld من 3"
-          }
-        }
-      }
-    },
     "Du hast schon 10 offene Duelle. Spiel erst eins davon zu Ende.": {
       "localizations": {
         "de": {
@@ -4697,6 +4765,40 @@
         }
       }
     },
+    "Duelle übrig: %lld von 5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duelle übrig: %lld von 5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duels left: %lld of 5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duelos restantes: %lld de 5"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan düello: %lld / 5"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المبارزات المتبقية: %lld من 5"
+          }
+        }
+      }
+    },
     "E-Mail-Adresse": {
       "localizations": {
         "de": {
@@ -4965,6 +5067,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "أوافق"
+          }
+        }
+      }
+    },
+    "Endet von selbst, nichts wird abgebucht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endet von selbst, nichts wird abgebucht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends by itself, nothing is charged"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina sola y no se cobra nada"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendiliğinden biter, hiçbir ücret alınmaz"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي تلقائيًا ولا يُخصم أي مبلغ"
           }
         }
       }
@@ -6091,40 +6227,6 @@
         }
       }
     },
-    "Gegen den Kraken spielst du immer kostenlos.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gegen den Kraken spielst du immer kostenlos."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playing against the Kraken is always free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contra el Kraken siempre juegas gratis."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kraken’e karşı oyun her zaman ücretsiz."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اللعب ضد الكراكن مجاني دائمًا."
-          }
-        }
-      }
-    },
     "Gegen wen möchtest du spielen?": {
       "localizations": {
         "de": {
@@ -6631,6 +6733,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعادل: %@"
+          }
+        }
+      }
+    },
+    "Gratis starten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start for free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar gratis"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz başla"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ مجانًا"
+          }
+        }
+      }
+    },
+    "Gratis testen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try for free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar gratis"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz dene"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّب مجانًا"
           }
         }
       }
@@ -8635,6 +8805,40 @@
         }
       }
     },
+    "Nach 3 Tagen oder wenn alles gespielt ist, brauchst du für weitere Duelle und Spiele gegen den Kraken die Vollversion.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach 3 Tagen oder wenn alles gespielt ist, brauchst du für weitere Duelle und Spiele gegen den Kraken die Vollversion."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 3 days, or once everything has been played, you need the full version for more duels and games against the Kraken."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de 3 días, o cuando lo hayas jugado todo, necesitas la versión completa para más duelos y partidas contra el Kraken."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 gün sonra veya hepsini oynadığında, yeni düellolar ve Kraken’e karşı oyunlar için tam sürüm gerekir."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد 3 أيام أو بعد استهلاك كل الألعاب، تحتاج إلى النسخة الكاملة لمزيد من المبارزات والألعاب ضد الكراكن."
+          }
+        }
+      }
+    },
     "Nach dem ersten Spiel siehst du hier deine Stärken.": {
       "localizations": {
         "de": {
@@ -9043,36 +9247,36 @@
         }
       }
     },
-    "Niemand verliert, und dein Gratis-Duell bleibt dir.": {
+    "Niemand verliert, und das Duell zählt für dich nicht.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niemand verliert, und dein Gratis-Duell bleibt dir."
+            "value": "Niemand verliert, und das Duell zählt für dich nicht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nobody loses, and you keep your free duel."
+            "value": "Nobody loses, and the duel does not count for you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nadie pierde y conservas tu duelo gratuito."
+            "value": "Nadie pierde y el duelo no cuenta para ti."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kimse kaybetmez ve ücretsiz düellon sende kalır."
+            "value": "Kimse kaybetmez ve düello senin için sayılmaz."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لن يخسر أحد، وستحتفظ بمبارزتك المجانية."
+            "value": "لن يخسر أحد، ولن تُحتسب المبارزة عليك."
           }
         }
       }
@@ -9141,40 +9345,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الثواني المتبقية: %lld"
-          }
-        }
-      }
-    },
-    "Noch %lld von 3 Gratis-Duellen": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch %lld von 3 Gratis-Duellen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free duels left: %lld of 3"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duelos gratuitos restantes: %lld de 3"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalan ücretsiz düello: %lld / 3"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المبارزات المجانية المتبقية: %lld من 3"
           }
         }
       }
@@ -10709,6 +10879,40 @@
         }
       }
     },
+    "So viele Spiele gegen den Kraken, wie du willst": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So viele Spiele gegen den Kraken, wie du willst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As many games against the Kraken as you like"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las partidas contra el Kraken que quieras"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken’e karşı istediğin kadar oyun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألعاب ضد الكراكن بقدر ما تشاء"
+          }
+        }
+      }
+    },
     "Solange gegen den Kraken spielen": {
       "localizations": {
         "de": {
@@ -10841,6 +11045,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "مغادرة اللعبة"
+          }
+        }
+      }
+    },
+    "Spiele gegen den Kraken übrig: %lld von 5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele gegen den Kraken übrig: %lld von 5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Games against the Kraken left: %lld of 5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partidas restantes contra el Kraken: %lld de 5"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraken’e karşı kalan oyun: %lld / 5"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الألعاب المتبقية ضد الكراكن: %lld من 5"
           }
         }
       }
@@ -11525,6 +11763,40 @@
         }
       }
     },
+    "Teste Quizkrake 3 Tage gratis: 5 Duelle gegen Menschen und 5 Spiele gegen den Kraken.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste Quizkrake 3 Tage gratis: 5 Duelle gegen Menschen und 5 Spiele gegen den Kraken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Quizkrake free for 3 days: 5 duels against people and 5 games against the Kraken."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba Quizkrake gratis 3 días: 5 duelos contra personas y 5 partidas contra el Kraken."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quizkrake’yi 3 gün ücretsiz dene: insanlara karşı 5 düello ve Kraken’e karşı 5 oyun."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّب Quizkrake مجانًا لمدة 3 أيام: 5 مبارزات ضد أشخاص و5 ألعاب ضد الكراكن."
+          }
+        }
+      }
+    },
     "Testgegner (Computer)": {
       "localizations": {
         "de": {
@@ -11555,6 +11827,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "خصم تجريبي (حاسوب)"
+          }
+        }
+      }
+    },
+    "Testphase bis %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testphase bis %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial until %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba hasta el %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme bitişi: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التجربة حتى %@"
           }
         }
       }
@@ -11797,36 +12103,36 @@
         }
       }
     },
-    "Unbegrenzt duellieren": {
+    "Unbegrenzt spielen": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbegrenzt duellieren"
+            "value": "Unbegrenzt spielen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited duels"
+            "value": "Play without limits"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duelos sin límite"
+            "value": "Juega sin límite"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sınırsız düello"
+            "value": "Sınırsız oyna"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مبارزات بلا حدود"
+            "value": "العب بلا حدود"
           }
         }
       }

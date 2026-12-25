@@ -6,7 +6,7 @@ import { apple, call, changeAddress, codeFor, db, profile, requestCode, signIn }
 describe("Anmeldung per E-Mail", () => {
   it("registriert und meldet mit einem Code an", async () => {
     const token = await signIn("neu@example.com");
-    expect((await call("GET", "/api/profile", undefined, token)).json).toMatchObject({ profile: null, account: { login: "email", freeDuelsLeft: 3, unlocked: false } });
+    expect((await call("GET", "/api/profile", undefined, token)).json).toMatchObject({ profile: null, account: { login: "email", freeDuelsLeft: 5, trialEndsAt: null, unlocked: false } });
   });
 
   it("speichert den Code nicht im Klartext", async () => {

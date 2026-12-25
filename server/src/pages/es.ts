@@ -23,7 +23,7 @@ export const es: PageTexts = {
     <h2>Restaurar la compra</h2>
     <p>Abre los ajustes de la app y toca «Restaurar compra». Necesitas la misma cuenta de Apple con la que compraste.</p>
     <h2>Reembolso o desistimiento</h2>
-    <p>La versión completa se la compras a Apple. Por eso Apple gestiona también el desistimiento y los reembolsos: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Tras un reembolso vuelven a aplicarse los duelos gratuitos.</p>
+    <p>La versión completa se la compras a Apple. Por eso Apple gestiona también el desistimiento y los reembolsos: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Tras un reembolso vuelven a aplicarse las condiciones de la prueba gratuita.</p>
     <h2>Para madres y padres</h2>
     <p>Contra el Kraken puede jugar cualquiera sin cuenta. Los duelos contra personas son a partir de 13 años y, por debajo de los 16, solo con vuestro consentimiento. El chat libre con rivales al azar solo es posible a partir de 16 años. Con amigos invitados mediante un código también pueden escribir libremente los más jóvenes. Podéis desactivar el chat en los ajustes. Las compras se permiten o bloquean en el iPhone en «Tiempo de uso» y con «Solicitar la compra». Escribidnos si queréis que eliminemos la cuenta de vuestro hijo o hija.</p>
     <h2>Cambiar la edad</h2>
@@ -45,7 +45,7 @@ export const es: PageTexts = {
     <h2>Quién puede participar</h2>
     <p>Los duelos contra personas son a partir de 13 años. Si tienes menos de 16, necesitas el consentimiento de tus padres. Indica tu edad correcta, porque de ella depende quién puede escribirte. Cada persona puede tener una sola cuenta.</p>
     <h2>Qué es gratis y qué no</h2>
-    <p>Jugar contra el ordenador es gratis. Además puedes jugar gratis 3 duelos contra personas. Para más duelos necesitas la versión completa. La pagas una sola vez, no hay suscripción. Ves el precio antes de comprar. La venta, el pago, el desistimiento y los reembolsos los gestiona Apple. Tus derechos legales en caso de defectos no se ven afectados.</p>
+    <p>Puedes probar Quizkrake gratis durante 3 días. La prueba incluye 5 duelos contra personas y 5 partidas contra el ordenador. Cuando pasen los 3 días o se acaben las partidas, necesitas la versión completa para más duelos y partidas contra el ordenador. Siempre puedes terminar las partidas empezadas. La prueba se ofrece una sola vez, termina por sí sola y no cuesta nada. La versión completa la pagas una sola vez, no hay suscripción. Ves el precio antes de comprar. La venta, el pago, el desistimiento y los reembolsos los gestiona Apple. Tus derechos legales en caso de defectos no se ven afectados.</p>
     <h2>Juego limpio</h2>
     <p>Se aplican las <a href="/regeln?lang=es">reglas de convivencia</a>. Tampoco se permiten programas para hacer trampas, varias cuentas para acumular duelos gratuitos ni ataques al servicio.</p>
     <h2>Tus mensajes</h2>

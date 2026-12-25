@@ -1,9 +1,16 @@
 import { expect } from "vitest";
 import { loadTexts } from "../src/questions.ts";
-import { call, changeAddress, language, profile, signIn } from "./helpers.ts";
+import { call, changeAddress, db, language, profile, signIn } from "./helpers.ts";
 
 let count = 0;
 export interface Player { token: string; email: string; name: string }
+
+/** Wie nach dem Gratis-Kauf in der App */
+export const startTrial = (email: string, startedAt = Date.now()) =>
+  db
+    .prepare(`INSERT INTO trial (transaction_id, user_id, started_at) SELECT ?1, id, ?2 FROM "user" WHERE email = ?1`)
+    .bind(email, startedAt)
+    .run();
 
 export async function player(changes: Partial<Record<keyof typeof profile, unknown>> = {}): Promise<Player> {
   const name = `Spieler ${++count}`;
@@ -11,6 +18,7 @@ export async function player(changes: Partial<Record<keyof typeof profile, unkno
   changeAddress();
   const token = await signIn(email);
   expect((await call("PUT", "/api/profile", { ...profile, nickname: name, ...changes }, token)).status).toBe(200);
+  await startTrial(email);
   return { token, email, name };
 }
 

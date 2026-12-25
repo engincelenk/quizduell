@@ -276,7 +276,7 @@ final class DuelModel {
         do {
             try await work()
             return true
-        } catch let error as ServerError where error == .needsPurchase {
+        } catch let error as ServerError where error.needsPurchase {
             needsPurchase = true
             return false
         } catch {

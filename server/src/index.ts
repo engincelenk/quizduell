@@ -7,7 +7,7 @@ import { restoreBan } from "./ban.ts";
 import { allowChat, block, chatState, deleteOldData, listMessages, questionReports, quickMessages, report, reportQuestion, reportReasons, sendMessage, unblockAll } from "./chat.ts";
 import {
   choose, describeDuel, duelsUsed, expireDuels, findDuel, freeDuels, joinFriend, listDuels, playTestOpponent, recordAnswer,
-  rematch, resign, showQuestion, spillInk, startRandom, startTest, startWithFriend, type DuelRow, type Side,
+  rematch, resign, showQuestion, spillInk, startRandom, startTest, startWithFriend, trialEnd, type DuelRow, type Side,
 } from "./duel.ts";
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
@@ -60,7 +60,7 @@ const authHandler = (c: C) => authFor(c).handler(c.req.raw);
 const resetReviewAccount = (db: D1Database) => {
   const id = `(SELECT id FROM "user" WHERE email = ?1)`;
   return db.batch([
-    `DELETE FROM block WHERE user_id = ${id}`, `DELETE FROM purchase WHERE user_id = ${id}`, `DELETE FROM ban WHERE user_id = ${id}`,
+    `DELETE FROM block WHERE user_id = ${id}`, `DELETE FROM purchase WHERE user_id = ${id}`, `DELETE FROM trial WHERE user_id = ${id}`, `DELETE FROM ban WHERE user_id = ${id}`,
     `DELETE FROM duel WHERE player_a = ${id} OR player_b = ${id}`,
   ].map((sql) => db.prepare(sql).bind(reviewEmail)));
 };
@@ -129,12 +129,13 @@ const mayTest = (c: C) => c.env.TEST_DUELS === "1" || (c.env.REVIEW_CODE !== und
 
 app.get("/api/profile", async (c) => {
   const [db, userId] = [c.env.DB, c.get("userId")];
-  const [profile, apple, settings, used, unlocked, { notice }] = await Promise.all([
+  const [profile, apple, settings, used, unlocked, trialEndsAt, { notice }] = await Promise.all([
     loadProfile(db, userId),
     db.prepare("SELECT 1 FROM account WHERE userId = ? AND providerId = 'apple'").bind(userId).first(),
     db.prepare("SELECT chat_enabled, any_language FROM settings WHERE user_id = ?").bind(userId).first<{ chat_enabled: number; any_language: number }>(),
     duelsUsed(db, userId),
     isUnlocked(db, userId),
+    trialEnd(db, userId),
     loadSwitches(db),
   ]);
   return c.json({
@@ -142,7 +143,7 @@ app.get("/api/profile", async (c) => {
     account: {
       login: apple ? "apple" : "email", email: c.get("email"), chatEnabled: settings?.chat_enabled !== 0,
       anyLanguage: settings?.any_language === 1,
-      freeDuelsLeft: Math.max(0, freeDuels - used), unlocked, testDuels: mayTest(c), notice,
+      freeDuelsLeft: Math.max(0, freeDuels - used), trialEndsAt, unlocked, testDuels: mayTest(c), notice,
     },
   });
 });

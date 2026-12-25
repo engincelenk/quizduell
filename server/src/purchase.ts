@@ -4,6 +4,8 @@ import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
 
 export const productId = "de.quizkrake.app.vollversion";
+/** Gratis-Kauf, der die Testphase beginnt. So verlangt es Apple (App Review Guidelines, 3.1.1). */
+export const trialId = "de.quizkrake.app.testphase";
 /** SHA-256 von „Apple Root CA - G3“. */
 const appleRoot = "63:34:3A:BF:B8:9A:6A:03:EB:B5:7E:9B:3F:5F:A7:BE:7C:4F:5C:75:6F:30:17:B3:A8:C4:88:C3:65:3E:91:79";
 /** Kennungen, mit denen Apple die Zertifikate für App-Store-Belege markiert (DER-kodiert). */
@@ -40,7 +42,7 @@ export async function verifyTransaction(jws: string, env: Env): Promise<Transact
     }
     const { payload } = await compactVerify(jws, leaf.publicKey, { algorithms: ["ES256"] });
     const transaction = JSON.parse(new TextDecoder().decode(payload)) as Transaction;
-    if (transaction.bundleId !== env.APPLE_BUNDLE_ID || transaction.productId !== productId) throw new Error("Produkt");
+    if (transaction.bundleId !== env.APPLE_BUNDLE_ID || ![productId, trialId].includes(transaction.productId)) throw new Error("Produkt");
     return transaction;
   } catch (error) {
     console.warn("Beleg abgelehnt:", error);
@@ -48,9 +50,18 @@ export async function verifyTransaction(jws: string, env: Env): Promise<Transact
   }
 }
 
+export const savePurchase = async (env: Env, userId: string, jws: string) =>
+  saveTransaction(env, userId, await verifyTransaction(jws, env));
+
 /** Ein Kauf gehört immer dem Konto, das ihn zuletzt vorgelegt hat. So klappt das Wiederherstellen. */
-export async function savePurchase(env: Env, userId: string, jws: string): Promise<boolean> {
-  const transaction = await verifyTransaction(jws, env);
+export async function saveTransaction(env: Env, userId: string, transaction: Transaction): Promise<boolean> {
+  if (transaction.productId === trialId) {
+    await env.DB
+      .prepare("INSERT OR IGNORE INTO trial (transaction_id, user_id, started_at) VALUES (?, ?, ?)")
+      .bind(transaction.originalTransactionId, userId, transaction.purchaseDate ?? 0)
+      .run();
+    return isUnlocked(env.DB, userId);
+  }
   await env.DB
     .prepare(
       // Ein alter Beleg hebt eine Erstattung nicht auf, ein neuer Kauf danach schon.

@@ -21,7 +21,7 @@ export const de: PageTexts = {
     <h2>Kauf wiederherstellen</h2>
     <p>Öffne in der App die Einstellungen und tippe auf „Kauf wiederherstellen“. Du brauchst denselben Apple-Account wie beim Kauf. </p>
     <h2>Geld zurück oder Kauf widerrufen</h2>
-    <p>Du kaufst die Vollversion bei Apple. Deshalb wickelt Apple auch Widerruf und Erstattung ab: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Nach einer Erstattung gelten wieder die Gratis-Duelle.</p>
+    <p>Du kaufst die Vollversion bei Apple. Deshalb wickelt Apple auch Widerruf und Erstattung ab: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Nach einer Erstattung gelten wieder die Bedingungen der Testphase.</p>
     <h2>Für Eltern</h2>
     <p>Gegen den Kraken kann jeder ohne Konto spielen. Duelle gegen Menschen sind ab 13 Jahren, unter 16 nur mit eurer Zustimmung. Freier Chat mit Zufallsgegnern ist erst ab 16 möglich. Mit Freunden, die über einen Code eingeladen wurden, können auch Jüngere frei schreiben. Den Chat könnt ihr in den Einstellungen ausschalten. Käufe erlaubt oder sperrt ihr am iPhone unter „Bildschirmzeit“ und mit „Kaufanfrage“. Schreibt uns, wenn wir ein Konto eures Kindes löschen sollen.</p>
     <h2>Altersangabe ändern</h2>
@@ -42,9 +42,9 @@ export const de: PageTexts = {
     <h2>Wer mitmachen darf</h2>
     <p>Duelle gegen Menschen sind ab 13 Jahren. Bist du unter 16, brauchst du die Zustimmung deiner Eltern. Mach bitte richtige Angaben zu deinem Alter, denn davon hängt ab, wer dir schreiben kann. Jeder Mensch hat nur ein Konto.</p>
     <h2>Was kostenlos ist und was nicht</h2>
-    <p>Das Spiel gegen den Computer ist kostenlos. Du kannst außerdem 3 Duelle gegen Menschen kostenlos spielen. Weitere Duelle brauchen die Vollversion. Du zahlst sie einmal, es gibt kein Abo. Den Preis siehst du vor dem Kauf. Verkauf, Zahlung, Widerruf und Erstattung laufen über Apple. Deine gesetzlichen Rechte bei Mängeln bleiben unberührt.</p>
+    <p>Du kannst Quizkrake 3 Tage kostenlos testen. Darin sind 5 Duelle gegen Menschen und 5 Spiele gegen den Computer enthalten. Sind die 3 Tage vorbei oder die Spiele verbraucht, brauchst du für weitere Duelle und Spiele gegen den Computer die Vollversion. Begonnene Spiele kannst du immer zu Ende spielen. Die Testphase gibt es einmal, sie endet von selbst und kostet nichts. Die Vollversion zahlst du einmal, es gibt kein Abo. Den Preis siehst du vor dem Kauf. Verkauf, Zahlung, Widerruf und Erstattung laufen über Apple. Deine gesetzlichen Rechte bei Mängeln bleiben unberührt.</p>
     <h2>Fair spielen</h2>
-    <p>Es gelten die <a href="/regeln?lang=de">Regeln für das Miteinander</a>. Nicht erlaubt sind auch Hilfsprogramme, mehrere Konten, um Gratis-Duelle zu sammeln, und Angriffe auf den Dienst.</p>
+    <p>Es gelten die <a href="/regeln?lang=de">Regeln für das Miteinander</a>. Nicht erlaubt sind auch Hilfsprogramme, mehrere Konten, um die Testphase zu verlängern, und Angriffe auf den Dienst.</p>
     <h2>Deine Nachrichten</h2>
     <p>Für deine Nachrichten bist du selbst verantwortlich. Wir speichern sie und zeigen sie deinem Gegner. Ein automatischer Filter lehnt beleidigende Wörter, Links, E-Mail-Adressen und Telefonnummern ab.</p>
     <h2>Meldungen und Sperren</h2>

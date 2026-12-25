@@ -23,7 +23,7 @@ export const tr: PageTexts = {
     <h2>Satın alımı geri yükleme</h2>
     <p>Uygulamada ayarları aç ve “Satın alımı geri yükle”ye dokun. Satın alırken kullandığın Apple Hesabı gerekir.</p>
     <h2>Para iadesi veya cayma</h2>
-    <p>Tam sürümü Apple’dan satın alırsın. Bu yüzden cayma ve iade işlemlerini de Apple yürütür: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. İadeden sonra yeniden ücretsiz düellolar geçerli olur.</p>
+    <p>Tam sürümü Apple’dan satın alırsın. Bu yüzden cayma ve iade işlemlerini de Apple yürütür: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. İadeden sonra yeniden deneme süresinin koşulları geçerli olur.</p>
     <h2>Anne babalar için</h2>
     <p>Kraken’e karşı herkes hesapsız oynayabilir. İnsanlara karşı düellolar 13 yaşından itibaren, 16 yaşın altında ise yalnızca sizin onayınızla mümkündür. Rastgele rakiplerle serbest sohbet ancak 16 yaşından itibaren mümkündür. Kodla davet edilen arkadaşlarla daha küçükler de serbestçe yazışabilir. Sohbeti ayarlardan kapatabilirsiniz. Satın almalara iPhone’da “Ekran Süresi” ve “Satın Almak İçin Sor” ile izin verebilir veya engelleyebilirsiniz. Çocuğunuzun hesabını silmemizi isterseniz bize yazın.</p>
     <h2>Yaş bilgisini değiştirme</h2>
@@ -45,7 +45,7 @@ export const tr: PageTexts = {
     <h2>Kimler katılabilir</h2>
     <p>İnsanlara karşı düellolar 13 yaşından itibarendir. 16 yaşından küçüksen anne babanın onayı gerekir. Lütfen yaşını doğru belirt, çünkü sana kimlerin yazabileceği buna bağlıdır. Her kişinin yalnızca bir hesabı olabilir.</p>
     <h2>Ne ücretsiz, ne değil</h2>
-    <p>Bilgisayara karşı oyun ücretsizdir. Ayrıca insanlara karşı 3 düelloyu ücretsiz oynayabilirsin. Daha fazla düello için tam sürüm gerekir. Bir kez ödersin, abonelik yoktur. Fiyatı satın almadan önce görürsün. Satış, ödeme, cayma ve iade işlemlerini Apple yürütür. Ayıplı hizmete ilişkin yasal hakların saklıdır.</p>
+    <p>Quizkrake’yi 3 gün ücretsiz deneyebilirsin. Buna insanlara karşı 5 düello ve bilgisayara karşı 5 oyun dahildir. 3 gün dolduğunda veya oyunlar bittiğinde, yeni düellolar ve bilgisayara karşı oyunlar için tam sürüm gerekir. Başladığın oyunları her zaman bitirebilirsin. Deneme bir kez sunulur, kendiliğinden biter ve ücretsizdir. Tam sürüm için bir kez ödersin, abonelik yoktur. Fiyatı satın almadan önce görürsün. Satış, ödeme, cayma ve iade işlemlerini Apple yürütür. Ayıplı hizmete ilişkin yasal hakların saklıdır.</p>
     <h2>Adil oyun</h2>
     <p><a href="/regeln?lang=tr">Topluluk kuralları</a> geçerlidir. Hile programları, ücretsiz düello toplamak için birden fazla hesap ve hizmete yönelik saldırılar da yasaktır.</p>
     <h2>Mesajların</h2>

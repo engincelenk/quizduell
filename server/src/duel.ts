@@ -12,7 +12,9 @@ export type Side = "a" | "b";
 export type Kind = "zufall" | "freund" | "test";
 
 export const roundCount = 5;
-export const freeDuels = 3;
+/** Testphase: so viele Duelle, so lange. Was zuerst endet, zählt. */
+export const freeDuels = 5;
+export const trialTime = 3 * 24 * 60 * 60 * 1000;
 export const openLimit = 10;
 export const answerSeconds = 20;
 /** Zuschlag für langsames Netz. */
@@ -114,19 +116,29 @@ const isMine = `(player_a = ?1 OR (player_b = ?1 AND NOT (${isUnaccepted})))`;
 const used = `(SELECT count(*) FROM duel WHERE ${isMine} AND state != 'abgebrochen' AND kind != 'test')`;
 const open = `(SELECT count(*) FROM duel WHERE ${isMine} AND state IN ('sucht', 'laeuft'))`;
 const hasPaid = "EXISTS (SELECT 1 FROM purchase WHERE user_id = ?1 AND revoked_at IS NULL)";
+const trialStart = "(SELECT min(started_at) FROM trial WHERE user_id = ?1)";
+/** Ohne begonnene Testphase ist der Vergleich NULL, also nicht wahr. */
+const inTrial = `coalesce(${trialStart} + ${trialTime} > unixepoch() * 1000, 0)`;
 /** Steht in jeder schreibenden Anweisung, damit gleichzeitige Anfragen die Grenzen nicht unterlaufen. ?1 ist der Spieler. */
-const hasRoom = `${open} < ${openLimit} AND (${used} < ${freeDuels} OR ${hasPaid})`;
+const hasRoom = `${open} < ${openLimit} AND ((${used} < ${freeDuels} AND ${inTrial}) OR ${hasPaid})`;
 
 export const duelsUsed = async (db: D1Database, userId: string): Promise<number> =>
   (await db.prepare(`SELECT ${used} n`).bind(userId).first<number>("n")) ?? 0;
 
+export async function trialEnd(db: D1Database, userId: string): Promise<number | null> {
+  const start = await db.prepare(`SELECT ${trialStart} start`).bind(userId).first<number>("start");
+  return start === null ? null : start + trialTime;
+}
+
 async function assertRoom(db: D1Database, userId: string, kind: Kind): Promise<void> {
   const row = await db
-    .prepare(`SELECT ${open} open, ${used} used, ${hasPaid} paid`)
+    .prepare(`SELECT ${open} open, ${used} used, ${hasPaid} paid, ${trialStart} start, ${inTrial} trial`)
     .bind(userId)
-    .first<{ open: number; used: number; paid: number }>();
+    .first<{ open: number; used: number; paid: number; start: number | null; trial: number }>();
   if (row!.open >= openLimit) throw new ApiError(409, "zu-viele-duelle");
-  if (kind !== "test" && row!.used >= freeDuels && !row!.paid) throw new ApiError(402, "kauf-noetig");
+  if (kind === "test" || row!.paid) return;
+  if (row!.start === null) throw new ApiError(402, "testphase-noetig");
+  if (!row!.trial || row!.used >= freeDuels) throw new ApiError(402, "kauf-noetig");
 }
 
 async function assertMayStart(env: Env, userId: string, kind: Kind): Promise<Profile> {

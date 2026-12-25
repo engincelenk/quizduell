@@ -23,7 +23,7 @@ export const en: PageTexts = {
     <h2>Restoring your purchase</h2>
     <p>Open the settings in the app and tap “Restore purchase”. You need the same Apple Account you used for the purchase.</p>
     <h2>Refunds and withdrawal</h2>
-    <p>You buy the full version from Apple. That is why Apple also handles withdrawals and refunds: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. After a refund, you are back to the free duels.</p>
+    <p>You buy the full version from Apple. That is why Apple also handles withdrawals and refunds: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. After a refund, the terms of the free trial apply again.</p>
     <h2>For parents</h2>
     <p>Anyone can play against the Kraken without an account. Duels against people are for ages 13 and up, and under 16 only with your consent. Free chat with random opponents is only possible from age 16. Younger players can also chat freely with friends they invited with a code. You can turn off chat in the settings. You can allow or block purchases on the iPhone under “Screen Time” and with “Ask to Buy”. Write to us if you want us to delete your child’s account.</p>
     <h2>Changing your age</h2>
@@ -45,7 +45,7 @@ export const en: PageTexts = {
     <h2>Who can take part</h2>
     <p>Duels against people are for ages 13 and up. If you are under 16, you need your parents’ consent. Please give your correct age, because it determines who can write to you. Each person may have only one account.</p>
     <h2>What is free and what is not</h2>
-    <p>Playing against the computer is free. You can also play 3 duels against people for free. Further duels require the full version. You pay for it once; there is no subscription. You see the price before you buy. Sale, payment, withdrawal and refunds are handled by Apple. Your statutory rights in case of defects remain unaffected.</p>
+    <p>You can try Quizkrake free for 3 days. This includes 5 duels against people and 5 games against the computer. Once the 3 days are over or the games are used up, you need the full version for further duels and games against the computer. You can always finish games you have started. The trial is available once, ends by itself and costs nothing. You pay for the full version once; there is no subscription. You see the price before you buy. Sale, payment, withdrawal and refunds are handled by Apple. Your statutory rights in case of defects remain unaffected.</p>
     <h2>Playing fair</h2>
     <p>The <a href="/regeln?lang=en">community rules</a> apply. Cheating tools, multiple accounts to collect free duels and attacks on the service are also not allowed.</p>
     <h2>Your messages</h2>

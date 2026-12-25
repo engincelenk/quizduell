@@ -5,7 +5,8 @@ enum ServerError: LocalizedError, Equatable {
     /// Der Server lehnt aus einem fachlichen Grund ab und nennt ein Kürzel.
     case rejected(String)
 
-    static let needsPurchase = ServerError.rejected("kauf-noetig")
+    /// Ohne begonnene Testphase oder nach ihrem Ende
+    var needsPurchase: Bool { self == .rejected("kauf-noetig") || self == .rejected("testphase-noetig") }
 
     var errorDescription: String? {
         switch self {

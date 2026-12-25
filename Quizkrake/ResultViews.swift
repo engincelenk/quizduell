@@ -252,6 +252,7 @@ struct RoundFold: View {
 
 struct ResultView: View {
     @Environment(GameModel.self) private var model
+    @Environment(Store.self) private var store
     let game: SoloGame
 
     var body: some View {
@@ -266,7 +267,7 @@ struct ResultView: View {
             )
             ForEach(game.rounds, id: \.category) { RoundFold(card: RoundCard(round: $0)) }
         } footer: {
-            Button("Revanche") { model.startGame() }
+            Button("Revanche") { store.playKraken { model.startGame() } }
                 .buttonStyle(MainButtonStyle())
             Button("Zum Start") { model.showHome() }
                 .buttonStyle(MainButtonStyle(prominent: false))

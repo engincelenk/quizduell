@@ -7,7 +7,6 @@ struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(\.openURL) private var openURL
     @State private var hasUnblocked = false
-    @State private var showsPaywall = false
 
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 
@@ -59,17 +58,14 @@ struct SettingsView: View {
                     .disabled(hasUnblocked || account.isBusy)
                     ErrorNote(text: account.errorText)
                 }
-                card {
-                    if info.unlocked {
-                        Label("Vollversion freigeschaltet", systemImage: "checkmark.seal.fill")
-                    } else {
-                        Text("Noch \(info.freeDuelsLeft) von 3 Gratis-Duellen")
-                        Button("Vollversion ansehen") { showsPaywall = true }.bold().frame(minHeight: 44)
-                        Button("Kauf wiederherstellen") { Task { await store.restore() } }
-                            .frame(minHeight: 44)
-                            .disabled(store.isBusy)
-                        ErrorNote(text: store.errorText)
-                    }
+            }
+            card {
+                TrialNote { store.isOffering = true }
+                if store.access != .full {
+                    Button("Kauf wiederherstellen") { Task { await store.restore() } }
+                        .frame(minHeight: 44)
+                        .disabled(store.isBusy)
+                    ErrorNote(text: store.errorText)
                 }
             }
             if API.serverURL != nil {
@@ -84,7 +80,6 @@ struct SettingsView: View {
             Text("Version \(version)").font(.footnote)
         } footer: { EmptyView() }
         .task { await account.refresh() }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
     }
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {

@@ -60,7 +60,7 @@ final class GameModel {
     }
 
     /// Fassung der Nutzungsbedingungen auf dem Server, siehe `termsVersion` in `server/src/pages.ts`.
-    static let currentTerms = "2026-12-25"
+    static let currentTerms = "2026-12-26"
 
     /// Zuletzt angenommene Fassung
     private(set) var acceptedTerms = UserDefaults.standard.string(forKey: Key.terms) {
