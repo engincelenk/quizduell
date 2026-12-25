@@ -4,12 +4,13 @@ import { revokeAppleToken } from "./apple.ts";
 import { rememberBan } from "./ban.ts";
 import { leaveAllDuels } from "./duel.ts";
 import type { Env } from "./env.ts";
+import type { Language } from "./language.ts";
 import { sendLoginCode } from "./mail.ts";
 
 /** Konto der App-Store-Prüfung. Die Endung .invalid kann niemandem gehören. */
 export const reviewEmail = "pruefung@quizkrake.invalid";
 
-export function authOptions(env: Env, baseURL: string, runInBackground: (work: Promise<unknown>) => void) {
+export function authOptions(env: Env, baseURL: string, language: Language, runInBackground: (work: Promise<unknown>) => void) {
   return {
     appName: "Quizkrake",
     baseURL,
@@ -48,7 +49,7 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
         sendVerificationOTP: async ({ email, otp }) => {
           if (email === reviewEmail) return;
           // Nicht abwarten: Die Antwortzeit soll nicht verraten, ob es das Konto gibt.
-          runInBackground(sendLoginCode(env, email, otp));
+          runInBackground(sendLoginCode(env, email, otp, language));
         },
       }),
     ],
@@ -63,5 +64,5 @@ export function authOptions(env: Env, baseURL: string, runInBackground: (work: P
   } satisfies BetterAuthOptions;
 }
 
-export const createAuth = (env: Env, baseURL: string, runInBackground: (work: Promise<unknown>) => void) =>
-  betterAuth(authOptions(env, baseURL, runInBackground));
+export const createAuth = (env: Env, baseURL: string, language: Language, runInBackground: (work: Promise<unknown>) => void) =>
+  betterAuth(authOptions(env, baseURL, language, runInBackground));

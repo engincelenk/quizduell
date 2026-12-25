@@ -2,10 +2,12 @@ import type { Env } from "./env.ts";
 import { areBlocked, other, playerOn, testOpponent, type DuelRow, type Side } from "./duel.ts";
 import { ApiError } from "./errors.ts";
 import { hasContactData, isOffensive } from "./filter.ts";
+import type { Language } from "./language.ts";
 import { sendModerationMail } from "./moderation.ts";
 import { loadProfile } from "./profile.ts";
-import { isQuestion, question } from "./questions.ts";
+import { isQuestion, localized, question } from "./questions.ts";
 import { loadSwitches } from "./switches.ts";
+import { texts } from "./texts.ts";
 
 export const quickMessages = ["viel-glueck", "gut-gespielt", "knapp", "schwere-frage", "wusstest-du", "revanche"] as const;
 export const reportReasons = ["beleidigung", "belaestigung", "sexuell", "gewalt", "werbung", "frage-falsch", "sonstiges"] as const;
@@ -54,7 +56,7 @@ export async function allowChat(db: D1Database, duel: DuelRow, side: Side, allow
   await db.prepare(`UPDATE duel SET chat_${side} = ? WHERE id = ?`).bind(Number(allow), duel.id).run();
 }
 
-export async function listMessages(db: D1Database, duel: DuelRow, side: Side, after: number) {
+export async function listMessages(db: D1Database, duel: DuelRow, side: Side, after: number, language: Language) {
   const me = playerOn(duel, side)!;
   const { results } = await db
     .prepare("SELECT * FROM (SELECT * FROM message WHERE duel_id = ? AND id > ? ORDER BY id DESC LIMIT 200) ORDER BY id")
@@ -66,14 +68,14 @@ export async function listMessages(db: D1Database, duel: DuelRow, side: Side, af
     id: row.id,
     mine: row.sender === me,
     quick: row.quick === 1,
-    text: row.body,
-    question: row.question_id && isQuestion(row.question_id) ? question(row.question_id).text : null,
+    text: row.sender === testOpponent ? texts[language].testMessage : row.body,
+    question: row.question_id && isQuestion(row.question_id) ? localized(row.question_id, language).text : null,
     sentAt: row.created_at,
   }));
 }
 
 export async function sendMessage(
-  db: D1Database, duel: DuelRow, side: Side, message: { text?: string; quick?: string; questionId?: string },
+  db: D1Database, duel: DuelRow, side: Side, message: { text?: string; quick?: string; questionId?: string }, language: Language,
 ): Promise<void> {
   const state = await chatState(db, duel, side);
   const me = playerOn(duel, side)!;
@@ -106,7 +108,7 @@ export async function sendMessage(
       .bind(duel.id, sender, Number(quick), text, sender === me ? (message.questionId ?? null) : null, now);
   const writes = [insert(me, message.quick !== undefined, body)];
   if (playerOn(duel, other(side)) === testOpponent) {
-    writes.push(insert(testOpponent, false, "Ich bin der Testgegner, also ein Computer. Melden und Blockieren kannst du an mir ausprobieren."));
+    writes.push(insert(testOpponent, false, texts[language].testMessage));
   }
   await db.batch(writes);
 }

@@ -1,6 +1,8 @@
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
+import type { Language } from "./language.ts";
 import { sign } from "./signing.ts";
+import { texts } from "./texts.ts";
 
 const minute = 60_000;
 const day = 24 * 60 * minute;
@@ -39,13 +41,11 @@ export async function reserveLoginMail(env: Env, email: string): Promise<void> {
   throw new ApiError(429, "zu-schnell");
 }
 
-export async function sendLoginCode(env: Env, email: string, code: string): Promise<void> {
+export async function sendLoginCode(env: Env, email: string, code: string, language: Language): Promise<void> {
   if (env.LOG_LOGIN_CODES === "1") {
     console.log(`Anmeldecode für ${email}: ${code}`);
     return;
   }
-  await sendMail(
-    env, email, `${code} ist dein Code für Quizkrake`,
-    `Dein Anmeldecode lautet: ${code}\n\nEr gilt 10 Minuten. Du wolltest dich nicht anmelden? Dann ignoriere diese E-Mail.`,
-  );
+  const { subject, body } = texts[language].loginMail(code);
+  await sendMail(env, email, subject, body);
 }

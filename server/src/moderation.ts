@@ -2,10 +2,12 @@ import { Hono } from "hono";
 import { html } from "hono/html";
 import { banStatement, liftBan, type BanScope } from "./ban.ts";
 import type { Env } from "./env.ts";
+import { loadLanguage } from "./language.ts";
 import { sendMail } from "./mail.ts";
 import { page } from "./pages.ts";
 import { isSigned, sign } from "./signing.ts";
 import { loadSwitches, saveSwitches, switchNames, type SwitchName } from "./switches.ts";
+import { texts } from "./texts.ts";
 
 const day = 24 * 60 * 60 * 1000;
 /** Danach öffnet ein Link aus einer alten Mail nichts mehr. */
@@ -85,31 +87,26 @@ moderation.get("/:id", async (c) => {
   );
 });
 
-/** Was der Betroffene über eine Entscheidung erfährt */
-const notices: Record<string, string> = {
-  loeschen: "Wir haben eine deiner Nachrichten gelöscht.",
-  name: "Wir haben deinen Spielernamen zurückgesetzt. Du kannst dir im Profil einen neuen aussuchen.",
-  chat: "Wir haben dich vom Chat ausgeschlossen. Spielen kannst du weiterhin.",
-  alles: "Wir haben dein Konto für Duelle gesperrt.",
-  aufheben: "Wir haben deine Sperre aufgehoben.",
-};
+const reactions = ["loeschen", "name", "chat", "alles", "aufheben"] as const;
+type Reaction = (typeof reactions)[number];
+const isReaction = (action: string): action is Reaction => (reactions as readonly string[]).includes(action);
 
-async function tellBothSides(env: Env, row: ReportRow, action: string): Promise<void> {
-  const mailOf = async (id: string | null) => {
+async function tellBothSides(env: Env, row: ReportRow, action: Reaction | "erledigt"): Promise<void> {
+  const receiver = async (id: string | null) => {
     const email = id && (await env.DB.prepare(`SELECT email FROM "user" WHERE id = ?`).bind(id).first<string>("email"));
-    return email && !email.endsWith(".invalid") ? email : null;
+    return email && !email.endsWith(".invalid") ? { email, text: texts[await loadLanguage(env.DB, id)].moderation } : null;
   };
-  const appeal = `Du bist nicht einverstanden? Antworte an ${env.CONTACT_EMAIL ?? "die Adresse im Impressum"}, dann prüft ein Mensch den Fall noch einmal. Der Rechtsweg steht dir außerdem offen.`;
-  const [reporter, reported] = [await mailOf(row.reporter), await mailOf(row.reported)];
+  const [reporter, reported] = [await receiver(row.reporter), await receiver(row.reported)];
   if (reporter && action !== "aufheben") {
-    const result = action === "erledigt" ? "Wir haben keinen Verstoß gegen unsere Regeln gefunden." : "Du hattest recht, wir haben eingegriffen.";
-    await sendMail(env, reporter, "Deine Meldung bei Quizkrake", `Danke für deine Meldung. Ein Mensch hat sie geprüft. ${result}\n\n${appeal}`);
+    const { text, email } = reporter;
+    await sendMail(env, email, text.reporterSubject, `${text.thanks} ${action === "erledigt" ? text.noViolation : text.acted}\n\n${text.appeal(env.CONTACT_EMAIL)}`);
   }
-  if (reported && notices[action]) {
+  if (reported && action !== "erledigt") {
+    const { text, email } = reported;
     const cause = action === "aufheben"
       ? ""
-      : `\n\nAnlass war die Meldung eines anderen Spielers (Grund: ${row.reason}). Es ging um:\n„${row.excerpt}“\n\nDas verstößt gegen unsere Regeln für das Miteinander und die Nutzungsbedingungen. Entschieden hat ein Mensch.\n\n${appeal}`;
-    await sendMail(env, reported, "Dein Konto bei Quizkrake", notices[action] + cause);
+      : `\n\n${text.cause(text.reasons[row.reason] ?? row.reason, row.excerpt)}\n\n${text.appeal(env.CONTACT_EMAIL)}`;
+    await sendMail(env, email, text.reportedSubject, text.notices[action] + cause);
   }
 }
 
@@ -118,7 +115,7 @@ moderation.post("/:id", async (c) => {
   const action = String((await c.req.parseBody())["aktion"]);
   const row = await c.env.DB.prepare("SELECT * FROM report WHERE id = ?").bind(id).first<ReportRow>();
   if (!row) return c.text("Die Meldung gibt es nicht mehr.", 404);
-  if (action !== "erledigt" && !notices[action]) return c.text("Unbekannte Aktion", 400);
+  if (action !== "erledigt" && !isReaction(action)) return c.text("Unbekannte Aktion", 400);
   if (["name", "chat", "alles", "aufheben"].includes(action) && !row.reported) return c.text("Den Spieler gibt es nicht mehr.", 409);
   const db = c.env.DB;
   const writes = [db.prepare("UPDATE report SET state = ? WHERE id = ?").bind(action, id)];

@@ -5,7 +5,13 @@ const stems = [
   "nigga", "judensau", "zigeuner", "kameltreiber", "vergas", "heilhitler", "siegheil", "hitlergruss", "bringdichum",
   "toetedich", "erhaengdich", "vergewaltig", "kinderporn", "nacktbild", "nacktfoto", "dickpic", "pimmel", "blowjob",
   "bumsen", "fuckyou", "motherfucker", "bitch", "cunt", "faggot", "whore", "killyourself", "kysnow", "porno",
+  "hijodeputa", "hijadeputa", "hijueputa", "maricon", "gilipollas", "pendejo", "chupamela", "pajillero", "follarte", "tevoyamatar",
+  "orospu", "siktir", "sikerim", "sikeyim", "siktigim", "amcik", "aminakoy", "yarrak", "pezevenk", "gotveren", "kahpe",
 ];
+/** Kurze Wörter, die in harmlosen stecken, etwa „computadora“. Sie zählen nur für sich allein. */
+const words = new Set(["puta", "putas", "puto", "putos", "verga", "zorra", "sik", "ibne", "gavat", "retard", "slut"]);
+/** Arabische Stämme ohne Vokalzeichen, mit vereinheitlichtem Alif und Ta marbuta */
+const arabicStems = ["شرموط", "قحبه", "كسامك", "كساختك", "منيوك", "متناك", "ابنالكلب", "ابنالقحبه", "ابنالشرموط", "عاهره", "ساقتلك", "انيكك", "اغتصبك"];
 /** Harmlose Wörter, die einen der Stämme enthalten. */
 const harmless = ["mongolei", "mongolisch", "mongole", "vergaser", "schwarzenegger", "minutte"];
 
@@ -21,16 +27,25 @@ const foreign: Record<string, string> = {
 /** Bringt Sonderformen wie Vollbreite auf normale Zeichen und entfernt unsichtbare. */
 export const normalized = (text: string) => text.normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, (char) => (char === "\n" ? char : ""));
 
-const latin = (text: string) => normalized(text).toLowerCase().replace(/[\u0370-\u04ff]/g, (char) => foreign[char] ?? char);
+/** Arabische und persische Ziffern */
+const digits = (text: string) => text.replace(/[٠-٩۰-۹]/g, (char) => String(char.charCodeAt(0) & 0xf));
+
+const latin = (text: string) => digits(normalized(text)).toLowerCase().replace(/[\u0370-\u04ff]/g, (char) => foreign[char] ?? char);
 
 const flatten = (text: string) =>
   latin(text)
-    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/ı/g, "i").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .normalize("NFKD")
     .replace(/[013457@$!€]/g, (char) => lookalikes[char]!)
     .replace(/[^a-z]/g, "");
 
+const flattenArabic = (text: string) =>
+  normalized(text).replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^ء-غف-ي]/g, "").replace(/(.)\1{2,}/g, "$1");
+
 export function isOffensive(text: string): boolean {
+  if (text.split(/\s+/).some((word) => words.has(flatten(word.replace(/[^\p{L}\p{N}]/gu, ""))))) return true;
+  const arabic = flattenArabic(text);
+  if (arabicStems.some((stem) => arabic.includes(stem))) return true;
   let flat = flatten(text);
   for (const word of harmless) flat = flat.replaceAll(word, " ");
   const squeezed = flat.replace(/(.)\1+/g, "$1");
@@ -56,7 +71,8 @@ const reserved = ["quizkrake", "support", "admin", "moderator", "moderation", "t
 export function nameProblem(name: string): string | null {
   if (isOffensive(name)) return "beleidigend";
   if (hasContactData(name)) return "kontaktdaten";
-  if (/[^\p{Script=Latin}\p{N} _.-]/u.test(name)) return "name-zeichen";
+  // Eine Schrift je Name. Gemischt ließen sich Namen anderer täuschend echt nachmachen.
+  if (!/^[\p{Script=Latin}\p{N} _.-]+$/u.test(name) && !/^[\p{Script=Arabic}\p{Mn}\p{N} _.-]+$/u.test(name)) return "name-zeichen";
   const flat = flatten(name);
   return reserved.some((word) => flat.includes(word)) ? "name-vergeben" : null;
 }

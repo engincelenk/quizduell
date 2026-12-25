@@ -12,6 +12,7 @@ import {
 import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
 import { nameProblem } from "./filter.ts";
+import { appLanguage, languages } from "./language.ts";
 import { reserveLoginMail } from "./mail.ts";
 import { administration, moderation } from "./moderation.ts";
 import { pages } from "./pages.ts";
@@ -27,7 +28,8 @@ type C = Context<App>;
 const app = new Hono<App>();
 
 // Die eigene Adresse kommt aus der Anfrage. Cloudflare stellt nur Anfragen an die eingerichteten Adressen zu.
-const authFor = (c: C) => createAuth(c.env, new URL(c.req.url).origin, (work) => c.executionCtx.waitUntil(work));
+const languageOf = (c: C) => appLanguage(c.req.header("x-app-language"));
+const authFor = (c: C) => createAuth(c.env, new URL(c.req.url).origin, languageOf(c), (work) => c.executionCtx.waitUntil(work));
 
 async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
   const parsed = schema.safeParse(await c.req.json().catch(() => null));
@@ -102,10 +104,10 @@ const mayTest = (c: C) => c.env.TEST_DUELS === "1" || (c.env.REVIEW_CODE !== und
 
 app.get("/api/profile", async (c) => {
   const [db, userId] = [c.env.DB, c.get("userId")];
-  const [profile, apple, chatEnabled, used, unlocked, { notice }] = await Promise.all([
+  const [profile, apple, settings, used, unlocked, { notice }] = await Promise.all([
     loadProfile(db, userId),
     db.prepare("SELECT 1 FROM account WHERE userId = ? AND providerId = 'apple'").bind(userId).first(),
-    db.prepare("SELECT chat_enabled FROM settings WHERE user_id = ?").bind(userId).first<number>("chat_enabled"),
+    db.prepare("SELECT chat_enabled, any_language FROM settings WHERE user_id = ?").bind(userId).first<{ chat_enabled: number; any_language: number }>(),
     duelsUsed(db, userId),
     isUnlocked(db, userId),
     loadSwitches(db),
@@ -113,7 +115,8 @@ app.get("/api/profile", async (c) => {
   return c.json({
     profile,
     account: {
-      login: apple ? "apple" : "email", email: c.get("email"), chatEnabled: chatEnabled !== 0,
+      login: apple ? "apple" : "email", email: c.get("email"), chatEnabled: settings?.chat_enabled !== 0,
+      anyLanguage: settings?.any_language === 1,
       freeDuelsLeft: Math.max(0, freeDuels - used), unlocked, testDuels: mayTest(c), notice,
     },
   });
@@ -136,24 +139,27 @@ app.put("/api/profile", async (c) => {
 });
 
 app.put("/api/settings", async (c) => {
-  const { chatEnabled, favorites, terms } = await body(
+  const { chatEnabled, favorites, terms, language, anyLanguage } = await body(
     c,
     z.strictObject({
       chatEnabled: z.boolean().optional(),
       favorites: z.array(z.enum(categories)).max(categories.length).optional(),
       terms: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      language: z.enum(languages).optional(),
+      anyLanguage: z.boolean().optional(),
     }),
   );
   await c.env.DB
     .prepare(
-      `INSERT INTO settings (user_id, chat_enabled, favorites, terms_version, terms_at)
-       VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'), ?4, CASE WHEN ?4 IS NOT NULL THEN ?5 END)
+      `INSERT INTO settings (user_id, chat_enabled, favorites, terms_version, terms_at, language, any_language)
+       VALUES (?1, coalesce(?2, 1), coalesce(?3, '[]'), ?4, CASE WHEN ?4 IS NOT NULL THEN ?5 END, coalesce(?6, 'de'), coalesce(?7, 0))
        ON CONFLICT (user_id) DO UPDATE SET chat_enabled = coalesce(?2, chat_enabled), favorites = coalesce(?3, favorites),
-         terms_at = CASE WHEN ?4 IS NULL OR ?4 = terms_version THEN terms_at ELSE ?5 END, terms_version = coalesce(?4, terms_version)`,
+         terms_at = CASE WHEN ?4 IS NULL OR ?4 = terms_version THEN terms_at ELSE ?5 END, terms_version = coalesce(?4, terms_version),
+         language = coalesce(?6, language), any_language = coalesce(?7, any_language)`,
     )
     .bind(
       c.get("userId"), chatEnabled === undefined ? null : Number(chatEnabled), favorites ? JSON.stringify(favorites) : null,
-      terms ?? null, Date.now(),
+      terms ?? null, Date.now(), language ?? null, anyLanguage === undefined ? null : Number(anyLanguage),
     )
     .run();
   return c.json({ ok: true });
@@ -203,7 +209,7 @@ const inBackground = (c: C, work: Promise<void>) => c.executionCtx.waitUntil(wor
 async function answerWithDuel(c: C, id: string) {
   await playTestOpponent(c.env.DB, id);
   const { duel, side } = await findDuel(c.env.DB, id, c.get("userId"));
-  return { ...(await describeDuel(c.env.DB, duel, side)), chat: await chatState(c.env.DB, duel, side) };
+  return { ...(await describeDuel(c.env.DB, duel, side, languageOf(c))), chat: await chatState(c.env.DB, duel, side) };
 }
 
 /** Beendet abgelaufene Duelle des Spielers und sagt den Gegnern Bescheid. */
@@ -219,7 +225,7 @@ async function current(c: C): Promise<{ duel: DuelRow; side: Side }> {
 
 app.get("/api/duels", async (c) => {
   await expireMine(c);
-  return c.json({ duels: await listDuels(c.env.DB, c.get("userId")) });
+  return c.json({ duels: await listDuels(c.env.DB, c.get("userId"), languageOf(c)) });
 });
 
 app.post("/api/duels", async (c) => {
@@ -268,7 +274,7 @@ app.post("/api/duels/:id/category", async (c) => {
 
 app.post("/api/duels/:id/question", async (c) => {
   const { duel, side } = await current(c);
-  const question = await showQuestion(c.env.DB, duel, side);
+  const question = await showQuestion(c.env.DB, duel, side, languageOf(c));
   // War die Zeit der letzten Frage abgelaufen, ist jetzt vielleicht der Gegner dran.
   if (!question) inBackground(c, findDuel(c.env.DB, duel.id, c.get("userId")).then((after) => pushProgress(c.env, duel, after.duel, side)));
   return c.json({ question, duel: await answerWithDuel(c, duel.id) });
@@ -277,7 +283,7 @@ app.post("/api/duels/:id/question", async (c) => {
 app.post("/api/duels/:id/answer", async (c) => {
   const { duel, side } = await current(c);
   const { questionId, answer } = await body(c, z.strictObject({ questionId: z.string(), answer: z.string().nullable() }));
-  const { duel: after, ...solution } = await recordAnswer(c.env.DB, duel, side, answer, questionId);
+  const { duel: after, ...solution } = await recordAnswer(c.env.DB, duel, side, answer, languageOf(c), questionId);
   inBackground(c, pushProgress(c.env, duel, after, side));
   return c.json({ ...solution, duel: await answerWithDuel(c, duel.id) });
 });
@@ -308,7 +314,7 @@ app.post("/api/duels/:id/chat", async (c) => {
 app.get("/api/duels/:id/messages", async (c) => {
   const { duel, side } = await current(c);
   const after = z.coerce.number().int().min(0).catch(0).parse(c.req.query("after"));
-  return c.json({ messages: await listMessages(c.env.DB, duel, side, after), chat: await chatState(c.env.DB, duel, side) });
+  return c.json({ messages: await listMessages(c.env.DB, duel, side, after, languageOf(c)), chat: await chatState(c.env.DB, duel, side) });
 });
 
 app.post("/api/duels/:id/messages", async (c) => {
@@ -320,7 +326,7 @@ app.post("/api/duels/:id/messages", async (c) => {
       z.strictObject({ quick: z.enum(quickMessages), questionId: z.string().optional() }),
     ]),
   );
-  await sendMessage(c.env.DB, duel, side, message);
+  await sendMessage(c.env.DB, duel, side, message, languageOf(c));
   inBackground(c, pushMessage(c.env, duel, side));
   return c.json({ ok: true });
 });
