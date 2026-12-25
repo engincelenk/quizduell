@@ -185,7 +185,7 @@ private func play(
         var game = SoloGame(level: .schwer, using: &rng)
         game.start(game.options[0], from: bank, seen: [], using: &rng)
         let turns = game.rounds[0].turns
-        #expect(turns.contains(where: \.computerIsCorrect))
+        #expect(turns.filter(\.computerIsCorrect).count > 0)
         for index in 0..<3 {
             #expect(game.computerScore == turns.prefix(index).filter(\.computerIsCorrect).count)
             game.submit(nil)
