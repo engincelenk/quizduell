@@ -152,7 +152,7 @@ struct BackHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Button("Zurück", systemImage: "chevron.left", action: action)
+            Button("Zurück", systemImage: "chevron.backward", action: action)
                 .labelStyle(.iconOnly)
                 .font(.title3.bold())
                 .frame(width: 44, height: 44)

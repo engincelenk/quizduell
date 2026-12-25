@@ -75,7 +75,7 @@ final class GameModel {
             [Key.game, Key.stats, Key.seen].forEach(defaults.removeObject(forKey:))
         }
         do {
-            bank = try QuestionBank.bundled()
+            bank = try QuestionBank.bundled(language: AppLanguage.current)
         } catch {
             fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }

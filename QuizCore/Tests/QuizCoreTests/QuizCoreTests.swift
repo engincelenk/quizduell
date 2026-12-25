@@ -47,8 +47,19 @@ private func play(
         }
     }
 
-    @Test func fragenSindWohlgeformt() throws {
-        let questions = try QuestionBank.bundled().questions
+    @Test(arguments: ["en", "es", "tr", "ar"])
+    func jedeSpracheHatGenugFragen(language: String) throws {
+        let bank = try QuestionBank.bundled(language: language)
+        for category in QuizCategory.allCases {
+            for difficulty in Difficulty.allCases {
+                #expect(bank.questions.filter { $0.category == category && $0.difficulty == difficulty }.count >= 8)
+            }
+        }
+    }
+
+    @Test(arguments: ["de", "en", "es", "tr", "ar"])
+    func fragenSindWohlgeformt(language: String) throws {
+        let questions = try QuestionBank.bundled(language: language).questions
         #expect(Set(questions.map(\.id)).count == questions.count)
         #expect(Set(questions.map(\.text)).count == questions.count)
         for question in questions {

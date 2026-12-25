@@ -35,6 +35,7 @@ struct HomeView: View {
                     .buttonStyle(MainButtonStyle())
             }
             Button("Neues Spiel gegen Computer") { model.showSetup() }
+                        .accessibilityIdentifier("neues-spiel")
                 .buttonStyle(MainButtonStyle(prominent: !model.hasOpenGame))
             if account.status != .unavailable {
                 Button { model.showDuels() } label: {
@@ -79,6 +80,7 @@ struct SetupView: View {
             }
         } footer: {
             Button("Los geht’s") { model.startGame() }
+                .accessibilityIdentifier("los")
                 .buttonStyle(MainButtonStyle())
         }
     }

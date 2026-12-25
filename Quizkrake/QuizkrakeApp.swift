@@ -30,6 +30,7 @@ struct QuizkrakeApp: App {
                 .onChange(of: account.isReady) { _, isReady in
                     guard isReady else { return }
                     Task {
+                        await account.syncLanguage()
                         await account.sync(favorites: model.favorites)
                         if model.acceptsRules { await account.sync(terms: GameModel.currentTerms) }
                         await store.redeemOpenPurchases()

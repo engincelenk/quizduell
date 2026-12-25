@@ -135,6 +135,13 @@ final class AccountModel {
         }
     }
 
+    func setAnyLanguage(_ isEnabled: Bool) async {
+        await run { _ in
+            try await self.request { try await $0.perform("PUT", "api/settings", ["anyLanguage": isEnabled]) }
+            await self.refreshInfo()
+        }
+    }
+
     func register(device: String) async {
         guard isReady else { return }
         try? await request { try await $0.perform("POST", "api/device", ["token": device]) }
@@ -151,6 +158,12 @@ final class AccountModel {
     func sync(terms: String) async {
         guard isReady else { return }
         try? await request { try await $0.perform("PUT", "api/settings", ["terms": terms]) }
+    }
+
+    /// Danach richten sich Mitteilungen, E-Mails und Zufallsgegner.
+    func syncLanguage() async {
+        guard isReady else { return }
+        try? await request { try await $0.perform("PUT", "api/settings", ["language": AppLanguage.current]) }
     }
 
     func unblockAll() async {

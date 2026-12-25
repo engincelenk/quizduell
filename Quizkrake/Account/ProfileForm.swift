@@ -137,10 +137,31 @@ struct ProfileForm: View {
         isTooYoung = group == nil
     }
 
+    /// Eigenschaft und Tier stehen je nach Sprache in anderer Reihenfolge, deshalb nicht im Textkatalog.
     private static func suggestion() -> String {
-        let first = ["Flinker", "Schlauer", "Kluger", "Wilder", "Frecher", "Bunter", "Stiller", "Schneller"].randomElement()!
-        let second = ["Hering", "Seestern", "Delfin", "Krebs", "Wal", "Hummer", "Rochen", "Tintenfisch"].randomElement()!
-        return "\(first) \(second)"
+        let (first, second): ([String], [String]) = switch AppLanguage.current {
+        case "de": (
+            ["Flinker", "Schlauer", "Kluger", "Wilder", "Frecher", "Bunter", "Stiller", "Schneller"],
+            ["Hering", "Seestern", "Delfin", "Krebs", "Wal", "Hummer", "Rochen", "Tintenfisch"]
+        )
+        case "es": (
+            ["Pulpo", "Delfín", "Cangrejo", "Tiburón", "Calamar", "Salmón", "Erizo", "Pez"],
+            ["Listo", "Veloz", "Valiente", "Travieso", "Tranquilo", "Curioso", "Alegre", "Astuto"]
+        )
+        case "tr": (
+            ["Zeki", "Hızlı", "Cesur", "Neşeli", "Meraklı", "Sakin", "Kurnaz", "Renkli"],
+            ["Ahtapot", "Yunus", "Yengeç", "Balina", "Kalamar", "Hamsi", "Istakoz", "Vatoz"]
+        )
+        case "ar": (
+            ["أخطبوط", "دلفين", "حوت", "قرش", "حبار", "سلطعون", "قنديل", "سلمون"],
+            ["ذكي", "سريع", "شجاع", "مرح", "فضولي", "هادئ", "لطيف", "ماهر"]
+        )
+        default: (
+            ["Clever", "Swift", "Brave", "Cheeky", "Curious", "Calm", "Sly", "Happy"],
+            ["Octopus", "Dolphin", "Crab", "Whale", "Squid", "Herring", "Lobster", "Starfish"]
+        )
+        }
+        return "\(first.randomElement()!) \(second.randomElement()!)"
     }
 
     private func ageButton(_ title: LocalizedStringKey, isSelected: Bool, action: @escaping () -> Void) -> some View {

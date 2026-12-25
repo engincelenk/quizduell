@@ -79,12 +79,12 @@ struct ServerLink: View {
     }
 
     var body: some View {
-        if let url = API.serverURL?.appending(path: path) {
+        if let url = API.serverURL?.appending(path: path).appending(queryItems: [URLQueryItem(name: "lang", value: AppLanguage.current)]) {
             Link(destination: url) {
                 HStack {
                     Text(title)
                     Spacer()
-                    Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                    Image(systemName: "arrow.up.forward").accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(.rect)

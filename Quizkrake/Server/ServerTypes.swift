@@ -10,6 +10,8 @@ struct AccountInfo: Decodable, Equatable, Sendable {
     let freeDuelsLeft: Int
     let unlocked: Bool
     let testDuels: Bool
+    /// Fehlt, solange der Server nur Deutsch kann
+    let anyLanguage: Bool?
     /// Hinweis des Betreibers, zum Beispiel auf eine Wartung
     let notice: String?
 }

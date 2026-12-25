@@ -12,7 +12,7 @@ struct DuelView: View {
     var body: some View {
         Page {
             HStack {
-                Button("Zurück", systemImage: "chevron.left") { duels.close() }
+                Button("Zurück", systemImage: "chevron.backward") { duels.close() }
                     .labelStyle(.iconOnly)
                     .font(.title3.bold())
                     .frame(width: 44, height: 44)

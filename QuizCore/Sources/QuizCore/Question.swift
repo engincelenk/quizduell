@@ -41,11 +41,26 @@ public struct QuestionBank: Sendable {
         self.questions = questions
     }
 
-    public static func bundled() throws -> QuestionBank {
-        guard let url = Bundle.module.url(forResource: "testfragen", withExtension: "json") else {
+    /// Fragen in einer Sprache. Was nur auf Deutsch Sinn ergibt, hat keine Übersetzung und fehlt in den anderen.
+    public static func bundled(language: String = "de") throws -> QuestionBank {
+        let german = try load([Question].self, "testfragen")
+        guard language != "de" else { return QuestionBank(questions: german) }
+        // Text, richtige Antwort, drei falsche, Erklärung
+        let translations = try load([String: [String]].self, "fragen-\(language)")
+        return QuestionBank(questions: german.compactMap { question in
+            guard let parts = translations[question.id], parts.count == 6 else { return nil }
+            return Question(
+                id: question.id, category: question.category, difficulty: question.difficulty,
+                text: parts[0], correctAnswer: parts[1], wrongAnswers: Array(parts[2...4]), explanation: parts[5]
+            )
+        })
+    }
+
+    private static func load<Content: Decodable>(_ type: Content.Type, _ name: String) throws -> Content {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return QuestionBank(questions: try JSONDecoder().decode([Question].self, from: Data(contentsOf: url)))
+        return try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }
 
     /// Eine leichte, eine mittlere und eine schwere Frage. Ungesehene Fragen kommen zuerst,

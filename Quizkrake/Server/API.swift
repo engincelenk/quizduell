@@ -25,7 +25,7 @@ enum ServerError: LocalizedError, Equatable {
             case "gesperrt": String(localized: "Dein Konto ist für Duelle gesperrt. Bei Fragen hilft dir die Seite „Hilfe“ in den Einstellungen.")
             case "gegner-weg": String(localized: "Dieser Gegner ist nicht mehr verfügbar.")
             case "alter-gesperrt": String(localized: "Dein Alter kannst du hier nicht hochsetzen. Schreib uns über „Hilfe“ in den Einstellungen.")
-            case "name-zeichen": String(localized: "Bitte nimm für den Namen nur lateinische Buchstaben und Ziffern.")
+            case "name-zeichen": String(localized: "Bitte nimm für den Namen nur lateinische oder nur arabische Buchstaben, dazu Ziffern.")
             case "name-vergeben": String(localized: "Dieser Name ist für uns reserviert. Bitte nimm einen anderen.")
             case "mail-grenze": String(localized: "Heute wollen sehr viele mitspielen, wir können gerade keine Codes mehr verschicken. Nimm „Mit Apple anmelden“ oder versuche es morgen noch einmal.")
             case "pause": String(localized: "Neue Duelle machen gerade Pause. Gegen den Kraken kannst du weiterspielen.")
@@ -94,6 +94,7 @@ struct API: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "content-type")
         }
         request.setValue(Self.build, forHTTPHeaderField: "x-app-build")
+        request.setValue(AppLanguage.current, forHTTPHeaderField: "x-app-language")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
 
         let data: Data, response: URLResponse
