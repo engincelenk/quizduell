@@ -53,6 +53,7 @@ struct QuestionPage<Header: View>: View {
                         .riseIn(index)
                 }
             }
+            .opacity(isInked ? 0 : 1)
             .accessibilityHidden(isInked)
             .overlay {
                 if isInked, let inkedBy { InkView(name: inkedBy).transition(.opacity) }
@@ -143,22 +144,43 @@ struct QuestionPage<Header: View>: View {
     }
 }
 
-/// Tintenwolke über den Antworten.
+/// Tintenfleck über den Antworten, mit ausgefranstem Rand und Spritzern.
 private struct InkView: View {
     let name: String
+    private let ink = Color(red: 0.07, green: 0.04, blue: 0.15)
+    private let shine = Color(red: 0.24, green: 0.17, blue: 0.41)
 
     var body: some View {
         Canvas { context, size in
-            for index in 0..<26 {
-                let seed = Double(index)
-                let x = size.width * (seed * 0.618).truncatingRemainder(dividingBy: 1)
-                let y = size.height * (seed * 0.371).truncatingRemainder(dividingBy: 1)
-                let radius = 24 + (seed * 13).truncatingRemainder(dividingBy: 34)
-                let blob = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-                context.fill(blob, with: .color(.black))
+            func drop(_ x: Double, _ y: Double, _ radius: Double, _ color: Color) {
+                let area = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                context.fill(Path(ellipseIn: area), with: .color(color))
             }
-            context.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 40), with: .color(.black))
+            /// Drückt den Kreis zu einem abgerundeten Rechteck auseinander.
+            func squared(_ value: Double) -> Double {
+                let stretched = pow(abs(value), 0.45)
+                return value < 0 ? -stretched : stretched
+            }
+            let width = Double(size.width), height = Double(size.height)
+            let core = CGRect(origin: .zero, size: size).insetBy(dx: 26, dy: 26)
+            context.fill(Path(roundedRect: core, cornerRadius: 40), with: .color(ink))
+            for index in 0..<30 {
+                let seed = Double(index)
+                let angle = seed / 30 * 2 * Double.pi
+                let x: Double = width / 2 + squared(cos(angle)) * (width / 2 - 33)
+                let y: Double = height / 2 + squared(sin(angle)) * (height / 2 - 33)
+                drop(x, y, 12 + (seed * 7.3).truncatingRemainder(dividingBy: 20), ink)
+            }
+            for index in 0..<9 {
+                let seed = Double(index)
+                let x = width * (seed * 0.618).truncatingRemainder(dividingBy: 1)
+                drop(x, index.isMultiple(of: 2) ? height - 6 : 6, 2 + (seed * 1.7).truncatingRemainder(dividingBy: 4), ink)
+            }
+            drop(width * 0.2, height * 0.2, 16, shine)
+            drop(width * 0.29, height * 0.13, 6, shine)
+            drop(width * 0.8, height * 0.82, 10, shine)
         }
+        .padding(-18)
         .overlay {
             Label("Tinte von \(name)!", systemImage: "drop.fill")
                 .font(.title2.bold())
