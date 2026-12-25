@@ -1804,7 +1804,7 @@
       "Sauerstoff",
       "Kohlenstoff"
     ],
-    "explanation": "Es ist das häufigste Element im Universum."
+    "explanation": "Sein Atomkern besteht meist nur aus einem Proton."
   },
   {
     "id": "wissenschaft-schwer-6",
@@ -2428,7 +2428,7 @@
       "Der blaue Engel",
       "M"
     ],
-    "explanation": "Regie führte Fritz Lang."
+    "explanation": "Fehlende Szenen fand man erst 2008 in Buenos Aires wieder."
   },
   {
     "id": "filmMusik-schwer-6",
@@ -6685,7 +6685,7 @@
     "id": "alltag-mittel-20",
     "category": "alltag",
     "difficulty": "mittel",
-    "text": "Welche Farbe hat bei uns die Hülle eines Schutzleiters im Stromkabel?",
+    "text": "Welche Farbe hat in Europa die Hülle eines Schutzleiters im Stromkabel?",
     "correctAnswer": "Grün-gelb",
     "wrongAnswers": [
       "Rot",
