@@ -117,6 +117,18 @@ const reviewNote =
   "Vorher sind 3 Duelle kostenlos, das Spiel gegen den Computer immer.";
 
 /** Holt bei jedem Lauf nach, was am Kauf noch fehlt. */
+/** China und Vietnam lassen Spiele nur mit eigener Lizenz zu. */
+const excludedTerritories = ["CHN", "VNM"];
+
+/** Apple erlaubt 30 Zeichen für den Namen und 45 für die Beschreibung. */
+const purchaseTexts = {
+  "de-DE": ["Vollversion", "Unbegrenzt Duelle gegen Menschen"],
+  "en-GB": ["Full version", "Unlimited duels against people"],
+  "es-ES": ["Versión completa", "Duelos ilimitados contra personas"],
+  tr: ["Tam sürüm", "İnsanlara karşı sınırsız düello"],
+  "ar-SA": ["النسخة الكاملة", "مبارزات غير محدودة ضد أشخاص"],
+};
+
 async function createPurchase() {
   const app = await findApp();
   if (!app) throw new Error("Den App-Eintrag in App Store Connect gibt es noch nicht");
@@ -130,24 +142,27 @@ async function createPurchase() {
   const relation = { inAppPurchaseV2: to("inAppPurchases", purchase.id) };
 
   const texts = await api("GET", `${path}/inAppPurchaseLocalizations`);
-  if (!texts.some((item) => item.attributes.locale === "de-DE")) {
+  for (const [locale, [name, description]] of Object.entries(purchaseTexts)) {
+    if (texts.some((item) => item.attributes.locale === locale)) continue;
     await api("POST", "/v1/inAppPurchaseLocalizations", {
       type: "inAppPurchaseLocalizations",
-      attributes: { locale: "de-DE", name: "Vollversion", description: "Unbegrenzt Duelle gegen Menschen" },
+      attributes: { locale, name, description },
       relationships: relation,
     });
   }
 
-  if (!(await find(`${path}/inAppPurchaseAvailability`))) {
-    await api("POST", "/v1/inAppPurchaseAvailabilities", {
-      type: "inAppPurchaseAvailabilities",
-      attributes: { availableInNewTerritories: false },
-      relationships: {
-        inAppPurchase: to("inAppPurchases", purchase.id),
-        availableTerritories: { data: ["DEU", "AUT", "CHE"].map((id) => ({ type: "territories", id })) },
+  // Ein neuer Eintrag ersetzt den alten. So gelten die Länder von hier, auch wenn sie sich ändern.
+  const territories = await api("GET", "/v1/territories?limit=200");
+  await api("POST", "/v1/inAppPurchaseAvailabilities", {
+    type: "inAppPurchaseAvailabilities",
+    attributes: { availableInNewTerritories: false },
+    relationships: {
+      inAppPurchase: to("inAppPurchases", purchase.id),
+      availableTerritories: {
+        data: territories.filter(({ id }) => !excludedTerritories.includes(id)).map(({ id }) => ({ type: "territories", id })),
       },
-    });
-  }
+    },
+  });
 
   // Einen bestehenden Preis ändern wir nie, er könnte absichtlich in App Store Connect gesetzt worden sein.
   const prices = await find(`/v1/inAppPurchasePriceSchedules/${purchase.id}/manualPrices`);
