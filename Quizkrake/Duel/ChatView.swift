@@ -103,7 +103,7 @@ struct ChatView: View {
     private var quickTexts: some View {
         chips(QuickMessage.allCases.map { quick in
             Chip(title: quick.text) {
-                Task { if await duels.send(quick: quick.rawValue) { model.play(.gesendet) } }
+                Task { _ = await duels.send(quick: quick.rawValue) }
             }
         })
     }
@@ -152,7 +152,6 @@ struct ChatView: View {
         let message = text
         Task {
             if await duels.send(text: message, questionId: reference?.questionId) {
-                model.play(.gesendet)
                 if text == message { text = "" }
                 reference = nil
             }

@@ -6,16 +6,16 @@ final class SoundPlayer {
     /// Jeder Effekt heißt wie seine Datei im Ordner Sounds.
     enum Effect: String, CaseIterable {
         // Bedienung
-        case tippen, karte, karten, auswahl, wischen, zurueck
+        case karte, wischen
         // Spiel
-        case los, richtig, falsch, tick, tinte, dran, krake
+        case los, richtig, falsch, tinte, dran, krake
         case richtig2 = "richtig-2", richtig3 = "richtig-3"
         case zeitUm = "zeit-um"
         // Ergebnisse
         case runde, sieg, niederlage, perle, stempel, serie
         case rundeVerloren = "runde-verloren"
         // Chat
-        case gesendet, empfangen
+        case empfangen
     }
 
     /// Button-Stile haben keinen Zugriff auf das `GameModel`, deshalb gibt es einen gemeinsamen Spieler.

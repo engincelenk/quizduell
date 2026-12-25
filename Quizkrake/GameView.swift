@@ -126,7 +126,6 @@ private struct QuestionView: View {
                 ? Solution(correctAnswer: turn.question.correctAnswer, explanation: turn.question.explanation, isCorrect: turn.playerIsCorrect)
                 : nil,
             countdown: model.countdown,
-            onTick: { model.tick() },
             onAnswer: { model.answer($0) },
             onNext: { model.advance() }
         ) {

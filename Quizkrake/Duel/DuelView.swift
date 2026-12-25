@@ -12,10 +12,7 @@ struct DuelView: View {
     var body: some View {
         Page {
             HStack {
-                Button("Zurück", systemImage: "chevron.backward") {
-                    model.play(.zurueck)
-                    duels.close()
-                }
+                Button("Zurück", systemImage: "chevron.backward") { duels.close() }
                     .labelStyle(.iconOnly)
                     .font(.title3.bold())
                     .frame(width: 44, height: 44)
@@ -250,12 +247,7 @@ struct DuelQuestionView: View {
             isWaiting: play.isWaiting,
             inkedBy: play.question.inked ? duel.opponentName : nil,
             onReport: { isReporting = true },
-            onTick: { model.tick() },
-            onAnswer: { answer in
-                // Die Lösung kommt erst vom Server.
-                if answer != nil { model.play(.auswahl) }
-                Task { await duels.answer(answer) }
-            },
+            onAnswer: { answer in Task { await duels.answer(answer) } },
             onNext: {
                 Task {
                     await duels.next()

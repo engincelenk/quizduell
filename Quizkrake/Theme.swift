@@ -84,8 +84,7 @@ extension TimeMode {
     }
 }
 
-/// Das Aussehen der großen Knöpfe, ohne Ton
-struct MainButtonLook: ButtonStyle {
+struct MainButtonStyle: ButtonStyle {
     var prominent = true
     /// Zeigt statt der Schrift, dass die App auf den Server wartet.
     var isWorking = false
@@ -116,18 +115,6 @@ struct MainButtonLook: ButtonStyle {
     }
 }
 
-/// Großer Knopf mit Tipp-Ton
-struct MainButtonStyle: PrimitiveButtonStyle {
-    var prominent = true
-    /// Zeigt statt der Beschriftung einen Ladekreis.
-    var isWorking = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        SoundButton(configuration: configuration, sound: .tippen)
-            .buttonStyle(MainButtonLook(prominent: prominent, isWorking: isWorking))
-    }
-}
-
 /// Zeigt Karten auch gesperrt in voller Farbe. `.plain` würde sie abblenden und die Lösung unlesbar machen.
 struct CardButtonLook: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -135,25 +122,14 @@ struct CardButtonLook: ButtonStyle {
     }
 }
 
-/// Antippbare Karte mit Ton
+/// Antippbare Karte mit Ton. Er kommt erst beim Auslösen, damit Karten beim Scrollen still bleiben.
 struct CardButtonStyle: PrimitiveButtonStyle {
-    var sound = SoundPlayer.Effect.karte
-
     func makeBody(configuration: Configuration) -> some View {
-        SoundButton(configuration: configuration, sound: sound).buttonStyle(CardButtonLook())
-    }
-}
-
-/// Spielt den Ton erst beim Auslösen, damit Karten beim Scrollen still bleiben.
-private struct SoundButton: View {
-    let configuration: PrimitiveButtonStyleConfiguration
-    let sound: SoundPlayer.Effect
-
-    var body: some View {
         Button(role: configuration.role) {
-            SoundPlayer.shared.play(sound)
+            SoundPlayer.shared.play(.karte)
             configuration.trigger()
         } label: { configuration.label }
+        .buttonStyle(CardButtonLook())
     }
 }
 
@@ -195,7 +171,7 @@ struct BackHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Button("Zurück", systemImage: "chevron.backward", action: goBack)
+            Button("Zurück", systemImage: "chevron.backward", action: action)
                 .labelStyle(.iconOnly)
                 .font(.title3.bold())
                 .frame(width: 44, height: 44)
@@ -206,11 +182,6 @@ struct BackHeader: View {
         }
         // Größer würde die Überschrift den halben Bildschirm füllen.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .accessibilityAction(.escape, goBack)
-    }
-
-    private func goBack() {
-        SoundPlayer.shared.play(.zurueck)
-        action()
+        .accessibilityAction(.escape, action)
     }
 }

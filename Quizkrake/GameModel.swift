@@ -18,8 +18,8 @@ final class GameModel {
         didSet {
             guard screen != oldValue else { return }
             correctInARow = 0
-            // Der Spielbeginn hat einen eigenen Ton.
-            if screen != .game { sounds.play(screen == .home ? .zurueck : .wischen) }
+            // Nur beim Öffnen eines Spiels, sonst wird der Ton lästig. Neue Spiele haben einen eigenen.
+            if screen == .daily || screen == .family { sounds.play(.wischen) }
         }
     }
     private(set) var game: SoloGame?
@@ -38,14 +38,12 @@ final class GameModel {
         didSet {
             sounds.isEnabled = isSoundOn
             defaults.set(!isSoundOn, forKey: Key.muted)
-            sounds.play(.auswahl)
         }
     }
 
     var isHapticOn = !UserDefaults.standard.bool(forKey: Key.noHaptics) {
         didSet {
             defaults.set(!isHapticOn, forKey: Key.noHaptics)
-            sounds.play(.auswahl)
         }
     }
 
@@ -203,8 +201,8 @@ final class GameModel {
             sounds.play(game.outcome == .win ? .sieg : game.outcome == .loss ? .niederlage : .runde)
             stats.record(game)
             store(stats, Key.stats)
-        } else {
-            sounds.play(game.computerChoice == nil ? .karten : .krake)
+        } else if game.computerChoice != nil {
+            sounds.play(.krake)
         }
         save()
     }
@@ -233,8 +231,6 @@ final class GameModel {
     // MARK: Ton und Uhr
 
     func remaining(at date: Date) -> TimeInterval? { countdown?.remaining(at: date) }
-
-    func tick() { sounds.play(.tick) }
 
     func play(_ effect: SoundPlayer.Effect) { sounds.play(effect) }
 
