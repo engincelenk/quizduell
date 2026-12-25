@@ -18,9 +18,13 @@ extension QuizCategory {
         case .natur: "Tiere und Natur"
         case .wissenschaft: "Wissenschaft"
         case .sport: "Sport"
-        case .filmMusik: "Film und Musik"
+        case .filmTv: "Film und TV"
+        case .musik: "Musik"
         case .kunstLiteratur: "Kunst und Literatur"
-        case .alltag: "Essen und Alltag"
+        case .alltag: "Alltag"
+        case .essen: "Essen und Trinken"
+        case .technik: "Technik und Games"
+        case .mythen: "Mythen und Sagen"
         }
     }
 
@@ -33,9 +37,13 @@ extension QuizCategory {
         case .natur: Color(red: 0.50, green: 0.88, blue: 0.50)
         case .wissenschaft: Color(red: 0.72, green: 0.62, blue: 1.00)
         case .sport: Color(red: 1.00, green: 0.60, blue: 0.32)
-        case .filmMusik: Color(red: 1.00, green: 0.54, blue: 0.76)
+        case .filmTv: Color(red: 1.00, green: 0.54, blue: 0.76)
+        case .musik: Color(red: 0.86, green: 0.47, blue: 0.94)
         case .kunstLiteratur: Color(red: 0.36, green: 0.88, blue: 0.84)
-        case .alltag: Color(red: 0.90, green: 0.90, blue: 0.46)
+        case .alltag: Color(red: 0.93, green: 0.74, blue: 0.55)
+        case .essen: Color(red: 0.90, green: 0.90, blue: 0.46)
+        case .technik: Color(red: 0.52, green: 0.58, blue: 1.00)
+        case .mythen: Color(red: 0.26, green: 0.80, blue: 0.62)
         }
     }
 }

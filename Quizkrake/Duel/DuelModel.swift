@@ -74,7 +74,11 @@ final class DuelModel {
 
     // MARK: Beginnen
 
-    func start(_ kind: Duel.Kind) async { await begin("api/duels", ["kind": kind.rawValue]) }
+    func start(_ kind: Duel.Kind, land: Land?) async {
+        var body = ["kind": kind.rawValue]
+        body["land"] = land?.rawValue
+        await begin("api/duels", body)
+    }
 
     func join(code: String) async { await begin("api/duels/join", ["code": code]) }
 

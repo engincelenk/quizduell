@@ -13,6 +13,8 @@
     { "name": "API_LIMIT", "namespace_id": "740101", "simple": { "limit": 150, "period": 60 } },
     { "name": "CODE_LIMIT", "namespace_id": "740102", "simple": { "limit": 10, "period": 60 } }
   ],
+  // Die Fragen. Von außen sind sie nicht abrufbar, jede Anfrage geht zuerst an den Server.
+  "assets": { "directory": "../QuizCore/Sources/QuizCore/Resources", "binding": "ASSETS", "run_worker_first": true },
   "vars": {
     "APPLE_BUNDLE_ID": "de.quizkrake.app"
   },

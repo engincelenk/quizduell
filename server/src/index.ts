@@ -18,7 +18,7 @@ import { administration, moderation } from "./moderation.ts";
 import { pages } from "./pages.ts";
 import { loadProfile, profileSchema, saveProfile, withoutSensitive } from "./profile.ts";
 import { pushExpired, pushJoined, pushMessage, pushProgress, remindPlayers } from "./push.ts";
-import { categories } from "./questions.ts";
+import { categories, lands } from "./questions.ts";
 import { isUnlocked, savePurchase } from "./purchase.ts";
 import { loadSwitches } from "./switches.ts";
 
@@ -231,17 +231,20 @@ app.get("/api/duels", async (c) => {
 });
 
 app.post("/api/duels", async (c) => {
-  const { kind, duelId } = await body(
-    c, z.strictObject({ kind: z.enum(["zufall", "freund", "test", "revanche"]), duelId: z.string().optional() }),
+  const { kind, duelId, land } = await body(
+    c,
+    z.strictObject({
+      kind: z.enum(["zufall", "freund", "test", "revanche"]), duelId: z.string().optional(), land: z.enum(lands).nullable().default(null),
+    }),
   );
   const [env, userId] = [c.env, c.get("userId")];
   await expireMine(c);
   if (kind === "test" && !mayTest(c)) throw new ApiError(403, "nicht-erlaubt");
   if (kind === "revanche" && !duelId) throw new ApiError(400, "ungueltig");
   const id =
-    kind === "zufall" ? await startRandom(env, userId)
-    : kind === "freund" ? await startWithFriend(env, userId)
-    : kind === "test" ? await startTest(env, userId)
+    kind === "zufall" ? await startRandom(env, userId, land)
+    : kind === "freund" ? await startWithFriend(env, userId, land)
+    : kind === "test" ? await startTest(env, userId, land)
     : await rematch(env, userId, duelId!);
   if (kind === "zufall") inBackground(c, announceJoin(c, id));
   return c.json(await answerWithDuel(c, id));

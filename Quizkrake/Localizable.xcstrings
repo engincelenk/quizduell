@@ -137,36 +137,36 @@
         }
       }
     },
-    "%lld von 8 Armen gesammelt": {
+    "%lld von %lld Perlen gesammelt": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld von 8 Armen gesammelt"
+            "value": "%1$lld von %2$lld Perlen gesammelt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld of 8 arms collected"
+            "value": "%1$lld of %2$lld pearls collected"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld de 8 brazos conseguidos"
+            "value": "%1$lld de %2$lld perlas conseguidas"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "8 koldan %lld tanesi toplandı"
+            "value": "%2$lld inciden %1$lld tanesi toplandı"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جُمعت %lld من 8 أذرع"
+            "value": "جُمعت %1$lld من %2$lld لؤلؤة"
           }
         }
       }
@@ -477,36 +477,36 @@
         }
       }
     },
-    "Acht Arme, acht Kategorien. Bist du schlauer als der Krake?": {
+    "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acht Arme, acht Kategorien. Bist du schlauer als der Krake?"
+            "value": "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eight arms, eight categories. Are you smarter than the Kraken?"
+            "value": "Eight arms, thousands of questions. Are you smarter than the Kraken?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocho brazos, ocho categorías. ¿Sabes más que el Kraken?"
+            "value": "Ocho brazos, miles de preguntas. ¿Sabes más que el Kraken?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sekiz kol, sekiz kategori. Kraken’den daha zeki misin?"
+            "value": "Sekiz kol, binlerce soru. Kraken’den daha zeki misin?"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ثماني أذرع وثماني فئات. هل أنت أذكى من الكراكن؟"
+            "value": "ثماني أذرع وآلاف الأسئلة. هل أنت أذكى من الكراكن؟"
           }
         }
       }
@@ -609,6 +609,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "قراءة جميع القواعد"
+          }
+        }
+      }
+    },
+    "Alles gemischt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles gemischt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bit of everything"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De todo un poco"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karışık"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منوعات"
+          }
+        }
+      }
+    },
+    "Alltag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyday life"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vida diaria"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük yaşam"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحياة اليومية"
           }
         }
       }
@@ -851,36 +919,36 @@
         }
       }
     },
-    "Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir der Arm dieser Kategorie.": {
+    "Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir die Perle dieser Kategorie.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir der Arm dieser Kategorie."
+            "value": "Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir die Perle dieser Kategorie."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answer all 3 questions in a round correctly and that category’s arm is yours."
+            "value": "Answer all 3 questions in a round correctly and that category’s pearl is yours."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acierta las 3 preguntas de una ronda y el brazo de esa categoría será tuyo."
+            "value": "Acierta las 3 preguntas de una ronda y la perla de esa categoría será tuya."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir turdaki 3 soruyu da doğru yanıtla, o kategorinin kolu senin olsun."
+            "value": "Bir turdaki 3 soruyu da doğru yanıtla, o kategorinin incisi senin olsun."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أجب عن أسئلة الجولة الثلاثة كلها إجابة صحيحة لتصبح ذراع هذه الفئة لك."
+            "value": "أجب عن أسئلة الجولة الثلاثة كلها إجابة صحيحة لتصبح لؤلؤة هذه الفئة لك."
           }
         }
       }
@@ -3531,36 +3599,36 @@
         }
       }
     },
-    "Du hast %lld von 8 Armen gesammelt.": {
+    "Du hast %lld von %lld Perlen gesammelt.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast %lld von 8 Armen gesammelt."
+            "value": "Du hast %1$lld von %2$lld Perlen gesammelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arms collected: %lld of 8."
+            "value": "Pearls collected: %1$lld of %2$lld."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brazos conseguidos: %lld de 8."
+            "value": "Perlas conseguidas: %1$lld de %2$lld."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toplanan kollar: %lld / 8."
+            "value": "Toplanan inciler: %1$lld / %2$lld."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الأذرع التي جمعتها: %lld من 8."
+            "value": "اللآلئ التي جمعتها: %1$lld من %2$lld."
           }
         }
       }
@@ -4483,36 +4551,36 @@
         }
       }
     },
-    "Essen und Alltag": {
+    "Essen und Trinken": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essen und Alltag"
+            "value": "Essen und Trinken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Food and everyday life"
+            "value": "Food and drink"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comida y vida diaria"
+            "value": "Comida y bebida"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yemek ve günlük yaşam"
+            "value": "Yemek ve içecek"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الطعام والحياة اليومية"
+            "value": "الطعام والشراب"
           }
         }
       }
@@ -4619,36 +4687,36 @@
         }
       }
     },
-    "Film und Musik": {
+    "Film und TV": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Film und Musik"
+            "value": "Film und TV"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Film and music"
+            "value": "Film and TV"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cine y música"
+            "value": "Cine y TV"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Film ve müzik"
+            "value": "Film ve TV"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الأفلام والموسيقى"
+            "value": "الأفلام والتلفاز"
           }
         }
       }
@@ -7333,6 +7401,40 @@
         }
       }
     },
+    "Mythen und Sagen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mythen und Sagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Myths and legends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitos y leyendas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitler ve efsaneler"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأساطير والخرافات"
+          }
+        }
+      }
+    },
     "Männlich": {
       "localizations": {
         "de": {
@@ -9373,6 +9475,40 @@
         }
       }
     },
+    "Spiele nur Fragen zu einem Land: Geschichte, Küche, Musik, Sport und mehr.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele nur Fragen zu einem Land: Geschichte, Küche, Musik, Sport und mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play questions about one country only: history, food, music, sport and more."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juega solo con preguntas de un país: historia, cocina, música, deporte y más."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca tek bir ülkeyle ilgili soruları oyna: tarih, mutfak, müzik, spor ve daha fazlası."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العب بأسئلة عن بلد واحد فقط: التاريخ والمطبخ والموسيقى والرياضة وغيرها."
+          }
+        }
+      }
+    },
     "Spieler blockieren": {
       "localizations": {
         "de": {
@@ -9641,6 +9777,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "التقنية"
+          }
+        }
+      }
+    },
+    "Technik und Games": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technik und Games"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tech and games"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tecnología y videojuegos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teknoloji ve oyunlar"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقنية والألعاب"
           }
         }
       }
@@ -10933,6 +11103,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "العلوم"
+          }
+        }
+      }
+    },
+    "Worum geht es?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worum geht es?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is it about?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿De qué va?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konu ne olsun?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الموضوع؟"
           }
         }
       }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Das Maskottchen: ein Krake mit acht Armen, einer je Kategorie.
+/// Das Maskottchen: ein Krake mit acht Armen.
 struct KrakeView: View {
     enum Mood: String {
         case neutral

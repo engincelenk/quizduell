@@ -2,7 +2,9 @@ import type { Env } from "./env.ts";
 import { ApiError } from "./errors.ts";
 import { languages, type Language } from "./language.ts";
 import { loadProfile, profileOf, type Profile, type ProfileRow } from "./profile.ts";
-import { categories, homeCategories, localized, originalAnswer, pickQuestions, question, shuffled, translateAnswer, type Category } from "./questions.ts";
+import {
+  categoriesOf, homeCategories, loadTexts, originalAnswer, pickQuestions, shuffled, type Category, type Land, type Texts,
+} from "./questions.ts";
 import { loadSwitches } from "./switches.ts";
 import { texts } from "./texts.ts";
 
@@ -38,6 +40,8 @@ export interface DuelRow {
   ink_a: string | null;
   ink_b: string | null;
   rematch_of: string | null;
+  /** Fragen nur zu diesem Land. Ohne Land sind es allgemeine. */
+  land: Land | null;
 }
 
 interface RoundRow { duel_id: string; no: number; category: Category; home: number; questions: string }
@@ -144,14 +148,14 @@ async function insertDuel(db: D1Database, duel: Pick<DuelRow, "kind" | "state"> 
   const now = Date.now();
   const { meta } = await db
     .prepare(
-      `INSERT INTO duel (player_a, id, kind, state, code, player_b, chat_b, rematch_of, deadline, created_at)
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+      `INSERT INTO duel (player_a, id, kind, state, code, player_b, chat_b, rematch_of, deadline, created_at, land)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
        WHERE ${duel.kind === "test" ? `${open} < ${openLimit}` : hasRoom}
          AND NOT EXISTS (SELECT 1 FROM duel WHERE rematch_of = ?8 AND state = 'laeuft')`,
     )
     .bind(
       duel.player_a, id, duel.kind, duel.state, duel.code ?? null, duel.player_b ?? null, duel.chat_b ?? 0,
-      duel.rematch_of ?? null, now + turnTime, now,
+      duel.rematch_of ?? null, now + turnTime, now, duel.land ?? null,
     )
     .run();
   if (meta.changes === 1) return id;
@@ -165,7 +169,7 @@ function inviteCode(): string {
   return [...crypto.getRandomValues(new Uint8Array(6))].map((byte) => alphabet[byte % alphabet.length]).join("");
 }
 
-export async function startRandom(env: Env, userId: string): Promise<string> {
+export async function startRandom(env: Env, userId: string, land: Land | null): Promise<string> {
   const me = await assertMayStart(env, userId, "zufall");
   const now = Date.now();
   const mine = await env.DB
@@ -177,7 +181,7 @@ export async function startRandom(env: Env, userId: string): Promise<string> {
   const candidate = await env.DB
     .prepare(
       `SELECT d.id FROM duel d JOIN profile p ON p.user_id = d.player_a LEFT JOIN settings s ON s.user_id = d.player_a
-       WHERE d.kind = 'zufall' AND d.state = 'sucht' AND d.turn = 'b' AND d.deadline > ?1 AND d.player_a != ?2
+       WHERE d.kind = 'zufall' AND d.state = 'sucht' AND d.turn = 'b' AND d.deadline > ?1 AND d.player_a != ?2 AND d.land IS ?9
          AND (p.opponent_gender = 'egal' OR (p.opponent_gender = ?3 AND ?5 = '16+' AND ?6 = 1))
          AND (?4 = 'egal' OR (p.gender = ?4 AND p.age_group = '16+' AND p.share_gender = 1))
          AND (coalesce(s.language, 'de') = ?7 OR (s.any_language = 1 AND ?8 = 1))
@@ -185,10 +189,10 @@ export async function startRandom(env: Env, userId: string): Promise<string> {
          AND NOT EXISTS (SELECT 1 FROM ban WHERE user_id = d.player_a AND scope = 'alles')
        ORDER BY coalesce(s.language, 'de') != ?7, d.created_at LIMIT 5`,
     )
-    .bind(now, userId, me.gender, me.opponentGender, me.ageGroup, Number(me.shareGender), mine?.language ?? "de", mine?.any_language ?? 0)
+    .bind(now, userId, me.gender, me.opponentGender, me.ageGroup, Number(me.shareGender), mine?.language ?? "de", mine?.any_language ?? 0, land)
     .all<{ id: string }>();
   for (const { id } of candidate.results) if (await join(env.DB, id, userId)) return id;
-  return insertDuel(env.DB, { kind: "zufall", state: "sucht", player_a: userId });
+  return insertDuel(env.DB, { kind: "zufall", state: "sucht", player_a: userId, land });
 }
 
 async function join(db: D1Database, id: string, userId: string): Promise<boolean> {
@@ -202,9 +206,9 @@ async function join(db: D1Database, id: string, userId: string): Promise<boolean
   return meta.changes === 1;
 }
 
-export async function startWithFriend(env: Env, userId: string): Promise<string> {
+export async function startWithFriend(env: Env, userId: string, land: Land | null): Promise<string> {
   await assertMayStart(env, userId, "freund");
-  return insertDuel(env.DB, { kind: "freund", state: "sucht", player_a: userId, code: inviteCode() });
+  return insertDuel(env.DB, { kind: "freund", state: "sucht", player_a: userId, code: inviteCode(), land });
 }
 
 export async function joinFriend(env: Env, userId: string, code: string): Promise<string> {
@@ -225,7 +229,7 @@ export async function joinFriend(env: Env, userId: string, code: string): Promis
 /** Je Duell läuft nur eine Revanche. Wer als Zweiter auf den Knopf tippt, landet in derselben. */
 export async function rematch(env: Env, userId: string, duelId: string): Promise<string> {
   const { duel, side } = await findDuel(env.DB, duelId, userId);
-  if (duel.kind === "test") return startTest(env, userId);
+  if (duel.kind === "test") return startTest(env, userId, duel.land);
   const running = () =>
     env.DB.prepare("SELECT id FROM duel WHERE rematch_of = ? AND state = 'laeuft'").bind(duelId).first<string>("id");
   const existing = await running();
@@ -235,7 +239,7 @@ export async function rematch(env: Env, userId: string, duelId: string): Promise
   if (duel.state !== "beendet" || !opponent || (await areBlocked(env.DB, userId, opponent))) throw new ApiError(409, "gegner-weg");
   // Den freien Chat erlaubt jeder in jedem Duell neu.
   try {
-    return await insertDuel(env.DB, { kind: duel.kind, state: "laeuft", player_a: userId, player_b: opponent, rematch_of: duelId });
+    return await insertDuel(env.DB, { kind: duel.kind, state: "laeuft", player_a: userId, player_b: opponent, rematch_of: duelId, land: duel.land });
   } catch (error) {
     const theirs = await running();
     if (theirs) return theirs;
@@ -244,7 +248,7 @@ export async function rematch(env: Env, userId: string, duelId: string): Promise
 }
 
 /** Duell gegen einen offen als Computer benannten Testgegner, für Tests und die App-Store-Prüfung. */
-export async function startTest(env: Env, userId: string): Promise<string> {
+export async function startTest(env: Env, userId: string, land: Land | null): Promise<string> {
   await assertMayStart(env, userId, "test");
   const now = Date.now();
   await env.DB.batch([
@@ -258,7 +262,7 @@ export async function startTest(env: Env, userId: string): Promise<string> {
       )
       .bind(testOpponent, now),
   ]);
-  return insertDuel(env.DB, { kind: "test", state: "laeuft", player_a: userId, player_b: testOpponent, chat_b: 1 });
+  return insertDuel(env.DB, { kind: "test", state: "laeuft", player_a: userId, player_b: testOpponent, chat_b: 1, land });
 }
 
 // MARK: Spielen
@@ -303,10 +307,10 @@ class Board {
   }
 
   /** Drei noch nicht gespielte Kategorien, für dieselbe Runde immer dieselben. Lieblingsgebiete kommen zuerst. */
-  options(duelId: string, favorites: Category[]): Category[] {
+  options(duel: DuelRow, favorites: Category[]): Category[] {
     const used = new Set(this.rounds.map((round) => round.category));
-    const seed = [...`${duelId}${this.rounds.length}`].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 7);
-    const free = categories.filter((category) => !used.has(category));
+    const seed = [...`${duel.id}${this.rounds.length}`].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 7);
+    const free = categoriesOf(duel.land).filter((category) => !used.has(category));
     const mixed: Category[] = [];
     for (let n = seed; free.length > 0; n = Math.floor(n / 7) + 11) mixed.push(...free.splice(n % free.length, 1));
     const isFavorite = (category: Category) => favorites.includes(category);
@@ -336,21 +340,22 @@ async function addRound(db: D1Database, duel: DuelRow, no: number, category: Cat
   const { results } = await db
     .prepare(
       `SELECT r.questions FROM duel_round r JOIN duel d ON d.id = r.duel_id
-       WHERE d.player_a IN (?1, ?2) OR d.player_b IN (?1, ?2) ORDER BY d.created_at DESC LIMIT 200`,
+       WHERE d.player_a IN (?1, ?2) OR d.player_b IN (?1, ?2) ORDER BY d.created_at DESC LIMIT 1000`,
     )
     .bind(duel.player_a, duel.player_b ?? duel.player_a)
     .all<{ questions: string }>();
   const seen = results.flatMap((row) => JSON.parse(row.questions) as string[]);
+  const questions = await pickQuestions(duel.land, category, seen, await spokenIn(db, duel));
   await db
     .prepare("INSERT OR IGNORE INTO duel_round (duel_id, no, category, home, questions) VALUES (?, ?, ?, ?, ?)")
-    .bind(duel.id, no, category, Number(home), JSON.stringify(pickQuestions(category, seen, await spokenIn(db, duel))))
+    .bind(duel.id, no, category, Number(home), JSON.stringify(questions))
     .run();
 }
 
 export async function choose(db: D1Database, duel: DuelRow, side: Side, category: string): Promise<void> {
   const board = await loadBoard(db, duel.id);
   const { step, round } = board.step(duel, side);
-  const picked = board.options(duel.id, await loadFavorites(db, playerOn(duel, side))).find((option) => option === category);
+  const picked = board.options(duel, await loadFavorites(db, playerOn(duel, side))).find((option) => option === category);
   if (step !== "kategorie" || !picked || round > roundCount) throw new ApiError(409, "nicht-dran");
   await addRound(db, duel, round, picked, false);
 }
@@ -382,7 +387,7 @@ export async function showQuestion(db: D1Database, duel: DuelRow, side: Side, la
         .bind(duel.id, round, position, side, now)
         .run();
     }
-    const { id, text, category, correctAnswer, wrongAnswers } = localized(current.questions[position]!, language);
+    const { id, text, category, correctAnswer, wrongAnswers } = (await loadTexts(current.questions, language)).localized(current.questions[position]!);
     return {
       id, text, category, round, position, home: current.home === 1,
       answers: shuffled([correctAnswer, ...wrongAnswers]),
@@ -429,10 +434,11 @@ export async function recordAnswer(db: D1Database, duel: DuelRow, side: Side, an
   if (step !== "frage" || !shown || !id || (questionId && questionId !== id)) throw new ApiError(409, "nicht-dran");
 
   const now = Date.now();
-  const solution = localized(id, language);
+  const texts = await loadTexts([id], language);
+  const solution = texts.localized(id);
   const inTime = now - shown.shown_at <= (answerSeconds + graceSeconds) * 1000;
-  const counted = inTime && answer !== null ? originalAnswer(id, answer, language) : null;
-  const correct = counted === question(id).correctAnswer;
+  const counted = inTime && answer !== null ? await originalAnswer(id, answer, language) : null;
+  const correct = counted === texts.original(id).correctAnswer;
   const [written] = await db.batch([
     db
       .prepare(
@@ -477,7 +483,7 @@ async function addHomeRound(db: D1Database, duel: DuelRow, side: Side, no: numbe
   const profile = host ? await loadProfile(db, host) : null;
   if (!profile) return;
   const board = await loadBoard(db, duel.id);
-  const category = homeCategories(profile).find((wish) => !board.rounds.some((round) => round.category === wish));
+  const category = homeCategories(profile).find((wish) => categoriesOf(duel.land).includes(wish) && !board.rounds.some((round) => round.category === wish));
   if (category) await addRound(db, duel, no + 1, category, true);
 }
 
@@ -502,13 +508,14 @@ export async function playTestOpponent(db: D1Database, duelId: string): Promise<
     const board = await loadBoard(db, duelId);
     const { step, round } = board.step(duel, "b");
     if (step === "kategorie") {
-      await choose(db, duel, "b", board.options(duelId, [])[0]!);
+      await choose(db, duel, "b", board.options(duel, [])[0]!);
     } else if (step === "frage") {
       const now = Date.now();
       const ids = board.rounds.find((r) => r.no === round)!.questions;
+      const { original } = await loadTexts(ids, "de");
       await db.batch([
         ...ids.map((id, position) => {
-          const { correctAnswer, wrongAnswers } = question(id);
+          const { correctAnswer, wrongAnswers } = original(id);
           const correct = crypto.getRandomValues(new Uint8Array(1))[0]! < 150;
           return db
             .prepare(
@@ -556,13 +563,15 @@ async function describe(db: D1Database, duels: { duel: DuelRow; side: Side }[], 
   const profileById = new Map((profiles!.results as ProfileRow[]).map((row) => [row.user_id, profileOf(row)]));
   const unreadById = new Map((unread!.results as { duel_id: string; n: number }[]).map((row) => [row.duel_id, row.n]));
   const favorites = JSON.parse(settings!.results[0]?.favorites ?? "[]") as Category[];
+  const played = await loadTexts([...boards.values()].flatMap((board) => board.rounds.flatMap((round) => round.questions)), language);
   return duels.map(({ duel, side }) =>
-    describeOne(duel, side, boards.get(duel.id)!, profileById.get(playerOn(duel, other(side)) ?? ""), unreadById.get(duel.id) ?? 0, favorites, language),
+    describeOne(duel, side, boards.get(duel.id)!, profileById.get(playerOn(duel, other(side)) ?? ""), unreadById.get(duel.id) ?? 0, favorites, language, played),
   );
 }
 
 function describeOne(
   duel: DuelRow, side: Side, board: Board, opponent: Profile | undefined, unread: number, favorites: Category[], language: Language,
+  { localized, translateAnswer }: Texts,
 ) {
   const { step, round } = board.step(duel, side);
   const isOver = step === "ende";
@@ -574,6 +583,7 @@ function describeOne(
     kind: duel.kind,
     state: duel.state,
     code: duel.code,
+    land: duel.land,
     opponent: opponent
       ? {
           nickname: duel.kind === "test" ? texts[language].testOpponent : opponent.nickname,
@@ -585,7 +595,7 @@ function describeOne(
     isInvitation: duel.rematch_of !== null && side === "b" && duel.state === "laeuft" && !board.answers.some((a) => a.side === "b"),
     step,
     round,
-    options: step === "kategorie" ? board.options(duel.id, favorites) : [],
+    options: step === "kategorie" ? board.options(duel, favorites) : [],
     myScore: board.score(side),
     theirScore: board.score(other(side), visible),
     deadline: duel.deadline,
@@ -599,14 +609,14 @@ function describeOne(
       turns: board.answers
         .filter((a) => a.side === side && a.round === r.no && a.answered_at !== null)
         .map((mine) => {
-          const { id, text, correctAnswer } = localized(r.questions[mine.position]!, language);
+          const { id, text, correctAnswer } = localized(r.questions[mine.position]!);
           const theirs = visible.includes(r.no)
             ? board.answers.find((a) => a.side !== side && a.round === r.no && a.position === mine.position && a.answered_at !== null)
             : undefined;
           return {
             questionId: id, text, correctAnswer,
-            myAnswer: translateAnswer(id, mine.answer, language), myCorrect: mine.correct === 1,
-            theirAnswered: theirs !== undefined, theirAnswer: translateAnswer(id, theirs?.answer ?? null, language), theirCorrect: theirs?.correct === 1,
+            myAnswer: translateAnswer(id, mine.answer), myCorrect: mine.correct === 1,
+            theirAnswered: theirs !== undefined, theirAnswer: translateAnswer(id, theirs?.answer ?? null), theirCorrect: theirs?.correct === 1,
           };
         }),
     })),

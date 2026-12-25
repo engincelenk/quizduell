@@ -1,6 +1,6 @@
 import { generateKeyPair, SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
-import { categories, isQuestion } from "../src/questions.ts";
+import { loadTexts } from "../src/questions.ts";
 import { apple, call, changeAddress, codeFor, db, profile, requestCode, signIn } from "./helpers.ts";
 
 describe("Anmeldung per E-Mail", () => {
@@ -103,10 +103,10 @@ it("löscht das Konto mit allen Daten", async () => {
   expect(await count("SELECT count(*) n FROM profile WHERE nickname = 'Weg damit'")).toBe(0);
 });
 
-it("behält jede je veröffentlichte Frage, weil alte Duelle auf sie verweisen", () => {
-  for (const category of categories) {
-    for (const difficulty of ["leicht", "mittel", "schwer"]) {
-      for (let no = 1; no <= 22; no++) expect(isQuestion(`${category}-${difficulty}-${no}`), `${category}-${difficulty}-${no}`).toBe(true);
-    }
-  }
+it("behält jede je veröffentlichte Frage, weil alte Duelle auf sie verweisen", async () => {
+  const published = ["geschichte", "erdkunde", "natur", "wissenschaft", "sport", "filmMusik", "kunstLiteratur", "alltag"];
+  const ids = published.flatMap((topic) =>
+    ["leicht", "mittel", "schwer"].flatMap((difficulty) => Array.from({ length: 22 }, (_, no) => `${topic}-${difficulty}-${no + 1}`)));
+  const texts = await loadTexts(ids, "de");
+  expect(ids.filter((id) => !texts.has(id))).toEqual([]);
 });

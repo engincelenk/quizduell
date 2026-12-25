@@ -1,7 +1,7 @@
 import { createExecutionContext, createScheduledController, env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../src/index.ts";
-import { question } from "../src/questions.ts";
+import { loadTexts } from "../src/questions.ts";
 import { saveSwitches } from "../src/switches.ts";
 import { call, changeAddress, codeFor, db, mails, profile, requestCode, setBuild, signIn } from "./helpers.ts";
 import { friends, get, player, playTurn, post, start, type Player } from "./play.ts";
@@ -207,7 +207,7 @@ describe("Betrieb", () => {
     await post(a, `/api/duels/${id}/category`, { category: options[0] });
     const { question: shown } = (await post(a, `/api/duels/${id}/question`)).json;
     await db.prepare("UPDATE duel_answer SET shown_at = shown_at - 30000 WHERE duel_id = ?").bind(id).run();
-    const late = await post(a, `/api/duels/${id}/answer`, { questionId: shown.id, answer: question(shown.id).correctAnswer });
+    const late = await post(a, `/api/duels/${id}/answer`, { questionId: shown.id, answer: (await loadTexts([shown.id], "de")).original(shown.id).correctAnswer });
     expect(late.json).toMatchObject({ correct: false, late: true });
     await db.prepare("UPDATE duel_round SET questions = '[\"weg-1\",\"weg-2\",\"weg-3\"]' WHERE duel_id = ?").bind(id).run();
     expect((await get(a, "/api/duels")).status).toBe(200);

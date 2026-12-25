@@ -30,8 +30,9 @@ struct DuelsRootView: View {
         }
         .onChange(of: duels.open) { _, duel in
             for round in duel?.rounds ?? [] where round.turns.count == 3 && round.turns.allSatisfy(\.myCorrect) {
-                model.earnArm(round.category)
+                model.earnPearl(round.category)
             }
+            model.markSeen((duel?.rounds ?? []).flatMap(\.turns).map(\.questionId))
         }
         .sheet(isPresented: $duels.needsPurchase) { PaywallView() }
         .onChange(of: account.isReady) { _, isReady in if !isReady { duels.close() } }
@@ -155,6 +156,7 @@ private struct DuelRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(duel.opponentName).font(.title3.bold())
+                if let land = duel.land { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
                 note.font(.subheadline).foregroundStyle(.white.opacity(0.8))
             }
             .multilineTextAlignment(.leading)
@@ -203,6 +205,7 @@ private struct NewDuelView: View {
     @Environment(Store.self) private var store
     @Environment(AccountModel.self) private var account
     @Environment(DuelModel.self) private var duels
+    @Environment(GameModel.self) private var model
     @State private var code = ""
 
     private var hasCode: Bool { code.trimmingCharacters(in: .whitespaces).count == 6 }
@@ -226,6 +229,7 @@ private struct NewDuelView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             ErrorNote(text: duels.errorText)
+            LandPicker()
             choice("Zufallsgegner", "Du spielst sofort los, der Gegner kommt dazu.", "shuffle", .zufall)
             choice("Freund einladen", "Du bekommst einen Code zum Verschicken.", "person.2.fill", .freund)
             if account.info?.testDuels == true {
@@ -254,7 +258,7 @@ private struct NewDuelView: View {
     }
 
     private func choice(_ title: LocalizedStringKey, _ note: LocalizedStringKey, _ symbol: String, _ kind: Duel.Kind) -> some View {
-        Button { Task { await duels.start(kind) } } label: {
+        Button { Task { await duels.start(kind, land: model.land) } } label: {
             HStack(spacing: 16) {
                 Image(systemName: symbol).font(.title2).frame(width: 36).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {

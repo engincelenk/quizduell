@@ -1,10 +1,20 @@
 import Foundation
 
-/// Eine der acht Kategorien, je Krakenarm eine.
 public enum QuizCategory: String, Codable, CaseIterable, Sendable, Identifiable {
-    case geschichte, erdkunde, natur, wissenschaft, sport, filmMusik, kunstLiteratur, alltag
+    case geschichte, erdkunde, natur, wissenschaft, sport, filmTv, musik, kunstLiteratur, alltag
+    case essen, technik, mythen
 
     public var id: String { rawValue }
+}
+
+/// Ein Land oder eine Kultur mit eigenem Fragenkatalog. Muss zu `lands` in `server/src/questions.ts` passen.
+public enum Land: String, Codable, CaseIterable, Sendable, Identifiable {
+    case tr
+
+    public var id: String { rawValue }
+
+    /// Wissenschaft und Technik fehlen, dafür gäbe es nicht in jedem Land genug Fragen.
+    public static let categories = QuizCategory.allCases.filter { $0 != .wissenschaft && $0 != .technik }
 }
 
 public enum Difficulty: String, Codable, CaseIterable, Sendable {
@@ -41,12 +51,12 @@ public struct QuestionBank: Sendable {
         self.questions = questions
     }
 
-    /// Fragen in einer Sprache. Was nur auf Deutsch Sinn ergibt, hat keine Übersetzung und fehlt in den anderen.
-    public static func bundled(language: String = "de") throws -> QuestionBank {
-        let german = try load([Question].self, "testfragen")
+    /// Fragen in einer Sprache, allgemeine oder nur zu einem Land. Was nur auf Deutsch Sinn ergibt, hat keine Übersetzung und fehlt in den anderen.
+    public static func bundled(language: String = "de", land: Land? = nil) throws -> QuestionBank {
+        let german = try load([Question].self, land.map { "land-\($0.rawValue)" } ?? "testfragen")
         guard language != "de" else { return QuestionBank(questions: german) }
         // Text, richtige Antwort, drei falsche, Erklärung
-        let translations = try load([String: [String]].self, "fragen-\(language)")
+        let translations = try load([String: [String]].self, land.map { "land-\($0.rawValue)-\(language)" } ?? "fragen-\(language)")
         return QuestionBank(questions: german.compactMap { question in
             guard let parts = translations[question.id], parts.count == 6 else { return nil }
             return Question(

@@ -66,6 +66,25 @@ final class SoloGameUITests: XCTestCase {
         }
     }
 
+    /// Türkei wählen und die erste Frage dazu sehen
+    @MainActor
+    func testLaenderquiz() {
+        app.launch()
+        press("neues-spiel")
+        press("land")
+        XCTAssertTrue(app.buttons["land-tr"].waitForExistence(timeout: 10))
+        shoot("60-laender")
+        press("land-tr")
+        XCTAssertTrue(app.buttons["los"].waitForExistence(timeout: 10))
+        shoot("61-land-gewaehlt")
+        press("los")
+        XCTAssertTrue(app.staticTexts["🇹🇷 Türkei"].waitForExistence(timeout: 10))
+        shoot("62-land-kategorie")
+        press("kategorie-0")
+        XCTAssertTrue(app.buttons["antwort-0"].waitForExistence(timeout: 10))
+        shoot("63-land-frage")
+    }
+
     @MainActor
     private func press(_ identifier: String) {
         let button = app.buttons[identifier]

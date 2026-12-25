@@ -21,9 +21,9 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
             KrakeView(mood: .happy)
                 .frame(height: typeSize.isAccessibilitySize ? 120 : 230)
-            Text(model.stats.armCount == 0
-                 ? "Acht Arme, acht Kategorien. Bist du schlauer als der Krake?"
-                 : "Du hast \(model.stats.armCount) von 8 Armen gesammelt.")
+            Text(model.stats.pearlCount == 0
+                 ? "Acht Arme, tausende Fragen. Bist du schlauer als der Krake?"
+                 : "Du hast \(model.stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt.")
                 .font(.title3)
                 .multilineTextAlignment(.center)
             Label("Ohne Werbung. Ohne Abo.", systemImage: "nosign")
@@ -67,6 +67,7 @@ struct SetupView: View {
     var body: some View {
         Page {
             BackHeader(title: "Neues Spiel") { model.showHome() }
+            LandPicker()
             ChoiceSection(title: "Wie stark ist der Krake?", options: OpponentLevel.allCases, selection: model.level) {
                 Text($0.title)
             } select: { model.level = $0 }
@@ -162,7 +163,7 @@ struct StatsView: View {
     var body: some View {
         Page {
             BackHeader(title: "Statistik") { model.showHome() }
-            ArmCollection(stats: model.stats)
+            PearlCollection(stats: model.stats)
             if model.stats.games == 0 {
                 KrakeView().frame(height: 200)
                 Text("Nach dem ersten Spiel siehst du hier deine Stärken.")
@@ -198,19 +199,19 @@ struct StatsView: View {
     }
 }
 
-/// Die acht Arme des Kraken als Sammlung.
-private struct ArmCollection: View {
+/// Je Kategorie eine Perle.
+private struct PearlCollection: View {
     let stats: PlayerStats
 
-    private var isComplete: Bool { stats.armCount == QuizCategory.allCases.count }
+    private var isComplete: Bool { stats.pearlCount == QuizCategory.allCases.count }
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(isComplete ? "Du bist Krakenmeister!" : "\(stats.armCount) von 8 Armen gesammelt")
+            Text(isComplete ? "Du bist Krakenmeister!" : "\(stats.pearlCount) von \(QuizCategory.allCases.count) Perlen gesammelt")
                 .font(.title3.bold())
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
                 ForEach(QuizCategory.allCases) { category in
-                    let isMine = stats.hasArm(category)
+                    let isMine = stats.hasPearl(category)
                     Image(decorative: category.imageName)
                         .resizable()
                         .scaledToFit()
@@ -224,7 +225,7 @@ private struct ArmCollection: View {
                         .accessibilityValue(isMine ? "gesammelt" : "fehlt noch")
                 }
             }
-            Text("Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir der Arm dieser Kategorie.")
+            Text("Beantworte alle 3 Fragen einer Runde richtig, dann gehört dir die Perle dieser Kategorie.")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
         }

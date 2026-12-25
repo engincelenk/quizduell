@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { localized } from "../src/questions.ts";
+import { loadTexts } from "../src/questions.ts";
 import { call, changeAddress, language, profile, signIn } from "./helpers.ts";
 
 let count = 0;
@@ -27,7 +27,7 @@ export async function playTurn(who: Player, id: string, right = true) {
       duel = (await post(who, `/api/duels/${id}/category`, { category: duel.options[0] })).json;
     } else {
       const shown = (await post(who, `/api/duels/${id}/question`)).json.question;
-      const { correctAnswer, wrongAnswers } = localized(shown.id, language ?? "de");
+      const { correctAnswer, wrongAnswers } = (await loadTexts([shown.id], language ?? "de")).localized(shown.id);
       expect(shown.answers.toSorted()).toEqual([correctAnswer, ...wrongAnswers].toSorted());
       const answer = right ? correctAnswer : wrongAnswers[0];
       const result = (await post(who, `/api/duels/${id}/answer`, { questionId: shown.id, answer })).json;

@@ -53,6 +53,8 @@ struct Duel: Decodable, Identifiable, Equatable, Sendable {
     let kind: Kind
     let state: State
     let code: String?
+    /// Fragen nur zu diesem Land
+    let land: Land?
     let opponent: Opponent?
     let step: Step
     let round: Int

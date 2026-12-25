@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  /** Die Fragen aus QuizCore, siehe wrangler.jsonc */
+  ASSETS: Fetcher;
   /** Bremsen je Anmeldung, siehe wrangler.jsonc */
   API_LIMIT: RateLimit;
   CODE_LIMIT: RateLimit;

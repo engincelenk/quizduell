@@ -13,7 +13,7 @@ public struct PlayerStats: Codable, Equatable, Sendable {
     public private(set) var draws = 0
     public private(set) var losses = 0
     private var categories: [String: Tally] = [:]
-    /// Optional, damit ältere Statistiken lesbar bleiben.
+    /// Die Perlen. Früher hießen sie Arme, und in ganz alten Statistiken fehlen sie.
     private var arms: Set<String>?
 
     public init() {}
@@ -24,10 +24,10 @@ public struct PlayerStats: Codable, Equatable, Sendable {
         categories[category.rawValue] ?? Tally()
     }
 
-    /// Jeder Arm des Kraken steht für eine Kategorie. Er gehört einem nach einer Runde ohne Fehler.
-    public func hasArm(_ category: QuizCategory) -> Bool { arms?.contains(category.rawValue) ?? false }
-    public var armCount: Int { arms?.count ?? 0 }
-    public mutating func earnArm(_ category: QuizCategory) { arms = (arms ?? []).union([category.rawValue]) }
+    /// Je Kategorie gibt es eine Perle für eine Runde ohne Fehler.
+    public func hasPearl(_ category: QuizCategory) -> Bool { arms?.contains(category.rawValue) ?? false }
+    public var pearlCount: Int { QuizCategory.allCases.filter(hasPearl).count }
+    public mutating func earnPearl(_ category: QuizCategory) { arms = (arms ?? []).union([category.rawValue]) }
 
     public mutating func record(_ game: SoloGame) {
         guard let outcome = game.outcome else { return }
@@ -37,7 +37,7 @@ public struct PlayerStats: Codable, Equatable, Sendable {
         case .loss: losses += 1
         }
         for round in game.rounds {
-            if round.playerScore == round.turns.count { earnArm(round.category) }
+            if round.playerScore == round.turns.count { earnPearl(round.category) }
             categories[round.category.rawValue, default: Tally()].correct += round.playerScore
             categories[round.category.rawValue, default: Tally()].total += round.turns.count
         }

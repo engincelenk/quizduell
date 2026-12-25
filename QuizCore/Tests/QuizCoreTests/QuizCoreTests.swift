@@ -69,6 +69,18 @@ private func play(
         }
     }
 
+    @Test(arguments: Land.allCases, ["de", "en", "es", "tr", "ar"])
+    func jedesLandHatGenugFragen(land: Land, language: String) throws {
+        let questions = try QuestionBank.bundled(language: language, land: land).questions
+        for category in Land.categories {
+            for difficulty in Difficulty.allCases {
+                #expect(questions.filter { $0.category == category && $0.difficulty == difficulty }.count >= 5)
+            }
+        }
+        #expect(questions.allSatisfy { $0.id.hasPrefix("\(land.rawValue)-") })
+        #expect(questions.allSatisfy { Set($0.wrongAnswers + [$0.correctAnswer]).count == 4 })
+    }
+
     @Test func ungeseheneFragenKommenZuerst() throws {
         let bank = try QuestionBank.bundled()
         var rng = SeededGenerator(1)
@@ -102,6 +114,24 @@ private func play(
         let favorites: Set<QuizCategory> = [.sport, .natur, .alltag]
         let game = SoloGame(level: .leicht, favorites: favorites, using: &rng)
         #expect(Set(game.options) == favorites)
+    }
+
+    @Test(arguments: UInt64(0)..<20) func laenderspielStelltNurFragenZumLand(seed: UInt64) throws {
+        let bank = try QuestionBank.bundled(land: .tr)
+        var rng = SeededGenerator(seed)
+        var game = SoloGame(level: .leicht, land: .tr, using: &rng)
+        while game.phase != .finished {
+            if game.phase == .chooseCategory {
+                let category = try #require(game.computerChoice ?? game.options.first)
+                let accepted = game.start(category, from: bank, seen: [], using: &rng)
+                #expect(accepted)
+            } else if game.phase == .question {
+                game.submit(nil)
+            } else {
+                game.advance(using: &rng)
+            }
+        }
+        #expect(game.rounds.flatMap(\.turns).allSatisfy { $0.question.id.hasPrefix("tr-") })
     }
 
     @Test func zeitablaufGibtKeinenPunkt() throws {
@@ -215,22 +245,22 @@ private func play(
         #expect(stats.games == 1)
         #expect(QuizCategory.allCases.reduce(0) { $0 + stats.tally(for: $1).total } == 15)
         #expect(stats.tally(for: game.rounds[0].category).share == 1)
-        #expect(stats.armCount == 5)
-        #expect(stats.hasArm(game.rounds[0].category))
+        #expect(stats.pearlCount == 5)
+        #expect(stats.hasPearl(game.rounds[0].category))
     }
 
     @Test func alteStatistikBleibtLesbar() throws {
         let old = Data(#"{"wins":2,"draws":0,"losses":1,"categories":{}}"#.utf8)
         let stats = try JSONDecoder().decode(PlayerStats.self, from: old)
         #expect(stats.wins == 2)
-        #expect(stats.armCount == 0)
+        #expect(stats.pearlCount == 0)
     }
 
-    @Test func rundeMitFehlerBringtKeinenArm() throws {
+    @Test func rundeMitFehlerBringtKeinePerle() throws {
         let game = try play(.leicht, seed: 12) { $0.question.wrongAnswers[0] }
         var stats = PlayerStats()
         stats.record(game)
-        #expect(stats.armCount == 0)
+        #expect(stats.pearlCount == 0)
     }
 
     @Test func offenesSpielZaehltNicht() {

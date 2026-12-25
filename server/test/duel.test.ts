@@ -2,7 +2,7 @@ import { createExecutionContext, createScheduledController, env } from "cloudfla
 import { exportPKCS8, generateKeyPair } from "jose";
 import { describe, expect, it } from "vitest";
 import app from "../src/index.ts";
-import { question } from "../src/questions.ts";
+import { loadTexts } from "../src/questions.ts";
 import { call, db, mails, profile, pushes, signIn } from "./helpers.ts";
 import { friends, get, player, playTurn, post, start, type Player } from "./play.ts";
 
@@ -44,7 +44,7 @@ describe("Duell", () => {
     await post(a, `/api/duels/${id}/category`, { category: options[1] });
     const first = (await post(a, `/api/duels/${id}/question`)).json.question;
     await db.prepare("UPDATE duel_answer SET shown_at = shown_at - 30000 WHERE duel_id = ?").bind(id).run();
-    const late = await post(a, `/api/duels/${id}/answer`, { questionId: first.id, answer: question(first.id).correctAnswer });
+    const late = await post(a, `/api/duels/${id}/answer`, { questionId: first.id, answer: (await loadTexts([first.id], "de")).original(first.id).correctAnswer });
     expect(late.json.correct).toBe(false);
     expect((await post(a, `/api/duels/${id}/answer`, { questionId: first.id, answer: "x" })).status).toBe(409);
     // Wer die App bei offener Frage schließt, bekommt danach die nächste.

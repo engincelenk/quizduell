@@ -54,6 +54,7 @@ struct CategoryView: View {
             GameHeader(game: game)
             KrakeView(mood: game.computerChoice == nil ? .thinking : .neutral)
                 .frame(height: 170)
+            if let land = game.land { Text(verbatim: "\(land.flag) \(land.name)").font(.headline) }
             Text(game.computerChoice == nil ? "Du wählst die Kategorie" : "Der Krake hat gewählt")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)

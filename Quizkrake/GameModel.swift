@@ -43,6 +43,11 @@ final class GameModel {
         didSet { defaults.set(favorites.map(\.rawValue), forKey: Key.favorites) }
     }
 
+    /// Fragen nur zu diesem Land, gegen den Computer und in neuen Duellen. Leer heißt: allgemeine Fragen.
+    var land = UserDefaults.standard.string(forKey: Key.land).flatMap(Land.init(rawValue:)) {
+        didSet { defaults.set(land?.rawValue, forKey: Key.land) }
+    }
+
     /// Fassung der Nutzungsbedingungen auf dem Server, siehe `termsVersion` in `server/src/pages.ts`.
     static let currentTerms = "2026-12-25"
 
@@ -57,7 +62,8 @@ final class GameModel {
     func acceptRules() { acceptedTerms = Self.currentTerms }
 
     private let sounds = SoundPlayer()
-    private let bank: QuestionBank
+    private var bank: QuestionBank
+    private var bankLand: Land?
     private var seen: [String] = []
     private var rng = SystemRandomNumberGenerator()
     private let defaults: UserDefaults
@@ -65,7 +71,7 @@ final class GameModel {
     private enum Key {
         static let game = "spielstand", stats = "statistik", seen = "gesehen", muted = "stumm"
         static let noHaptics = "ohneVibration", terms = "nutzungsbedingungen", favorites = "lieblingsgebiete"
-        static let level = "staerke", timeMode = "bedenkzeit"
+        static let level = "staerke", timeMode = "bedenkzeit", land = "land"
     }
 
     init() {
@@ -74,14 +80,11 @@ final class GameModel {
         if arguments.contains("-frischerStart") {
             [Key.game, Key.stats, Key.seen].forEach(defaults.removeObject(forKey:))
         }
-        do {
-            bank = try QuestionBank.bundled(language: AppLanguage.current)
-        } catch {
-            fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
-        }
+        bank = Self.loadBank(nil)
         if arguments.contains("-frischerStart") {
             acceptedTerms = nil
             favorites = []
+            land = nil
             level = .mittel
             timeMode = .normal
         }
@@ -92,6 +95,14 @@ final class GameModel {
             game = saved.game
             timeMode = saved.timeMode
             countdown = saved.countdown
+        }
+    }
+
+    private static func loadBank(_ land: Land?) -> QuestionBank {
+        do {
+            return try QuestionBank.bundled(language: AppLanguage.current, land: land)
+        } catch {
+            fatalError("Fragenbestand fehlt oder ist beschädigt: \(error)")
         }
     }
 
@@ -123,14 +134,19 @@ final class GameModel {
     // MARK: Spiel
 
     func startGame() {
-        game = SoloGame(level: level, favorites: favorites, using: &rng)
+        game = SoloGame(level: level, land: land, favorites: favorites, using: &rng)
         countdown = nil
         screen = .game
         save()
     }
 
     func choose(_ category: QuizCategory) {
-        guard var game, game.start(category, from: bank, seen: seen, using: &rng) else { return }
+        guard var game else { return }
+        if bankLand != game.land {
+            bank = Self.loadBank(game.land)
+            bankLand = game.land
+        }
+        guard game.start(category, from: bank, seen: seen, using: &rng) else { return }
         sounds.play(.auswahl)
         self.game = game
         beginQuestion()
@@ -152,7 +168,7 @@ final class GameModel {
             beginQuestion()
         } else if game.phase == .roundResult {
             sounds.play(.runde)
-            if let round = game.rounds.last, round.playerScore == round.turns.count { earnArm(round.category) }
+            if let round = game.rounds.last, round.playerScore == round.turns.count { earnPearl(round.category) }
         } else if game.phase == .finished {
             sounds.play(game.outcome == .win ? .sieg : game.outcome == .loss ? .niederlage : .runde)
             stats.record(game)
@@ -161,10 +177,10 @@ final class GameModel {
         save()
     }
 
-    /// Arme zählen auch in Duellen.
-    func earnArm(_ category: QuizCategory) {
-        guard !stats.hasArm(category) else { return }
-        stats.earnArm(category)
+    /// Perlen zählen auch in Duellen.
+    func earnPearl(_ category: QuizCategory) {
+        guard !stats.hasPearl(category) else { return }
+        stats.earnPearl(category)
         store(stats, Key.stats)
     }
 
@@ -188,14 +204,19 @@ final class GameModel {
     }
 
     private func beginQuestion() {
-        if let id = game?.currentTurn?.question.id {
-            seen.removeAll { $0 == id }
-            seen.append(id)
-            defaults.set(seen, forKey: Key.seen)
-        }
+        if let id = game?.currentTurn?.question.id { markSeen([id]) }
         countdown = timeMode.seconds.map { Countdown(total: $0) }
         countdown?.resume(at: .now)
         save()
+    }
+
+    /// Zuletzt gesehene Fragen kommen als letzte wieder. Auch die aus Duellen zählen.
+    func markSeen(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let new = Set(ids)
+        seen.removeAll(where: new.contains)
+        seen += ids
+        defaults.set(seen, forKey: Key.seen)
     }
 
     // MARK: Speicher

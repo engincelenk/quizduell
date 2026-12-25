@@ -38,6 +38,7 @@ struct DuelView: View {
                     .monospacedDigit()
                     .accessibilityLabel("Du \(duel.myScore), \(duel.opponentName) \(duel.theirScore)")
                 Text("gegen \(duel.opponentName)").font(.headline)
+                if let land = duel.land { Text(verbatim: "\(land.flag) \(land.name)").font(.subheadline.bold()) }
                 if let job = duel.opponent?.job, job != .keineAngabe { Text(job.title).font(.subheadline) }
                 if let gender = duel.opponent?.gender, gender != .keineAngabe { Text(gender.title).font(.subheadline) }
             }

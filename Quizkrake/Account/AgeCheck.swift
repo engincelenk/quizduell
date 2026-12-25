@@ -13,11 +13,27 @@ enum AgeCheck {
     }
 
     static func ask() async -> Answer {
-        guard #available(iOS 26.2, *) else { return .notRequired }
-        guard let isRequired = try? await AgeRangeService.shared.isEligibleForAgeFeatures, isRequired else { return .notRequired }
+        #if targetEnvironment(simulator)
+        // Ohne signierte Berechtigung kommt im Simulator keine Antwort.
+        return .notRequired
+        #else
+        guard #available(iOS 26.2, *), await isRequired() else { return .notRequired }
         guard let presenter, let response = try? await AgeRangeService.shared.requestAgeRange(ageGates: 13, 16, 18, in: presenter),
               case .sharing(let range) = response else { return .failed }
         return .age(minimum: range.lowerBound, isMinor: (range.lowerBound ?? 0) < 18)
+        #endif
+    }
+
+    /// Antwortet Apple nicht, soll das Speichern nicht für immer hängen.
+    @available(iOS 26.2, *)
+    private static func isRequired() async -> Bool {
+        let (answers, continuation) = AsyncStream<Bool>.makeStream()
+        Task { continuation.yield((try? await AgeRangeService.shared.isEligibleForAgeFeatures) ?? false) }
+        Task {
+            try? await Task.sleep(for: .seconds(10))
+            continuation.yield(false)
+        }
+        return await answers.first { _ in true } ?? false
     }
 
     private static var presenter: UIViewController? {

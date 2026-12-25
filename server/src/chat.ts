@@ -5,7 +5,7 @@ import { hasContactData, isOffensive } from "./filter.ts";
 import type { Language } from "./language.ts";
 import { sendModerationMail } from "./moderation.ts";
 import { loadProfile } from "./profile.ts";
-import { isQuestion, localized, question } from "./questions.ts";
+import { loadTexts } from "./questions.ts";
 import { loadSwitches } from "./switches.ts";
 import { texts } from "./texts.ts";
 
@@ -70,12 +70,13 @@ export async function listMessages(db: D1Database, duel: DuelRow, side: Side, af
     .all<MessageRow>();
   const last = results.at(-1)?.id;
   if (last) await db.prepare(`UPDATE duel SET read_${side} = max(read_${side}, ?) WHERE id = ?`).bind(last, duel.id).run();
+  const played = await loadTexts(results.flatMap((row) => row.question_id ?? []), language);
   return results.map((row) => ({
     id: row.id,
     mine: row.sender === me,
     quick: row.quick === 1,
     text: row.sender === testOpponent ? texts[language].testMessage : row.body,
-    question: row.question_id && isQuestion(row.question_id) ? localized(row.question_id, language).text : null,
+    question: row.question_id && played.has(row.question_id) ? played.localized(row.question_id).text : null,
     sentAt: row.created_at,
   }));
 }
@@ -142,8 +143,9 @@ export async function report(
   const isAboutQuestion = input.questionId !== undefined;
   let excerpt: string;
   if (isAboutQuestion) {
-    if (!isQuestion(input.questionId!)) throw new ApiError(404, "nicht-gefunden");
-    excerpt = question(input.questionId!).text;
+    const questions = await loadTexts([input.questionId!], "de");
+    if (!questions.has(input.questionId!)) throw new ApiError(404, "nicht-gefunden");
+    excerpt = questions.original(input.questionId!).text;
   } else if (input.messageId !== undefined) {
     const row = await db
       .prepare("SELECT body FROM message WHERE id = ? AND duel_id = ? AND sender = ?")

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import app from "../src/index.ts";
 import { languages, type Language } from "../src/language.ts";
-import { localized } from "../src/questions.ts";
+import { loadTexts } from "../src/questions.ts";
 import { env } from "cloudflare:test";
 import { call, changeAddress, codeFor, db, mails, requestCode, setLanguage } from "./helpers.ts";
 import { friends, get, player, playTurn, post, start, type Player } from "./play.ts";
@@ -36,7 +36,7 @@ describe("Sprachen", () => {
     await post(a, `/api/duels/${id}/category`, { category: options[0] });
     const { question } = (await post(a, `/api/duels/${id}/question`)).json;
     setLanguage("ar");
-    const answer = localized(question.id, "en").correctAnswer;
+    const answer = (await loadTexts([question.id], "en")).localized(question.id).correctAnswer;
     expect((await post(a, `/api/duels/${id}/answer`, { questionId: question.id, answer })).json.correct).toBe(true);
   });
 
