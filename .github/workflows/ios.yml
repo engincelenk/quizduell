@@ -1,0 +1,126 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  # Ein Lauf dauert 20 Minuten: laufende Tests zu Ende bringen, nur wartende ersetzen
+  cancel-in-progress: false
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  regeln:
+    name: Spielregeln
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path QuizCore
+
+  app:
+    name: App und Bedienung
+    # Intel, weil die ARM-Macs von GitHub zeitweise ausgebucht sind
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator wählen
+        run: |
+          # Apple nimmt nur noch Apps an, die mit Xcode 26 oder neuer gebaut sind. Voreingestellt ist hier ein älteres.
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -E 'Xcode_(2[6-9]|[3-9][0-9])[0-9.]*\.app$' | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | {os: .key, d: .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))}] | sort_by(.os) | last | .d.udid')
+          xcrun simctl list devices available | grep "$ID"
+          echo "SIM_ID=$ID" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Server auf diesem Mac starten
+        working-directory: server
+        run: |
+          npm ci
+          npx wrangler d1 migrations apply quizkrake --local
+          nohup npx wrangler dev --port 8787 --var AUTH_SECRET:nur-fuer-tests-0123456789abcdef-0123456789 \
+            --var REVIEW_CODE:428193 --var LOG_LOGIN_CODES:1 --var TEST_DUELS:1 > ../server.log 2>&1 &
+          curl -sS --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8787/health
+          # Nur hier darf die App unverschlüsselt mit dem eigenen Rechner reden.
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ../Quizkrake-Info.plist
+      - name: Bauen
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$SIM_ID"
+          xcodebuild build-for-testing -project Quizkrake.xcodeproj -scheme Quizkrake \
+            -destination "id=$SIM_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO SERVER_URL=http://localhost:8787 \
+            | tee xcodebuild.log | grep -E "error:|warning:|\*\* "
+      - name: Alle Texte übersetzt?
+        run: node scripts/check-strings.mjs build
+      - name: Simulator fertig starten
+        timeout-minutes: 15
+        run: |
+          xcrun simctl bootstatus "$SIM_ID" -b
+          # Ohne Grafikkarte frisst jede Daueranimation die Rechenzeit, die Server und Bedienung brauchen.
+          # Die App zeigt dann ihre ruhige Fassung, wie bei der iPhone-Einstellung "Bewegung reduzieren".
+          xcrun simctl spawn "$SIM_ID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+      - name: Durchspielen
+        run: |
+          set -o pipefail
+          # Die erste Anfrage dauert auf dem ausgelasteten Mac bis zu 17 Sekunden, die App wartet höchstens 30.
+          curl -sS --fail --max-time 120 http://localhost:8787/api/auth/email-otp/send-verification-otp \
+            -H "content-type: application/json" -d '{"email":"aufwaermen@quizkrake.invalid","type":"sign-in"}'
+          for pfad in profile duels; do curl -sS --max-time 60 "http://localhost:8787/api/$pfad"; done
+          # Auf langsamen Macs meldet sich die Bedienungshilfe des Simulators manchmal zu spät,
+          # dann beginnt gar kein Test, oder ein Bildschirmfoto bricht ab. Nur dafür gibt es weitere
+          # Versuche, nie für Fehler der App.
+          for versuch in 1 2 3; do
+            rm -rf ergebnis.xcresult
+            if xcodebuild test-without-building -project Quizkrake.xcodeproj -scheme Quizkrake \
+              -destination "id=$SIM_ID" -derivedDataPath build -resultBundlePath ergebnis.xcresult \
+              -parallel-testing-enabled NO > durchspielen.log 2>&1; then ok=1; else ok=0; fi
+            cat durchspielen.log >> xcodebuild.log
+            grep -E "error|Test Case|\*\* " durchspielen.log || true
+            [ "$ok" = 1 ] && exit 0
+            grep -E "\.swift:[0-9]+: error: " durchspielen.log | grep -qv "Timed out while requesting screenshot" && exit 1
+            grep -qE "failed to initialize for UI testing|Timed out while requesting screenshot" durchspielen.log || exit 1
+            echo "Versuch $versuch: Simulator war nicht bereit"
+          done
+          exit 1
+      - name: Screenshots exportieren
+        if: always()
+        run: |
+          mkdir -p roh screenshots
+          xcrun xcresulttool export attachments --path ergebnis.xcresult --output-path roh
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' roh/manifest.json |
+            grep -E $'\t[0-9]{2}-[a-z-]+_.*png$' |
+            while IFS=$'\t' read -r file name; do cp "roh/$file" "screenshots/${name%%_*}.png"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            screenshots
+            xcodebuild.log
+            server.log

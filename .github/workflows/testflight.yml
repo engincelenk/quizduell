@@ -1,0 +1,131 @@
+name: TestFlight
+
+# Läuft nur, wenn sich die Datei TESTFLIGHT ändert. Reicht nichts im App Store ein.
+on:
+  push:
+    branches: [main, claude/project-thread-h8tf8l]
+    paths: [TESTFLIGHT]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+
+jobs:
+  upload:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      # Freigegeben ist der Stand vom 26.12. (Go per Karte), der Branch darf weiter sein. Mit jeder Freigabe anpassen.
+      - uses: actions/checkout@v4
+        with:
+          ref: ae19326ea7aeaf7af5d083ebdc0b8d11903bfaa6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Zugänge vorhanden?
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          missing=0
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY CLOUDFLARE_API_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::$name fehlt"; missing=1; fi
+          done
+          exit $missing
+
+      - name: App-Eintrag vorhanden?
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: node scripts/app-store-connect.mjs pruefen
+
+      - name: Serveradresse ermitteln
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          api() { curl -sS --fail-with-body -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+          account=$(api /accounts | jq -er '.result[0].id')
+          echo "::add-mask::$account"
+          subdomain=$(api "/accounts/$account/workers/subdomain" | jq -er .result.subdomain)
+          echo "::add-mask::$subdomain"
+          curl -sS --fail "https://quizkrake.$subdomain.workers.dev/health"
+          echo "SERVER_URL=https://quizkrake.$subdomain.workers.dev" >> "$GITHUB_ENV"
+
+      - name: Kauf anlegen
+        # Klappt der Kauf nicht, soll die App trotzdem zum Testen kommen.
+        continue-on-error: true
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: node scripts/app-store-connect.mjs kauf
+
+      - name: Signatur vorbereiten
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP"
+          openssl req -new -newkey rsa:2048 -nodes -keyout schluessel.pem -subj "/CN=Quizkrake CI" -out anfrage.csr 2>/dev/null
+          node "$GITHUB_WORKSPACE/scripts/app-store-connect.mjs" signieren
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          openssl x509 -inform der -in zertifikat.cer -out zertifikat.pem
+          # /usr/bin/openssl erzeugt ein Format, das der Schlüsselbund lesen kann
+          /usr/bin/openssl pkcs12 -export -inkey schluessel.pem -in zertifikat.pem -out paket.p12 -passout "pass:$password"
+          curl -sS --fail -o wwdr.cer https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          security create-keychain -p "$password" ci.keychain-db
+          security set-keychain-settings -lut 3600 ci.keychain-db
+          security unlock-keychain -p "$password" ci.keychain-db
+          security import wwdr.cer -k ci.keychain-db
+          security import paket.p12 -k ci.keychain-db -P "$password" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" ci.keychain-db > /dev/null
+          security list-keychains -d user -s ci.keychain-db login.keychain-db
+          rm schluessel.pem paket.p12
+          # Was in GITHUB_ENV steht, gilt erst ab dem nächsten Schritt.
+          PROFILE_UUID=$(sed -n 's/^PROFILE_UUID=//p' "$GITHUB_ENV")
+          [ -n "$PROFILE_UUID" ]
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp profil.mobileprovision "$dir/$PROFILE_UUID.mobileprovision"
+          done
+
+      - name: Bauen
+        run: |
+          set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E 'Xcode_(2[6-9]|[3-9][0-9])[0-9.]*\.app$' | sort -V | tail -1)"
+          xcodebuild archive -project Quizkrake.xcodeproj -scheme Quizkrake -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Quizkrake.xcarchive" \
+            SERVER_URL="$SERVER_URL" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" MARKETING_VERSION=1.0 \
+            QUIZKRAKE_TEAM="$TEAM_ID" QUIZKRAKE_PROFILE="$PROFILE_NAME" QUIZKRAKE_SIGN_STYLE=Manual QUIZKRAKE_IDENTITY="Apple Distribution" \
+            | grep -E "error:|warning:|\*\* "
+
+      - name: Hochladen
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          set -o pipefail
+          umask 077
+          key="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$ASC_KEY" > "$key"
+          options="$RUNNER_TEMP/export.plist"
+          jq -n '{method: "app-store-connect", destination: "upload", signingStyle: "manual", teamID: env.TEAM_ID,
+                  manageAppVersionAndBuildNumber: false, provisioningProfiles: {"de.quizkrake.app": env.PROFILE_NAME}}' > "$options"
+          plutil -convert xml1 "$options"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Quizkrake.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$options" -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | grep -E "error:|warning:|\*\* |[Uu]pload"
+
+      - name: Signatur wieder entfernen
+        if: always()
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          [ -z "$ASC_KEY" ] || node scripts/app-store-connect.mjs aufraeumen
+          security delete-keychain ci.keychain-db 2>/dev/null || true

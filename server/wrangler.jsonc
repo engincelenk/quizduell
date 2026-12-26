@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quizkrake",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["17 * * * *"] },
+  // Keine Aufrufprotokolle: Sie enthielten IP-Adressen und die Links zu Meldungen.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "740101", "simple": { "limit": 150, "period": 60 } },
+    { "name": "CODE_LIMIT", "namespace_id": "740102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // Die Fragen. Von außen sind sie nicht abrufbar, jede Anfrage geht zuerst an den Server.
+  "assets": { "directory": "../QuizCore/Sources/QuizCore/Resources", "binding": "ASSETS", "run_worker_first": true },
+  "vars": {
+    "APPLE_BUNDLE_ID": "de.quizkrake.app"
+  },
+  // Die echte Datenbank-ID setzt der Workflow "Server online stellen" ein.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "quizkrake", "database_id": "local", "migrations_dir": "migrations" }
+  ]
+}
