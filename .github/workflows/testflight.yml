@@ -22,10 +22,10 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
-      # Freigegeben ist der deutsche Stand, der Branch ist schon weiter. Mit jeder Freigabe anpassen.
+      # Freigegeben ist der Stand vom 26.12. (Go per Karte), der Branch darf weiter sein. Mit jeder Freigabe anpassen.
       - uses: actions/checkout@v4
         with:
-          ref: dc2370a48e9d95cb232e2d443a83279ed8712de5
+          ref: ae19326ea7aeaf7af5d083ebdc0b8d11903bfaa6
       - uses: actions/setup-node@v4
         with:
           node-version: 24
